@@ -9,7 +9,11 @@ CELLS = [
         solution_header(15)
         + r"""
 
-This notebook provides self-verifying worked solutions for all three graded exercises in Chapter 15, examining concrete slickline diameter scaling, laminar-to-turbulent regime amplification in drill strings, and the exact algebraic identity behind the Metzner-Reed Reynolds number.
+This self-study tutor guide presents step-by-step worked solutions for all three graded exercises in Chapter 15, unifying viscoplastic line sizing, non-Newtonian laminar-to-turbulent transition penalties, and first-principles generalized friction identities:
+
+1. **Exercise 1 (`[Verify]`)** decomposes no-slip Bingham concrete pumping pressure into its $D^{-1}$ static yield floor and its $\sim D^{-4}$ viscous dissipation surplus across standard slickline diameters, confirming exact equivalence between Herschel-Bulkley velocity integration and the Buckingham-Reiner dimensionless friction law.
+2. **Exercise 2 (`[Diagnose]`)** quantifies the standpipe pressure penalty when doubling drilling-mud circulation rate pushes a drill string across the Ryan-Johnson laminar stability limit into Dodge-Metzner turbulence.
+3. **Exercise 3 (`[Extend]`)** proves algebraically and numerically why Metzner and Reed's generalized Reynolds number $Re_{\mathrm{MR}}$ collapses all laminar power-law flows onto $f = 16 / Re_{\mathrm{MR}}$ and compiles a two-panel hydraulic design chart.
 """
     ),
     setup_cell(["from engrheo import datasets, fitting, flows, geometry"]),
@@ -17,8 +21,17 @@ This notebook provides self-verifying worked solutions for all three graded exer
         r"""
 ## Exercise 1 — Concrete Slickline Diameter Scaling and Yield vs. Viscous Decomposition
 
-**Engineering & Mathematical Strategy:**
-For a Bingham plastic where $\tau = \tau_y + \mu_p\dot\gamma$ at fixed volumetric flow rate $Q$, the static yield contribution to pressure drop is $\Delta P_{\mathrm{yield}} = 4\tau_y L / D \propto D^{-1}$, whereas in the high-shear limit $\tau_w \gg \tau_y$ the viscous term approaches Hagen-Poiseuille scaling $128\mu_p Q L / (\pi D^4) \propto D^{-4}$ [with exact intermediate coupling captured by Eq. (15.4) and the Buckingham-Reiner equation Eq. (15.5)]. We evaluate both `flows.pipe_hb` and `flows.fanning_bingham_laminar` at $D \in \{100,\ 125,\ 150\}\ \mathrm{mm}$ and verify machine-precision equivalence.
+### Engineering & Mathematical Strategy
+
+For steady laminar flow of a Bingham plastic [where $\tau = \tau_y + \mu_p\dot\gamma$ for $\tau > \tau_y$] through a horizontal pipe of inner diameter $D$ and length $L$ at fixed volumetric throughput $Q$, total axial pressure drop $\Delta P$ decomposes into two physical terms:
+
+$$\Delta P(D) = \Delta P_{\mathrm{yield}}(D) + \Delta P_{\mathrm{visc}}(D), \qquad \Delta P_{\mathrm{yield}}(D) = \frac{4\tau_y L}{D}$$
+
+Examine how each component scales with pipe diameter $D$ at constant $Q$:
+- **Static yield floor** [scaling as $\propto D^{-1}$]: $\Delta P_{\mathrm{yield}}$ balances yield stress acting over wall perimeter $\pi D L$ against pressure acting over cross-sectional area $\frac{\pi}{4}D^2$, giving $\Delta P_{\mathrm{yield}} \propto D / D^2 = D^{-1}$. Enlarging $D$ from $100\ \mathrm{mm}$ to $150\ \mathrm{mm}$ lowers $\Delta P_{\mathrm{yield}}$ by exactly $1.500\times$.
+- **Viscous surplus** [scaling nearly as $\propto D^{-4}$]: When $\xi = \tau_y / \tau_w \ll 1$, expanding Buckingham's equation gives $\Delta P \approx \frac{16}{3}\tau_y L / D + 128\mu_p Q L / (\pi D^4)$, so $\Delta P_{\mathrm{visc}} \approx 128\mu_p Q L / (\pi D^4) + \frac{4}{3}\tau_y L / D$. The dominant Hagen-Poiseuille viscous term plunges as $D^{-4}$ [$1.5^4 = 5.0625\times$ between $100$ and $150\ \mathrm{mm}$, tempered slightly by the $\frac{4}{3}\tau_y L / D$ plug coupling term] because widening the pipe slows bulk speed $V \propto D^{-2}$ and widens the shear lengthscale $R \propto D$ simultaneously.
+
+We regress $(\tau_y, \mu_p)$ from `concrete_flow_curve.csv`, evaluate `flows.pipe_hb` across $D \in \{100, 125, 150\}\ \mathrm{mm}$ at $Q = 30\ \mathrm{m^3\cdot h^{-1}}$ and $L = 100\ \mathrm{m}$, and assert machine-precision agreement (`rtol=1e-11`) against `flows.fanning_bingham_laminar`.
 """
     ),
     code(
@@ -57,14 +70,18 @@ assert visc_ratio_100_150 > 4.5"""
     ),
     md(
         r"""
-Stepping up from a $100\ \mathrm{mm}$ to a $150\ \mathrm{mm}$ line reduces the yield floor by $1.5\times$ [$24.2\ \mathrm{bar} \to 16.1\ \mathrm{bar}$] while cutting the viscous surplus by nearly $5\times$ [$123.5\ \mathrm{bar} \to 25.1\ \mathrm{bar}$], slashing total no-slip pump pressure from $147.7\ \mathrm{bar}$ to $41.2\ \mathrm{bar}$.
+### Engineering Interpretation
+
+1. **Steep pressure relief from upsizing slickline diameter:** At $Q = 30\ \mathrm{m^3\cdot h^{-1}}$, a narrow $100\ \mathrm{mm}$ line demands a conservative no-slip head of $179.60\ \mathrm{bar}$ per $100\ \mathrm{m}$—exceeding standard $85 - 130\ \mathrm{bar}$ trailer concrete pumps if wall lubrication degrades. Upsizing by $50\%$ to a $150\ \mathrm{mm}$ line cuts the viscous surplus by $4.51\times$ [from $154.64\ \mathrm{bar}$ down to $34.26\ \mathrm{bar}$] while lowering the yield floor by $1.500\times$ [from $24.96\ \mathrm{bar}$ to $16.64\ \mathrm{bar}$], slashing total no-slip pressure by $3.53\times$ to $50.90\ \mathrm{bar}$. Notice also that `flows.pipe_hb` and `flows.fanning_bingham_laminar` agree to relative tolerance $10^{-11}$ at every diameter tested, providing an independent algebraic cross-check on the pump schedule before issuing field piping drawings.
+2. **Core plug growth in wider pipes:** Notice how $r_p / R = \tau_y / \tau_w$ expands from $0.139$ in the $100\ \mathrm{mm}$ pipe to $0.327$ in the $150\ \mathrm{mm}$ pipe as total wall shear stress drops closer to $\tau_y$, widening the unsheared central aggregate plug from $1.9\%$ to $10.7\%$ of the pipe cross-sectional area.
 
 ---
 
 ## Exercise 2 — Regime-Transition Error When Doubling Drilling-Mud Pump Rate
 
-**Engineering & Mathematical Strategy:**
-In laminar power-law pipe flow, Eq. (15.2) implies $\Delta P \propto Q^n$, so doubling $Q$ multiplies $\Delta P$ by $2^n$. However, if doubling $Q$ crosses the Ryan-Johnson threshold $Re_c(n)$ into Dodge-Metzner turbulence, the friction factor ceases to fall as $16 / Re_{\mathrm{MR}}$ and flattens onto a logarithmic turbulent branch where $\Delta P \propto Q^{1.75 - 1.90}$.
+### Engineering & Mathematical Strategy
+
+In laminar power-law pipe flow, Eq. (15.2) implies $\Delta P_{\mathrm{lam}} \propto Q^n$, so doubling circulation rate multiplies laminar pressure loss by $2^n$. However, because $Re_{\mathrm{MR}} \propto V^{2 - n} \propto Q^{2 - n}$ grows super-linearly when $n < 1$ [with exponent $2 - 0.459 = 1.541$], doubling $Q$ from $250$ to $500\ \mathrm{US\ gal\cdot min^{-1}}$ multiplies $Re_{\mathrm{MR}}$ by $2^{1.541} = 2.91\times$, driving flow across the Ryan-Johnson threshold $Re_c(n) = 2392$ deep into Dodge-Metzner turbulence where $\Delta P_{\mathrm{turb}} \propto Q^{1.75 - 1.85}$.
 """
     ),
     code(
@@ -96,18 +113,22 @@ assert deficit_bar > 6.5"""
     ),
     md(
         r"""
-At $250\ \mathrm{gpm}$, $Re_{\mathrm{MR}} \approx 2092 < Re_c = 2392$, so the drill string is still laminar with $\Delta P = 4.90\ \mathrm{bar\cdot km^{-1}}$. Doubling to $500\ \mathrm{gpm}$ raises $Re_{\mathrm{MR}}$ to $6085$ (turbulent), jumping $\Delta P$ by $2.83\times$ to $13.88\ \mathrm{bar\cdot km^{-1}}$ instead of the $2^{0.46} = 1.38\times$ [$6.74\ \mathrm{bar\cdot km^{-1}}$] predicted by laminar scaling—a $7.14\ \mathrm{bar\cdot km^{-1}}$ underestimation per kilometer of drill pipe.
+### Engineering Interpretation
+
+1. **Quantifying the turbulence jump:** At $250\ \mathrm{gpm}$, $Re_{\mathrm{MR}} = 2092 < Re_c = 2392$, keeping the $4.276\ \mathrm{in}$ ID drill string inside the laminar regime at $\Delta P = 4.90\ \mathrm{bar\cdot km^{-1}}$. Applying naive laminar power-law scaling $2^n = 2^{0.459} = 1.375$ predicts only $6.74\ \mathrm{bar\cdot km^{-1}}$ at $500\ \mathrm{gpm}$, whereas actual turbulent pressure loss [at $Re_{\mathrm{MR}} = 6085$] jumps by $2.832\times$ to $13.88\ \mathrm{bar\cdot km^{-1}}$—creating an unaccounted $7.14\ \mathrm{bar\cdot km^{-1}}$ standpipe head shortfall.
+2. **Deep-well standpipe and bit-hydraulics impact:** Along a $4.5\ \mathrm{km}$ directional drill string, overlooking the Ryan-Johnson / Dodge-Metzner transition underpredicts drill-pipe friction alone by $32.1\ \mathrm{bar}$ [$466\ \mathrm{psi}$]. Because surface mud pumps operate under a fixed maximum standpipe pressure rating, that unexpected friction penalty directly steals pressure drop from the drill-bit nozzles and downhole mud motor, forcing operators to throttle circulation back and risking poor cuttings transport in deviated wellbore sections.
 
 ---
 
 ## Exercise 3 — First-Principles Metzner-Reed Identity and Hydraulic Design Chart
 
-**Engineering & Mathematical Strategy:**
-Eliminating $\tau_w$ between $Q = \frac{\pi R^3 n}{3n + 1}(\tau_w / K)^{1/n}$ and $f = \tau_w / (\frac{1}{2}\rho V^2)$ with $V = Q / (\pi R^2)$ and $D = 2R$ gives
+### Engineering & Mathematical Strategy
 
-$$\tau_w = K\left(\frac{3n + 1}{4n}\frac{8V}{D}\right)^n \implies f = \frac{16}{Re_{\mathrm{MR}}} \quad \Longleftrightarrow \quad Re_{\mathrm{MR}} = \frac{\rho V^{2-n} D^n}{8^{n-1} K \left(\frac{3n + 1}{4n}\right)^n}$$
+Eliminating $\tau_w$ between Eq. (15.2) [with $Q = \frac{\pi}{4}D^2 V$ and $R = D / 2$] and $f = \tau_w / (\frac{1}{2}\rho V^2)$ yields
 
-We verify this algebraic identity across diverse $(K, n, Q)$ states and plot the two-panel hydraulic design summary (`sol15_fig1`).
+$$\tau_w = K\left(\frac{3n + 1}{4n}\frac{8V}{D}\right)^n \quad \Longrightarrow \quad f = \frac{16\cdot 8^{n - 1}\ K \left(\frac{3n + 1}{4n}\right)^n}{\rho V^{2 - n} D^n} \equiv \frac{16}{Re_{\mathrm{MR}}}$$
+
+because $2 \cdot 8^n = 16 \cdot 8^{n - 1}$ identically, and $\rho$ cancels completely out of $4(16 / Re_{\mathrm{MR}})(\frac{1}{2}\rho V^2) / D = 4\tau_w / D = \Delta P / L$. We verify this identity across four $(K, n, Q)$ fluids spanning $n \in [0.25, 1.35]$ and generate the two-panel hydraulic design chart `sol15_fig1`.
 """
     ),
     code(
@@ -144,21 +165,21 @@ for g in gpm_sweep:
     re_sweep.append(hyd["Re_MR"])
     ratio_turb_to_lam.append(hyd["dp"] / dp_lam)
 
-fig, (ax1, ax2) = figure(1, 2, width=7.2, height=3.0)
+fig, (ax1, ax2) = figure(1, 2, width=7.6, height=3.3)
 
 # Panel (a): Concrete line-diameter sensitivity decomposition
-ax1.plot(D_grid_mm, dp_tot_grid, "-", color=COLORS["indigo"], lw=1.8, label="Total no-slip dP")
+ax1.plot(D_grid_mm, dp_tot_grid, "-", color=COLORS["indigo"], lw=1.8, label=r"Total no-slip $\Delta P$")
 ax1.plot(D_grid_mm, dp_vis_grid, "--", color=COLORS["crimson"], lw=1.6, label=r"Viscous part ($\sim D^{-4}$)")
 ax1.plot(D_grid_mm, dp_yld_grid, ":", color=COLORS["cerulean"], lw=1.7, label=r"Yield floor $4\tau_y L/D$ ($\sim D^{-1}$)")
-ax1.plot([r[0] for r in records], [r[1] for r in records], "o", color=COLORS["indigo"], mfc="none", ms=4.8)
+ax1.plot([r[0] for r in records], [r[1] for r in records], "o", color=COLORS["indigo"], mfc="none", ms=4.8, label="100, 125, 150 mm")
 ax1.set(
     xlabel="Pipe inner diameter $D$ (mm)",
     ylabel=r"Pressure drop $\Delta P$ (bar)",
     xlim=(80.0, 180.0),
     ylim=(0.0, 320.0),
 )
-ax1.legend(loc="upper right", fontsize=7.3)
-panel_label(ax1, "(a)", x=0.96, y=0.52, ha="right")
+ax1.legend(loc="upper right", fontsize=7.0)
+panel_label(ax1, "(a)", "Concrete line-size decomposition")
 
 # Panel (b): Turbulent-to-laminar pressure-drop amplification vs Re_MR
 Re_c_mud = flows.critical_reynolds_power_law(pl_m["n"])
@@ -175,21 +196,27 @@ ax2.plot(
     label="250 and 500 gpm",
 )
 ax2.set(
-    xlabel=r"Metzner-Reed Reynolds number $Re_{\mathrm{MR}}$ (-)",
-    ylabel=r"Amplification $\Delta P_{\mathrm{actual}} / \Delta P_{\mathrm{laminar}}$ (-)",
+    xlabel=r"Metzner-Reed Reynolds number $Re_{\mathrm{MR}}$ ($-$)",
+    ylabel=r"Amplification $\Delta P_{\mathrm{actual}} / \Delta P_{\mathrm{laminar}}$ ($-$)",
     xlim=(200.0, 8200.0),
     ylim=(0.85, 2.5),
 )
-ax2.legend(loc="upper left", fontsize=7.3)
-panel_label(ax2, "(b)", x=0.96, y=0.15, ha="right")
+ax2.legend(loc="lower right", fontsize=7.0)
+panel_label(ax2, "(b)", "Turbulent pressure amplification")
 
 show_figure(fig, "sol15_fig1")"""
     ),
     md(
         r"""
-### Key Takeaway from Figure S15.1
+### Engineering Interpretation
 
-In concrete slicklines (panel a), the viscous component dominates narrow lines where $D < 130\ \mathrm{mm}$ because of its steep $D^{-4}$ sensitivity, whereas in wide lines where $D \ge 160\ \mathrm{mm}$ the $D^{-1}$ yield floor approaches half of the total pressure budget. In drill strings (panel b), $\Delta P_{\mathrm{actual}} / \Delta P_{\mathrm{laminar}}$ equals $1.0$ identically up to $Re_c \approx 2392$ by construction of $Re_{\mathrm{MR}}$, then climbs past $2.0$ once $Re_{\mathrm{MR}}$ exceeds $6000$.
+1. **Exact Metzner-Reed collapse across constitutive regimes:** Across strongly shear-thinning [$n = 0.25, 0.40$], Newtonian [$n = 1.00$], and shear-thickening [$n = 1.35$] power-law test fluids, $4(16 / Re_{\mathrm{MR}})(\frac{1}{2}\rho V^2) / D$ matches `flows.pipe_power_law` to $13$ significant digits, confirming why $Re_{\mathrm{MR}}$ serves as the universal single abscissa for generalized non-Newtonian Moody charts.
+2. **Diminishing returns at large slickline diameters:** Once pipe widening lowers $\Delta P_{\mathrm{visc}}$ down toward $\Delta P_{\mathrm{yield}}$ [near $D \approx 170\ \mathrm{mm}$], further diameter increases deliver modest pressure savings because the irreducible $4\tau_y L / D$ static yield floor decays only inversely with diameter while concrete hold-up weight inside placing booms increases quadratically as $D^2$.
+
+### How to Read the Solution Figure (`Figure S15.1`)
+
+- **Panel (a) — Slickline Diameter Decomposition:** At fixed placement rate $Q = 30\ \mathrm{m^3\cdot h^{-1}}$, total no-slip Bingham pressure [solid indigo curve, with open indigo circles marking $100, 125, 150\ \mathrm{mm}$] plunges from $> 320\ \mathrm{bar}$ at $80\ \mathrm{mm}$ to $50.9\ \mathrm{bar}$ at $150\ \mathrm{mm}$ and $32.2\ \mathrm{bar}$ at $180\ \mathrm{mm}$. Comparing the dashed crimson viscous curve [scaling nearly as $D^{-4}$] against the dotted cerulean static yield floor [scaling as $D^{-1}$] shows visually why narrow lines below $115\ \mathrm{mm}$ are choked by viscous wall shear while wide lines approach the yield floor.
+- **Panel (b) — Dimensionless Turbulence Multiplier:** Below the vertical dashed Ryan-Johnson threshold $Re_c = 2392$ [including the left indigo circle at $250\ \mathrm{gpm}$], $\Delta P_{\mathrm{actual}} / \Delta P_{\mathrm{laminar}} = 1.000$ identically by construction of $Re_{\mathrm{MR}}$. Crossing $Re_c$ triggers a discontinuous step jump onto the Dodge-Metzner turbulent branch followed by steady monotonic growth through $2.06\times$ at $500\ \mathrm{gpm}$ [right indigo circle at $Re_{\mathrm{MR}} = 6085$] and $2.48\times$ near $Re_{\mathrm{MR}} = 8000$.
 """
     ),
 ]

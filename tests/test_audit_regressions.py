@@ -167,7 +167,7 @@ def test_a10_descending_frequency_and_domain_guards():
 
 
 def test_lazy_plotting_does_not_import_matplotlib_on_engrheo_import():
-    code = "import sys, engrheo; assert 'matplotlib' not in sys.modules; assert engrheo.__version__ == '1.0.0'"
+    code = "import sys, engrheo; assert 'matplotlib' not in sys.modules; assert engrheo.__version__ == '1.1.0'"
     subprocess.check_call([sys.executable, "-c", code])
 
 

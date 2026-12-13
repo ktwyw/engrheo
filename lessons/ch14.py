@@ -11,97 +11,127 @@ CELLS = [
 
 ## 1. Context, Industrial Motivation & Learning Objectives
 
-Many high-speed polymer and formulation processes are governed primarily by **extensional (stretching) kinematics** rather than simple shear. Examples include melt fiber spinning, tubular film blowing, slot and curtain coating, agricultural spray atomization, and drop-on-demand inkjet printing. Two polymer solutions formulated to match the same low-shear rotational viscosity can behave oppositely at an inkjet nozzle or coating die: a weakly elastic formulation pinches off cleanly, whereas a trace addition of high-molar-mass flexible polymer produces extreme extensional strain hardening that stabilizes long liquid ligaments and suppresses misting.
+Many high-speed polymer and formulation processes are governed primarily by **extensional (irrotational stretching) kinematics** rather than simple viscometric shear:
 
-Unlike simple shear—where material elements rotate as vorticity partially offsets stretching—extensional flow is irrotational. Polymer coils cannot tumble away from the principal stretching axis. Once the Hencky extension rate $\dot\varepsilon$ exceeds the coil-stretch threshold $Wi = \lambda\dot\varepsilon = 1/2$, macromolecular chains unravel rapidly, raising the extensional viscosity $\eta_E$ by orders of magnitude above the Newtonian Trouton baseline. Measuring $\eta_E$ directly in mobile liquids requires free-surface capillary-thinning techniques such as **Capillary Breakup Extensional Rheometry (CaBER)**, where an axially stretched liquid bridge thins under its own surface tension $\sigma$.
+- **Tubular film blowing and cast-film drawdown:** As molten polyolefin exits an annular blown-film die, internal air pressure inflates the bubble circumferentially while nip rolls draw the web axially. Local thin spots in the bubble survive only if stretching increases local tensile stress faster than cross-sectional area shrinks—a self-healing mechanism driven by **transient extensional strain hardening**. Two polyethylene grades blended to match the same rotational shear flow curve can behave oppositely on a film tower: linear LLDPE suffers draw-resonance thickness waves or bubble tears, whereas blending $10 - 20\ \mathrm{wt\%}$ long-chain-branched LDPE stabilizes the bubble immediately.
+- **Drop-on-demand inkjet printing and high-speed roll/curtain coating:** When a piezoelectric printhead ejects a $20\ \mu\mathrm{m}$ aqueous droplet at $5 - 10\ \mathrm{m\cdot s^{-1}}$, or when a fast-moving paper web splits a coating meniscus exiting a roll nip, a slender liquid ligament bridges the detaching fluid and the upstream reservoir. A Newtonian ink pinches off into fine **satellite droplets** (misting) that foul nozzle plates. Dosing $50 - 200\ \mathrm{ppm}$ of a flexible high-molar-mass polymer shifts benchtop shear viscosity $\eta_0$ by less than $1\ \mathrm{mPa\cdot s}$ yet elevates extensional resistance by orders of magnitude: moderate elasticity retracts tails cleanly, whereas excessive elasticity tethers drops via persistent cobwebbing ligaments.
+- **Agricultural spray drift control and fiber spinning:** Hydraulic herbicide nozzles rely on polymeric drift retardants to suppress respirable sub-$100\ \mu\mathrm{m}$ aerosols without choking shear pumps, while synthetic fiber spinlines depend on controlled extensional stress growth to build molecular orientation without cohesive spinline fracture.
+
+Why does stretching differ so sharply from simple shear? In simple shear $\mathbf{v} = (\dot\gamma y, 0, 0)$, the velocity gradient splits equally into a symmetric deformation rate (principal stretching axis at $45^{\circ}$ to flow) and an antisymmetric **vorticity tensor** of equal magnitude. Fluid rotation continuously tumbles dissolved polymer coils away from the $45^{\circ}$ stretching axis, interrupting chain unraveling and producing steady **shear thinning**. Extensional flow is **irrotational** [with $\boldsymbol{\Omega} = \mathbf{0}$]: chains remain permanently aligned along the stretching axis. Once the Hencky extension rate $\dot\varepsilon$ crosses the **coil-stretch threshold** $Wi = \lambda\dot\varepsilon = 1/2$, entropic retraction can no longer balance convective drag, and macromolecular coils unravel rapidly.
+
+Because low-viscosity inks, coatings, and polymer solutions cannot be gripped between solid tensile clamps, industrial laboratories measure mobile-liquid $\eta_E$ via **Capillary Breakup Extensional Rheometry (CaBER)**, stepping a liquid drop axially between coaxial plates and tracking mid-filament diameter $D(t)$ as capillary pressure $2\sigma / D(t)$ drives radial necking.
 
 ### Learning Objectives
 
 By the end of this chapter, you will be able to:
-- **Conceptual & Mathematical:** Formulate uniaxial and planar Trouton ratios, explain why the upper-convected Maxwell (UCM) model diverges at $Wi = 0.5$, contrast bounded strain hardening in Giesekus and linear Phan-Thien-Tanner (PTT) models against high-rate strain softening in exponential PTT, and distinguish the viscocapillary axial force factor $X = 0.7127$ from the cylindrical elasto-capillary factor $X = 1.0$.
-- **Algorithmic & Practical:** Integrate differential viscoelastic ODEs in uniaxial startup extension from scratch in SciPy, extract the extensional relaxation time $\lambda_E$ from the exponential elasto-capillary window of a CaBER diameter trace, and compute apparent extensional viscosity $\eta_{E,\mathrm{app}}(t)$ using the physically appropriate regime factor.
-- **Verification:** Verify computed startup and steady Trouton ratios against the exact analytical UCM solution for $Wi < 0.5$ and asymptotic linear-PTT bounds, and quantify the $2.35\times$ systematic underestimation caused by misapplying the Newtonian neck factor $X = 0.7127$ to a viscoelastic thread.
+- **Conceptual & Mathematical:** Formulate uniaxial and planar extensional kinematics and Trouton ratios [$Tr = 3$ uniaxial, $Tr = 4$ planar], explain algebraically why the upper-convected Maxwell (UCM) model diverges at $Wi = 0.5$, contrast bounded strain hardening in Giesekus and linear Phan-Thien-Tanner (PTT) models against high-rate softening in exponential PTT, and distinguish the Papageorgiou viscocapillary axial force factor $X = 0.7127$ from the cylindrical elasto-capillary factor $X = 1.0$.
+- **Algorithmic & Practical:** Integrate differential viscoelastic ODEs in uniaxial startup extension from scratch in SciPy, extract the extensional relaxation time $\lambda_E$ via log-linear regression on the exponential elasto-capillary window of a CaBER trace, and compute apparent extensional viscosity $\eta_{E,\mathrm{app}}(t)$ with the physically appropriate regime prefactor.
+- **Verification:** Benchmark numerical startup and steady Trouton ratios against the exact analytical UCM solution for $Wi < 0.5$ and asymptotic linear-PTT bounds, verify synthetic recovery on noisy CaBER data, and quantify the $2.3507\times$ underestimation caused by misapplying $X = 0.7127$ to a viscoelastic thread.
 """
     ),
     md(
         r"""
 ## 2. Physical Principles & Governing Equations
 
-### 2.1 Uniaxial Extensional Kinematics and the Trouton Ratio
+### 2.1 Uniaxial Extensional Kinematics, Hencky Strain, and the Trouton Ratio
 
-In homogeneous uniaxial extension along the $z$-axis at constant Hencky strain rate $\dot\varepsilon > 0$, incompressibility $\nabla\cdot\mathbf{v} = 0$ dictates radial contraction at half the axial rate:
+Consider an incompressible fluid cylinder of length $L(t)$ and diameter $D(t)$ stretched homogeneously along $z$ at axial strain rate $\partial v_z / \partial z = \dot\varepsilon(t) > 0$ with stress-free lateral boundaries. Continuity $\nabla\cdot\mathbf{v} = 0$ requires axisymmetric radial contraction at half the axial rate:
 
-$$\mathbf{v} = \left(-\frac{1}{2}\dot\varepsilon x,\ -\frac{1}{2}\dot\varepsilon y,\ \dot\varepsilon z\right), \qquad \varepsilon_H(t) = \int_0^t \dot\varepsilon\ dt' = \ln\left(\frac{L(t)}{L_0}\right) = 2\ln\left(\frac{D_0}{D(t)}\right) \tag{14.1}$$
+$$\mathbf{v} = \left(-\frac{1}{2}\dot\varepsilon x,\ -\frac{1}{2}\dot\varepsilon y,\ \dot\varepsilon z\right), \qquad \mathbf{D} = \operatorname{diag}\left(-\frac{1}{2}\dot\varepsilon,\ -\frac{1}{2}\dot\varepsilon,\ \dot\varepsilon\right) \tag{14.1a}$$
 
-Because the radially inward traction is isotropic with $\tau_{xx} = \tau_{rr}$, the net tensile stress driving extension is the normal-stress difference $\sigma_E = T_{zz} - T_{rr} = \tau_{zz} - \tau_{rr} + 3\eta_s\dot\varepsilon$, where $\eta_s$ is any Newtonian solvent contribution. The transient extensional viscosity and dimensionless **Trouton ratio** are defined by
+Integrating $dL / dt = \dot\varepsilon L$ at constant volume $L(t) D(t)^2 = L_0 D_0^2$ defines the logarithmic **Hencky strain** $\varepsilon_H(t)$:
 
-$$\eta_E^+(t, \dot\varepsilon) = \frac{\sigma_E(t)}{\dot\varepsilon}, \qquad Tr = \frac{\eta_E(\dot\varepsilon)}{\eta(\dot\gamma)} \tag{14.2}$$
+$$\varepsilon_H(t) = \int_0^t \dot\varepsilon(t')\ dt' = \ln\left(\frac{L(t)}{L_0}\right) = 2\ln\left(\frac{D_0}{D(t)}\right) \tag{14.1b}$$
 
-For a Newtonian fluid of shear viscosity $\eta$, $\tau_{zz} = 2\eta\dot\varepsilon$ and $\tau_{rr} = -\eta\dot\varepsilon$, giving $\eta_E = 3\eta$ and $Tr = 3$ in uniaxial extension, whereas planar extension $\mathbf{v} = (-\dot\varepsilon x, 0, \dot\varepsilon z)$ yields $\eta_{E,p} = 4\eta$ and $Tr = 4$. For viscoelastic fluids in the linear limit $Wi = \lambda\dot\varepsilon \to 0$, $\eta_E^+(t) \to 3\eta^+(t)$ at all times $t \ge 0$.
+Note the factor of $2$: a $100:1$ diameter reduction imparts $\varepsilon_H = 2\ln(100) = 9.21$ Hencky strain units [an axial stretch ratio $L / L_0 = 10^4$]. Writing the Cauchy total stress as $\mathbf{T} = -p\mathbf{I} + \boldsymbol{\tau} + 2\eta_s\mathbf{D}$ [polymeric extra stress $\boldsymbol{\tau}$, solvent viscosity $\eta_s$] and enforcing zero radial traction $T_{rr} = -p + \tau_{rr} - \eta_s\dot\varepsilon = 0$ on the free lateral surface fixes pressure $p = \tau_{rr} - \eta_s\dot\varepsilon$. Eliminating $p$ from $T_{zz}$ isolates the net tensile stress difference $\sigma_E$, transient extensional viscosity $\eta_E^+$, and **Trouton ratio** $Tr$ (Trouton 1906):
+
+$$\sigma_E(t) = T_{zz} - T_{rr} = \tau_{zz} - \tau_{rr} + 3\eta_s\dot\varepsilon, \qquad \eta_E^+(t, \dot\varepsilon) = \frac{\sigma_E(t)}{\dot\varepsilon}, \qquad Tr = \frac{\eta_E(\dot\varepsilon)}{\eta(\dot\gamma)} \tag{14.2}$$
+
+For a Newtonian fluid of viscosity $\eta$, $\sigma_E = 2\eta\dot\varepsilon - (-\eta\dot\varepsilon) = 3\eta\dot\varepsilon$, so $\eta_E = 3\eta$ and $Tr = 3$ in uniaxial extension, whereas planar extension $\mathbf{v} = (-\dot\varepsilon x, 0, \dot\varepsilon z)$ gives $\eta_{E,p} = 4\eta$ and $Tr = 4$. In the linear viscoelastic limit $Wi = \lambda\dot\varepsilon \to 0$, $\eta_E^+(t) \to 3\eta^+(t)$ at all times $t \ge 0$.
 
 ### 2.2 Coil-Stretch Singularity vs. Bounded Nonlinear Constitutive Models
 
-For a single viscoelastic mode with polymer viscosity $\eta_p$ and relaxation time $\lambda$, the axial $\tau_{zz}$ and radial $\tau_{rr}$ polymeric stress components in homogeneous uniaxial startup from rest with $\tau_{zz}(0) = \tau_{rr}(0) = 0$ obey
+For a single viscoelastic mode with polymer viscosity $\eta_p$ and relaxation time $\lambda$ starting from rest [where $\tau_{zz}(0) = \tau_{rr}(0) = 0$], the diagonal velocity gradient keeps $\boldsymbol{\tau}(t)$ diagonal with $\tau_{xx} = \tau_{yy} \equiv \tau_{rr}$. Evaluating the axial and radial components of the unified Giesekus / PTT differential equation gives
 
-$$\lambda \frac{d\tau_{zz}}{dt} + f(\operatorname{tr}\boldsymbol{\tau})\tau_{zz} - 2\lambda\dot\varepsilon\tau_{zz} + \frac{\alpha\lambda}{\eta_p}\tau_{zz}^2 = 2\eta_p\dot\varepsilon, \qquad \lambda \frac{d\tau_{rr}}{dt} + f(\operatorname{tr}\boldsymbol{\tau})\tau_{rr} + \lambda\dot\varepsilon\tau_{rr} + \frac{\alpha\lambda}{\eta_p}\tau_{rr}^2 = -\eta_p\dot\varepsilon \tag{14.3}$$
+$$\lambda \frac{d\tau_{zz}}{dt} + f(\operatorname{tr}\boldsymbol{\tau})\tau_{zz} - 2\lambda\dot\varepsilon\tau_{zz} + \frac{\alpha\lambda}{\eta_p}\tau_{zz}^2 = 2\eta_p\dot\varepsilon \tag{14.3a}$$
 
-where $\operatorname{tr}\boldsymbol{\tau} = \tau_{zz} + 2\tau_{rr}$, $\alpha \in [0, 0.5]$ is the Giesekus anisotropic mobility parameter, and the PTT stress-destruction function $f(\operatorname{tr}\boldsymbol{\tau})$ with extensibility parameter $\epsilon \ge 0$ takes one of three forms:
-- **UCM / Giesekus:** $f(\operatorname{tr}\boldsymbol{\tau}) = 1$ (with $\alpha = 0$ for UCM).
-- **Linear PTT** (Phan-Thien & Tanner 1977): $f(\operatorname{tr}\boldsymbol{\tau}) = 1 + (\epsilon\lambda / \eta_p)(\tau_{zz} + 2\tau_{rr})$.
-- **Exponential PTT** (Phan-Thien 1978): $f(\operatorname{tr}\boldsymbol{\tau}) = \exp[(\epsilon\lambda / \eta_p)(\tau_{zz} + 2\tau_{rr})]$.
+$$\lambda \frac{d\tau_{rr}}{dt} + f(\operatorname{tr}\boldsymbol{\tau})\tau_{rr} + \lambda\dot\varepsilon\tau_{rr} + \frac{\alpha\lambda}{\eta_p}\tau_{rr}^2 = -\eta_p\dot\varepsilon \tag{14.3b}$$
 
-Setting $d/dt = 0$, $\alpha = 0$, and $f = 1$ in Eq. (14.3) yields the steady UCM extensional viscosity:
+where $\operatorname{tr}\boldsymbol{\tau} = \tau_{zz} + 2\tau_{rr}$, $\alpha \in [0, 0.5]$ is the Giesekus anisotropic drag mobility parameter, and $f(\operatorname{tr}\boldsymbol{\tau})$ with extensibility parameter $\varepsilon \ge 0$ selects the closure:
+- **UCM / Giesekus:** $f(\operatorname{tr}\boldsymbol{\tau}) = 1$ [with $\alpha = 0$ for Hookean-dumbbell UCM, and $\alpha > 0$ for Giesekus (1982) quadratic anisotropic drag].
+- **Linear PTT** (Phan-Thien & Tanner 1977): $\alpha = 0$ and $f(\operatorname{tr}\boldsymbol{\tau}) = 1 + (\varepsilon\lambda / \eta_p)(\tau_{zz} + 2\tau_{rr})$.
+- **Exponential PTT** (Phan-Thien 1978): $\alpha = 0$ and $f(\operatorname{tr}\boldsymbol{\tau}) = \exp[(\varepsilon\lambda / \eta_p)(\tau_{zz} + 2\tau_{rr})]$.
+
+In Eq. (14.3a), upper-convected axial stretching $-2\lambda\dot\varepsilon\tau_{zz}$ opposes linear relaxation $+\tau_{zz}$, whereas radial contraction $+\lambda\dot\varepsilon\tau_{rr}$ assists relaxation in Eq. (14.3b). Setting $d/dt = 0$, $\alpha = 0$, and $f = 1$ yields the exact steady UCM Trouton ratio:
 
 $$\frac{\eta_{E,\mathrm{UCM}}(Wi)}{\eta_p} = \frac{2}{1 - 2Wi} + \frac{1}{1 + Wi} = \frac{3}{(1 - 2Wi)(1 + Wi)} \qquad (Wi = \lambda\dot\varepsilon < 0.5) \tag{14.4}$$
 
-At $Wi \ge 0.5$, the linear relaxation rate $1/\lambda$ can no longer balance the upper-convected stretching rate $2\dot\varepsilon$, so Hookean dumbbells stretch without bound: $\tau_{zz}(t) \propto \exp[(2Wi - 1)t/\lambda]$. Finite chain extensibility or anisotropic drag regularizes this singularity: as $Wi \to \infty$, single-mode Giesekus approaches a plateau $\eta_E / \eta_p \to 2 / \alpha$, linear PTT approaches $\eta_E / \eta_p \to 2 / \epsilon$, and exponential PTT exhibits a strain-hardening maximum followed by high-rate extensional thinning as exponential network destruction outpaces convective stretching.
+At $Wi \ge 0.5$, linear spring relaxation $1/\lambda$ cannot balance convective stretching $2\dot\varepsilon$, so Hookean dumbbells stretch unboundedly as $\tau_{zz}(t) \propto \exp[(2Wi - 1)t/\lambda]$ and no steady state exists. Finite chain extensibility or anisotropic drag regularizes this singularity: as $Wi \to \infty$, balancing dominant quadratic terms in Eq. (14.3a) gives $\tau_{zz} \to 2\eta_p\dot\varepsilon / \alpha$ for Giesekus [plateau $\eta_E / \eta_p \to 2 / \alpha$] and $\tau_{zz} \to 2\eta_p\dot\varepsilon / \varepsilon$ for linear PTT [plateau $\eta_E / \eta_p \to 2 / \varepsilon$], whereas exponential network destruction in exponential PTT produces a strain-hardening peak followed by high-rate extensional thinning.
 
 ### 2.3 Capillary-Breakup (CaBER) Filament Thinning and Axial Force Factor $X$
 
-In a CaBER test, a liquid drop placed between coaxial plates is stepped rapidly to an axial separation where capillary pressure $2\sigma / D(t)$ drives radial necking of the mid-filament diameter $D(t)$. Balancing capillary driving pressure against axial viscous/elastic resistance yields the general mid-plane force balance (McKinley & Tripathi 2000; Anna & McKinley 2001):
+In CaBER, capillary pressure $2\sigma / D(t)$ squeezes the mid-plane neck $D(t)$ after step plate separation. Balancing capillary pressure against tensile stress across the mid-plane yields (McKinley & Tripathi 2000; Anna & McKinley 2001):
 
-$$\eta_{E,\mathrm{app}}(t) = \frac{(2X - 1)\sigma}{-dD/dt}, \qquad \dot\varepsilon(t) = -\frac{2}{D(t)}\frac{dD}{dt} \tag{14.5}$$
+$$\dot\varepsilon(t) = -\frac{2}{D(t)}\frac{dD}{dt}, \qquad \eta_{E,\mathrm{app}}(t) = \frac{(2X - 1)\sigma}{-dD/dt} \tag{14.5}$$
 
-where $X$ is the dimensionless ratio of axial filament tension to $\pi\sigma D / 2$, determined by the axial curvature profile of the neck:
+where $X = F_z / (\pi\sigma D)$ is the dimensionless axial force factor set by filament axial curvature:
 
-1. **Viscocapillary Newtonian regime** (Papageorgiou 1995): self-similar slender-jet necking gives $X_{\mathrm{Newt}} = 0.7127$, so $2X_{\mathrm{Newt}} - 1 = 0.4254 \approx 3 \times 0.1418$ and the diameter decays linearly to breakup at $t_c$:
+1. **Viscocapillary Newtonian regime** (Papageorgiou 1995): An hourglass viscous neck gives $X_{\mathrm{Newt}} = 0.7127$, so $2X_{\mathrm{Newt}} - 1 = 0.4254 = 3 \times 0.1418$. Enforcing $\eta_{E,\mathrm{app}} = 3\eta$ gives linear diameter decay to breakup at $t_c$:
 
    $$D(t) = D_0 - 0.1418\frac{\sigma}{\eta}t = 0.1418\frac{\sigma}{\eta}(t_c - t) \tag{14.6}$$
 
-   Substituting $-dD/dt = 0.1418\sigma / \eta$ and $X = 0.7127$ into Eq. (14.5) recovers $\eta_{E,\mathrm{app}} = 3\eta$ identically.
-
-2. **Viscoelastic elasto-capillary regime** (Entov & Hinch 1997; Anna & McKinley 2001): stretched polymer chains form a **uniform cylindrical thread** connecting the stagnant end-drops. Because axial curvature vanishes along a uniform cylinder, $X_{\mathrm{EC}} = 1.0$ (`regime="elastocapillary"`), so $2X_{\mathrm{EC}} - 1 = 1.0$. Balancing elastic stress $\tau_{zz} \propto \exp(-2t/(3\lambda_E)) \cdot (D_0/D)^2$ against $2\sigma / D(t)$ produces exponential thinning at a self-selected Weissenberg number $Wi_{\mathrm{EC}} = \lambda_E\dot\varepsilon = 2/3 > 1/2$:
+2. **Viscoelastic elasto-capillary regime** (Entov & Hinch 1997; Anna & McKinley 2001): Stretched polymer chains stabilize a **uniform cylindrical thread** connecting the stagnant end-drops. Vanishing axial curvature fixes $X_{\mathrm{EC}} = 1.0$, so $2X_{\mathrm{EC}} - 1 = 1.0$. Balancing $\tau_{zz}(t) = 2\sigma / D(t)$ [so $d\tau_{zz}/dt = \frac{1}{2}\dot\varepsilon\tau_{zz}$] inside $\lambda_E(d\tau_{zz}/dt - 2\dot\varepsilon\tau_{zz}) + \tau_{zz} = 0$ gives $(1 - \frac{3}{2}\lambda_E\dot\varepsilon)\tau_{zz} = 0$, locking the thread at $Wi_{\mathrm{EC}} = \lambda_E\dot\varepsilon = 2/3 > 1/2$ and producing exponential thinning:
 
    $$D(t) = D_1 \exp\left(-\frac{t}{3\lambda_E}\right), \qquad \eta_{E,\mathrm{app}}(t) = \frac{\sigma}{-dD/dt} = \frac{3\lambda_E\sigma}{D(t)} \tag{14.7}$$
 
-Applying the Newtonian factor $X_{\mathrm{Newt}} = 0.7127$ to a cylindrical viscoelastic filament multiplies the true apparent extensional viscosity by $2X_{\mathrm{Newt}} - 1 = 0.4254$, underestimating $\eta_{E,\mathrm{app}}$ by a factor of $1 / 0.4254 = 2.3507$.
+Applying the Newtonian default $X_{\mathrm{Newt}} = 0.7127$ to a cylindrical viscoelastic thread multiplies true apparent viscosity by $0.4254$, underestimating $\eta_{E,\mathrm{app}}$ by $1 / 0.4254 = 2.3507\times$.
+
+### 2.4 Worked Engineering Hand Calculation
+
+Let us check two practical shop-floor scenarios by pocket calculator in strict SI units before running code:
+
+1. **Constitutive check for UCM vs. Linear PTT:** Take a single-mode resin with $\eta_p = 10.0\ \mathrm{Pa\cdot s}$, $\lambda = 0.10\ \mathrm{s}$, and linear-PTT extensibility $\varepsilon = 0.05$.
+   - At $\dot\varepsilon = 2.5\ \mathrm{s^{-1}}$, $Wi = 0.10 \times 2.5 = 0.25 < 0.5$. Equation (14.4) gives $\eta_{E,\mathrm{UCM}} / \eta_p = 3 / [(1 - 0.50)(1.25)] = 3 / 0.625 = 4.80$, or $\eta_{E,\mathrm{UCM}} = 48.0\ \mathrm{Pa\cdot s}$.
+   - At $\dot\varepsilon = 20.0\ \mathrm{s^{-1}}$, $Wi = 2.0 > 0.5$: UCM diverges exponentially in time, whereas linear PTT is bounded above by its high-rate ceiling $\eta_E / \eta_p \to 2 / \varepsilon = 40.0$, giving $\eta_{E,\max} = 400\ \mathrm{Pa\cdot s}$.
+
+2. **CaBER hand extraction:** Suppose an aqueous PEO thread with $\sigma = 0.062\ \mathrm{N\cdot m^{-1}}$ thins exponentially from $D(t_1) = 180\ \mu\mathrm{m} = 1.80 \times 10^{-4}\ \mathrm{m}$ at $t_1 = 30\ \mathrm{ms}$ to $D(t_2) = 24.4\ \mu\mathrm{m} = 2.44 \times 10^{-5}\ \mathrm{m}$ at $t_2 = 102\ \mathrm{ms}$ [elapsed $\Delta t = 0.072\ \mathrm{s}$].
+   - Accumulated Hencky strain Eq. (14.1b): $\Delta\varepsilon_H = 2\ln(180 / 24.4) = 2 \times 1.998 = 4.00$.
+   - Decay rate and relaxation time Eq. (14.7): $\Delta\ln D / \Delta t = -1.998 / 0.072\ \mathrm{s} = -27.75\ \mathrm{s^{-1}} = -1 / (3\lambda_E)$, giving $\lambda_E = 1 / (3 \times 27.75) = 0.0120\ \mathrm{s} = 12.0\ \mathrm{ms}$ and self-selected strain rate $\dot\varepsilon = 2 / (3\lambda_E) = 55.6\ \mathrm{s^{-1}}$.
+   - Apparent extensional viscosity at $t_2$ with cylindrical factor $X = 1.0$: $\eta_{E,\mathrm{app}}(t_2) = 3\lambda_E\sigma / D(t_2) = (3 \times 0.0120 \times 0.062) / (2.44 \times 10^{-5}) = 91.5\ \mathrm{Pa\cdot s}$ [whereas misapplying $X = 0.7127$ would report only $38.9\ \mathrm{Pa\cdot s}$].
 
 ### Notation & SI Units
 
 | Symbol | Meaning | SI Unit |
 | :--- | :--- | :--- |
-| $\dot\varepsilon,\ \varepsilon_H$ | Uniaxial Hencky strain rate and accumulated Hencky strain | $\mathrm{s^{-1}}$, dimensionless |
-| $\sigma_E,\ \eta_E,\ \eta_E^+$ | Net tensile stress difference, steady and transient extensional viscosity | $\mathrm{Pa}$, $\mathrm{Pa\cdot s}$, $\mathrm{Pa\cdot s}$ |
-| $Tr$ | Trouton ratio $\eta_E / \eta$ (3 uniaxial Newtonian, 4 planar Newtonian) | dimensionless |
+| $\dot\varepsilon,\ \varepsilon_H$ | Uniaxial Hencky strain rate and accumulated logarithmic Hencky strain | $\mathrm{s^{-1}}$, dimensionless |
+| $\sigma_E,\ \eta_E,\ \eta_E^+$ | Net tensile stress $T_{zz} - T_{rr}$, steady and transient extensional viscosity | $\mathrm{Pa}$, $\mathrm{Pa\cdot s}$, $\mathrm{Pa\cdot s}$ |
+| $Tr$ | Trouton ratio $\eta_E / \eta$ [$3$ uniaxial Newtonian, $4$ planar Newtonian] | dimensionless |
 | $\eta_p,\ \lambda,\ Wi$ | Modal polymer viscosity, relaxation time, and Weissenberg number $\lambda\dot\varepsilon$ | $\mathrm{Pa\cdot s}$, $\mathrm{s}$, dimensionless |
-| $\alpha,\ \epsilon$ | Giesekus mobility factor and PTT extensibility parameter | dimensionless |
+| $\alpha,\ \varepsilon$ | Giesekus mobility factor and PTT extensibility parameter | dimensionless |
 | $D(t),\ \sigma,\ \lambda_E$ | Mid-filament diameter, surface tension, and CaBER extensional relaxation time | $\mathrm{m}$, $\mathrm{N\cdot m^{-1}}$, $\mathrm{s}$ |
-| $X$ | CaBER axial force factor (0.7127 Newtonian neck; 1.0 cylindrical thread) | dimensionless |
+| $X$ | CaBER axial force factor [$0.7127$ Newtonian neck; $1.0$ cylindrical EC thread] | dimensionless |
 """
     ),
     md(
         r"""
 ## 3. Inside the Algorithm
 
-To remove any black-box opacity from `engrheo.constitutive.startup_extension` and `engrheo.extensional`, we implement two core algorithms directly with NumPy and SciPy:
+### Computational Roadmap
 
-1. **Direct ODE integration of Eq. (14.3)** for linear and exponential PTT modes using `scipy.integrate.solve_ivp` on the state vector $\mathbf{y}(t) = [\tau_{zz}(t),\ \tau_{rr}(t)]^T$.
-2. **Direct log-linear regression and central-difference differentiation** on the elasto-capillary window of a CaBER trace: fitting $\ln D(t) = a + b t$ yields $\lambda_E = -1 / (3b)$, while central differences `np.gradient(D, t)` provide $-dD/dt$ for Eq. (14.5).
+The code cells below execute a three-stage verification and analysis sequence:
+1. **Stage 1 — From-Scratch Solvers (Cells 1-2):** We implement `ptt_extension_scratch` directly in SciPy to integrate Eqs. (14.3a)-(14.3b) for linear and exponential PTT at $Wi = 2.0$, asserting agreement against `cm.startup_extension`. In the same cell, we implement log-linear least squares on $\ln D(t)$ and central differences `np.gradient(D, t)` on `polymer_solution_caber.csv`, verifying machine-precision equivalence against `ex.fit_elastocapillary` and `ex.apparent_extensional_viscosity`.
+2. **Stage 2 — Constitutive Benchmarks (Section 4.1):** We compare transient startup at $Wi = 0.1$ and $Wi = 2.0$ and steady sweeps across $Wi \in [0.01, 12]$, verifying our UCM solver against Eq. (14.4) and checking high-rate PTT plateaus (`Figure 14.1`).
+3. **Stage 3 — CaBER Parameter Recovery & Prefactor Audit (Section 4.2):** We extract $\lambda_E$ from the Tier-2 synthetic PEO trace and audit the $2.3507\times$ discrepancy between $X = 1.0$ and $X = 0.7127$ (`Figure 14.2`).
+
+### Step-by-Step Numerical Mechanics
+
+1. **Adaptive ODE integration of Eqs. (14.3a)-(14.3b):** Advancing $\mathbf{y}(t) = [\tau_{zz}(t),\ \tau_{rr}(t)]^T$ from $[0, 0]^T$ with `scipy.integrate.solve_ivp(..., method="LSODA")` automatically switches from non-stiff Adams steps during linear startup to implicit BDF steps once exponential PTT stress destruction $\exp[(\varepsilon\lambda/\eta_p)(\tau_{zz} + 2\tau_{rr})]$ turns stiff at high $Wi$.
+2. **CaBER log-linear regression and central differences:** Fitting $\ln D(t) = b\ t + a$ via `np.polyfit` over $t \in [20, 150]\ \mathrm{ms}$ yields $\lambda_E = -1 / (3b)$ and $D_1 = \exp(a)$, while `np.gradient(D, t)` evaluates second-order central differences masked to strictly thinning positive diameters where $D > 0$ and $dD/dt < 0$.
 
 > **Numerical & Experimental Watch-Outs:**
-> - **Finite-time integration above the UCM critical rate:** For UCM at $Wi \ge 0.5$, an ODE solver over any finite interval $[0, t_{\mathrm{end}}]$ returns finite numbers without raising an error, even though no steady state exists. Always check whether $d\ln\eta_E^+/dt$ has decayed to zero before reporting a long-time value as a steady viscosity.
-> - **Regime-dependent CaBER prefactor** $X$: `ex.apparent_extensional_viscosity` defaults to `regime="newtonian"` with $X = 0.7127$ for viscocapillary calibration checks; for polymer filaments in the cylindrical elasto-capillary regime, always pass `regime="elastocapillary"` with $X = 1.0$ so $\eta_{E,\mathrm{app}} = \sigma / (-dD/dt)$.
-> - **Window selection and optical floor in CaBER:** Early times with $t < 20\ \mathrm{ms}$ after step stretch include plate deceleration and inertial capillary oscillations, whereas late times approach finite-extensibility drainage and micrometer optical resolution zeros where $D \le 0$. Fitting $\ln D(t)$ without excluding post-breakup zeros causes $-\infty$ log singularities or severely downward-biased $\lambda_E$.
+> - **Finite-time integration and critical slowing down near the UCM threshold:** At $Wi \ge 0.5$, any finite integration interval $[0, t_{\mathrm{end}}]$ returns finite numbers even though no steady state exists. Just below $Wi = 0.5$ [for example at $Wi = 0.43$], critical slowing down stretches the effective axial relaxation time to $\lambda / (1 - 2Wi) \approx 7.1\lambda$; integrating out to $200\lambda$ ensures startup transients decay below $10^{-11}$ before comparing with Eq. (14.4).
+> - **Regime-dependent CaBER prefactor:** `ex.apparent_extensional_viscosity` defaults to `regime="newtonian"` [with $X = 0.7127$] for viscocapillary calibration standards; always specify `regime="elastocapillary"` [with $X = 1.0$] on cylindrical polymer threads.
+> - **Window bounds in CaBER:** Exclude early step-stretch plate deceleration and inertial ringing [at $t < 20\ \mathrm{ms}$] as well as late finite-extensibility pinch-off and micrometer optical zeros [at $t > 155\ \mathrm{ms}$] so $\ln D(t)$ never hits $-\infty$ or downward-biased terminal slopes.
 """
     ),
     setup_cell(
@@ -164,54 +194,53 @@ print(f"CaBER lambda_E: scratch = {lam_E_scratch * 1e3:.3f} ms, engrheo = {fit_p
 
 ### 4.1 Constitutive Models in Uniaxial Extension: UCM Singularity vs. Bounded PTT and Giesekus
 
-We first compare four constitutive closures sharing identical linear-viscoelastic parameters $\eta_p = 10\ \mathrm{Pa\cdot s}$ and $\lambda = 0.1\ \mathrm{s}$: UCM, Giesekus with $\alpha = 0.1$, linear PTT with $\epsilon = 0.05$, and exponential PTT with $\epsilon = 0.05$. In panel (a) we evaluate transient startup $\eta_E^+(t) / \eta_p$ below the coil-stretch transition at $Wi = 0.1$ and above it at $Wi = 2.0$. In panel (b) we sweep $Wi \in [0.02, 10]$ and verify:
-- Exact agreement with the analytical UCM formula Eq. (14.4) for all $Wi \le 0.45$ (Tier 1 analytical verification).
-- High-$Wi$ convergence of linear PTT toward $2 / \epsilon = 40$ and Giesekus toward $2 / \alpha = 20$, contrasted against the strain-hardening peak and subsequent extensional softening of exponential PTT.
+We compare four models sharing identical linear-viscoelastic parameters $\eta_p = 10\ \mathrm{Pa\cdot s}$ and $\lambda = 0.1\ \mathrm{s}$: UCM, Giesekus [with $\alpha = 0.10$], linear PTT [with $\varepsilon = 0.05$], and exponential PTT [with $\varepsilon = 0.05$]. Panel (a) contrasts transient startup $\eta_E^+(t) / \eta_p$ below the coil-stretch threshold at $Wi = 0.1$ and above it at $Wi = 2.0$. Panel (b) sweeps steady Trouton ratio across $Wi \in [0.01, 12]$ for **Tier 1 — Independent Numerical Verification** against the exact analytical UCM solution Eq. (14.4) and high-rate PTT asymptotes.
 """
     ),
     code(
         r"""eta_p, lam = 10.0, 0.1
-t_grid = np.concatenate(([0.0], np.logspace(-3, 0.8, 220)))
+t_grid = np.concatenate(([0.0], np.logspace(-3.3, 0.8, 240)))
 cols = palette(4)
 
 model_specs = [
     ("UCM", cm.Mode(eta_p, lam, "ucm"), cols[0]),
-    ("Giesekus (alpha = 0.10)", cm.Mode(eta_p, lam, "giesekus", alpha=0.10), cols[1]),
-    ("Linear PTT (eps = 0.05)", cm.Mode(eta_p, lam, "ptt", eps=0.05, ptt_form="linear"), cols[2]),
-    ("Exp. PTT (eps = 0.05)", cm.Mode(eta_p, lam, "ptt", eps=0.05, ptt_form="exponential"), cols[3]),
+    (r"Giesekus ($\alpha = 0.10$)", cm.Mode(eta_p, lam, "giesekus", alpha=0.10), cols[1]),
+    (r"Lin. PTT ($\varepsilon = 0.05$)", cm.Mode(eta_p, lam, "ptt", eps=0.05, ptt_form="linear"), cols[2]),
+    (r"Exp. PTT ($\varepsilon = 0.05$)", cm.Mode(eta_p, lam, "ptt", eps=0.05, ptt_form="exponential"), cols[3]),
 ]
 
-fig, (ax1, ax2) = figure(1, 2, width=7.2, height=3.0)
+fig, (ax1, ax2) = figure(1, 2, width=7.6, height=3.4)
 
 # Panel (a): Startup transient Trouton ratio at Wi = 0.1 and Wi = 2.0
-for label, mode_obj, col in model_specs:
+for idx, (label, mode_obj, col) in enumerate(model_specs):
     r_hi = cm.startup_extension([mode_obj], rate=2.0 / lam, t=t_grid)
-    ax1.loglog(t_grid[1:] / lam, r_hi["eta_E_plus"][1:] / eta_p, "-", color=col, label=f"{label}, Wi = 2.0")
+    ax1.loglog(t_grid[1:] / lam, r_hi["eta_E_plus"][1:] / eta_p, "-", color=col, label=f"{label}, $Wi = 2.0$")
     r_lo = cm.startup_extension([mode_obj], rate=0.1 / lam, t=t_grid)
-    ax1.loglog(t_grid[1:] / lam, r_lo["eta_E_plus"][1:] / eta_p, ":", color=col, lw=1.2)
+    lo_lbl = r"All 4 models ($Wi = 0.1$)" if idx == 0 else "_nolegend_"
+    ax1.loglog(t_grid[1:] / lam, r_lo["eta_E_plus"][1:] / eta_p, ":", color=COLORS["ink"], lw=1.25, label=lo_lbl)
 
-ax1.axhline(3.0, color=COLORS["muted"], ls="--", lw=1.0, label="Newtonian Tr = 3")
+ax1.axhline(3.0, color=COLORS["muted"], ls="--", lw=1.0, label=r"Newtonian $Tr = 3$")
 ax1.set(
-    xlabel=r"Dimensionless time $t / \lambda$ (-)",
-    ylabel=r"Transient Trouton ratio $\eta_E^+ / \eta_p$ (-)",
-    xlim=(1e-2, 60.0),
-    ylim=(0.3, 1.5e3),
+    xlabel=r"Dimensionless time $t / \lambda$ ($-$)",
+    ylabel=r"Transient Trouton ratio $\eta_E^+ / \eta_p$ ($-$)",
+    xlim=(5.0e-3, 60.0),
+    ylim=(0.25, 6.0e3),
 )
-ax1.legend(loc="upper left", fontsize=7.0)
-panel_label(ax1, "(a)", x=0.96, y=0.95, ha="right")
+ax1.legend(loc="upper left", fontsize=6.7)
+panel_label(ax1, "(a)", "Uniaxial startup Trouton ratio")
 
 # Panel (b): Steady Trouton ratio vs Weissenberg number Wi
-wi_ucm = np.linspace(0.02, 0.46, 80)
+wi_ucm = np.linspace(0.01, 0.46, 90)
 tr_ucm_exact = 3.0 / ((1.0 - 2.0 * wi_ucm) * (1.0 + wi_ucm))
-wi_ucm_pts = np.array([0.03, 0.08, 0.15, 0.25, 0.35, 0.43])
+wi_ucm_pts = np.array([0.02, 0.06, 0.14, 0.25, 0.35, 0.43])
 # Integrate to 200*lam so critical slowing down 1/(1 - 2*Wi) near Wi -> 0.5 decays below 1e-11
 tr_ucm_num = np.array(
     [cm.startup_extension([cm.Mode(eta_p, lam, "ucm")], w / lam, np.array([0.0, 200.0 * lam]))["eta_E_plus"][-1] / eta_p for w in wi_ucm_pts]
 )
 
-wi_sweep = np.logspace(np.log10(0.02), 1.0, 45)
-ax2.semilogx(wi_ucm, tr_ucm_exact, "-", color=cols[0], label="UCM analytical (Wi < 0.5)")
-ax2.semilogx(wi_ucm_pts, tr_ucm_num, "o", color=cols[0], mfc="none", ms=4.5, label="UCM ODE solver")
+wi_sweep = np.logspace(np.log10(0.01), np.log10(12.0), 50)
+ax2.semilogx(wi_ucm, tr_ucm_exact, "-", color=cols[0], label=r"UCM exact ($Wi < 0.5$)")
+ax2.semilogx(wi_ucm_pts, tr_ucm_num, "o", color=cols[0], mfc="none", ms=4.4, label="UCM ODE solver")
 
 steady_curves = {}
 for label, mode_obj, col in model_specs[1:]:
@@ -221,16 +250,16 @@ for label, mode_obj, col in model_specs[1:]:
     steady_curves[label] = vals
     ax2.semilogx(wi_sweep, vals, "-", color=col, label=label)
 
-ax2.axvline(0.5, color=COLORS["carmine"], ls="--", lw=1.0, label="Coil-stretch Wi = 0.5")
-ax2.axhline(3.0, color=COLORS["muted"], ls=":", lw=0.9)
+ax2.axvline(0.5, color=COLORS["carmine"], ls="--", lw=1.0, label=r"Coil-stretch $Wi = 0.5$")
+ax2.axhline(3.0, color=COLORS["muted"], ls=":", lw=0.95, label=r"Newtonian $Tr = 3$")
 ax2.set(
-    xlabel=r"Weissenberg number $Wi = \lambda\dot{\varepsilon}$ (-)",
-    ylabel=r"Steady ratio $\eta_E / \eta_p$ (-)",
-    xlim=(0.02, 10.0),
-    ylim=(0.0, 52.0),
+    xlabel=r"Weissenberg number $Wi = \lambda\dot{\varepsilon}$ ($-$)",
+    ylabel=r"Steady Trouton ratio $\eta_E / \eta_p$ ($-$)",
+    xlim=(6.0e-3, 12.0),
+    ylim=(0.0, 56.0),
 )
-ax2.legend(loc="upper left", fontsize=7.0)
-panel_label(ax2, "(b)", x=0.96, y=0.95, ha="right")
+ax2.legend(loc="upper left", fontsize=6.7)
+panel_label(ax2, "(b)", "Steady Trouton ratio vs. Wi")
 
 show_figure(fig, "ch14_constitutive_extension")
 
@@ -238,12 +267,13 @@ show_figure(fig, "ch14_constitutive_extension")
 ucm_ref = 3.0 / ((1.0 - 2.0 * wi_ucm_pts) * (1.0 + wi_ucm_pts))
 ucm_rel_err = float(np.max(np.abs(tr_ucm_num - ucm_ref) / ucm_ref))
 lptt_hi = float(cm.startup_extension([model_specs[2][1]], 50.0 / lam, np.array([0.0, 20.0 * lam]))["eta_E_plus"][-1] / eta_p)
-eppt_peak = float(np.max(steady_curves["Exp. PTT (eps = 0.05)"]))
-eppt_end = float(steady_curves["Exp. PTT (eps = 0.05)"][-1])
+eppt_key = r"Exp. PTT ($\varepsilon = 0.05$)"
+eppt_peak = float(np.max(steady_curves[eppt_key]))
+eppt_end = float(steady_curves[eppt_key][-1])
 
 print(f"Max relative error of UCM ODE vs Eq. (14.4) on Wi <= 0.43: {ucm_rel_err:.3e}")
 print(f"Linear PTT high-Wi ratio at Wi = 50: {lptt_hi:.2f} (asymptotic 2/eps = {2.0 / 0.05:.1f})")
-print(f"Exponential PTT peak ratio: {eppt_peak:.2f}, falling to {eppt_end:.2f} at Wi = 10")
+print(f"Exponential PTT peak ratio: {eppt_peak:.2f}, falling to {eppt_end:.2f} at Wi = 12")
 assert ucm_rel_err < 1e-6
 assert abs(lptt_hi - 40.0) / 40.0 < 0.03
 assert eppt_peak > eppt_end * 1.4"""
@@ -252,16 +282,14 @@ assert eppt_peak > eppt_end * 1.4"""
         r"""
 ### How to Read Figure 14.1
 
-- **Panel (a):** Solid curves show numerical ODE integrations of Eq. (14.3) at $Wi = 2.0$; dotted curves show the same four models at $Wi = 0.1$, where all four collapse smoothly onto a plateau just above the Newtonian Trouton baseline $Tr = 3$ (dashed horizontal line). At $Wi = 2.0$, the UCM curve diverges exponentially without bound, Giesekus and linear PTT saturate monotonically at finite plateaus, and exponential PTT passes through a mild transient maximum before settling to a lower bounded plateau.
-- **Panel (b):** The solid indigo curve plots the exact analytical UCM steady formula Eq. (14.4) up to the vertical dashed coil-stretch asymptote at $Wi = 0.5$, matched pointwise by open markers from the numerical ODE solver. Beyond $Wi = 0.5$, linear PTT with $\epsilon = 0.05$ climbs monotonically toward $2 / \epsilon = 40$ and Giesekus with $\alpha = 0.10$ climbs toward $2 / \alpha = 20$, whereas exponential PTT reaches a peak near $Wi \approx 1.3$ and then strain-softens at higher extension rates.
+- **Panel (a) — Startup Envelope and Nonlinear Bifurcation:** All eight ODE integrations start along the universal linear viscoelastic envelope $\eta_E^+(t)/\eta_p = 3[1 - \exp(-t/\lambda)]$ for $t / \lambda \ll 1$. At $Wi = 0.1$, all four models collapse onto the single dotted black curve saturating near $3.4$ just above the Newtonian dashed line $Tr = 3$, proving that sub-critical stretching cannot distinguish $\alpha$ from $\varepsilon$. At $Wi = 2.0$, UCM (solid indigo) diverges exponentially past $t / \lambda \approx 1$, whereas linear PTT [coral, plateau $\approx 31$ at $Wi = 2.0$], Giesekus [cerulean, plateau $\approx 16$], and exponential PTT [carmine, plateau $\approx 14.7$] saturate smoothly at finite tensile resistances.
+- **Panel (b) — Steady Coil-Stretch Singularity and Constitutive Selection:** Open indigo circles from the ODE solver match the analytical UCM curve Eq. (14.4) up to the vertical dashed carmine asymptote $Wi = 0.5$ to relative error $8.71 \times 10^{-12}$. Beyond $Wi = 0.5$, linear PTT climbs monotonically toward $2 / \varepsilon = 40.0$ [reaching $39.64$ at $Wi = 50$] and Giesekus climbs toward $2 / \alpha = 20.0$, making them well suited for polymer solutions with monotonic finite-extensibility hardening. Exponential PTT peaks at $\eta_E / \eta_p = 16.25$ near $Wi \approx 1.2$ before softening to $5.40$ at $Wi = 12$, capturing the network-slip turnover observed in branched polyolefin melts.
 
 ---
 
 ### 4.2 CaBER Filament Breakup and the $X = 1.0$ vs. $X = 0.7127$ Regime Audit
 
-We now analyze `polymer_solution_caber.csv` (**Tier 2 — Synthetic Teaching Dataset** generated from an elasto-capillary PEO inkjet model with $\lambda_E = 12.0\ \mathrm{ms}$ and $\sigma = 0.062\ \mathrm{N\cdot m^{-1}}$, followed by finite-extensibility drainage and optical noise).
-
-In panel (a) we fit the exponential elasto-capillary regime over $t \in [20, 150]\ \mathrm{ms}$ (`ex.fit_elastocapillary`) to recover $\lambda_E$. In panel (b) we directly contrast `regime="elastocapillary"` [where $X = 1.0$, Anna & McKinley 2001] against `regime="newtonian"` [where $X = 0.7127$, Papageorgiou 1995], confirming that using the Newtonian neck factor underestimates viscoelastic apparent extensional viscosity by $1 / (2 \times 0.7127 - 1) = 2.3507\times$ across the entire thread lifetime.
+We next analyze `polymer_solution_caber.csv` [**Tier 2 — Synthetic Inverse Benchmark** generated from an elasto-capillary PEO inkjet model with $\lambda_{E,\mathrm{true}} = 12.0\ \mathrm{ms}$ and $\sigma = 0.062\ \mathrm{N\cdot m^{-1}}$, followed by terminal drainage and micrometer optical noise]. Panel (a) fits the exponential window $t \in [20, 150]\ \mathrm{ms}$ to recover $\lambda_E$, while Panel (b) contrasts `regime="elastocapillary"` [where $X = 1.0$] against `regime="newtonian"` [where $X = 0.7127$].
 """
     ),
     code(
@@ -280,10 +308,10 @@ eta_ec_theory = 3.0 * fit_ec["lambda_E"] * sigma_peo / D_fit_line
 pos_D = D_cab > 0.0
 clean_eta = np.isfinite(eta_app_ec) & (t_cab <= 0.160)
 
-fig, (ax1, ax2) = figure(1, 2, width=7.2, height=3.0)
+fig, (ax1, ax2) = figure(1, 2, width=7.6, height=3.3)
 
 # Panel (a): Semilog diameter decay D(t) and elasto-capillary fit
-ax1.axvspan(20.0, 150.0, color=COLORS["ice"], alpha=0.7, label="Elasto-capillary window")
+ax1.axvspan(20.0, 150.0, color=COLORS["ice"], alpha=0.7, label="EC fit window")
 ax1.semilogy(
     t_cab[pos_D] * 1e3,
     D_cab[pos_D] * 1e6,
@@ -292,7 +320,7 @@ ax1.semilogy(
     mfc="none",
     ms=3.5,
     mew=0.9,
-    label="Synthetic observations",
+    label="Synthetic CaBER data",
 )
 ax1.semilogy(
     t_fit_line * 1e3,
@@ -305,11 +333,11 @@ ax1.semilogy(
 ax1.set(
     xlabel="Time $t$ (ms)",
     ylabel=r"Mid-filament diameter $D(t)$ ($\mu$m)",
-    xlim=(0.0, 240.0),
-    ylim=(0.08, 500.0),
+    xlim=(0.0, 330.0),
+    ylim=(0.08, 700.0),
 )
-ax1.legend(loc="lower left", fontsize=7.5)
-panel_label(ax1, "(a)", x=0.96, y=0.95, ha="right")
+ax1.legend(loc="upper right", fontsize=6.9)
+panel_label(ax1, "(a)", "CaBER filament diameter decay")
 
 # Panel (b): Apparent extensional viscosity with X = 1.0 vs X = 0.7127
 ax2.semilogy(
@@ -320,7 +348,7 @@ ax2.semilogy(
     mfc="none",
     ms=3.5,
     mew=0.9,
-    label="Cylindrical EC (X = 1.0, observations)",
+    label=r"Cylindrical EC ($X = 1.0$)",
 )
 ax2.semilogy(
     t_fit_line * 1e3,
@@ -328,7 +356,7 @@ ax2.semilogy(
     "-",
     color=COLORS["carmine"],
     lw=1.6,
-    label=r"EC smooth trend $3\lambda_E\sigma / D(t)$",
+    label=r"Smooth EC $3\lambda_E\sigma / D(t)$",
 )
 ax2.semilogy(
     t_cab[clean_eta] * 1e3,
@@ -338,16 +366,16 @@ ax2.semilogy(
     mfc="none",
     ms=3.2,
     mew=0.9,
-    label="Misapplied Newtonian X = 0.7127",
+    label=r"Newtonian factor ($X = 0.7127$)",
 )
 ax2.set(
     xlabel="Time $t$ (ms)",
     ylabel=r"Apparent $\eta_{E,\mathrm{app}}$ (Pa$\cdot$s)",
     xlim=(0.0, 170.0),
-    ylim=(1.0, 1.5e3),
+    ylim=(1.0, 4.0e3),
 )
-ax2.legend(loc="upper left", fontsize=7.2)
-panel_label(ax2, "(b)", x=0.96, y=0.14, ha="right")
+ax2.legend(loc="upper left", fontsize=6.9)
+panel_label(ax2, "(b)", "Apparent extensional viscosity")
 
 show_figure(fig, "ch14_caber_breakup")
 
@@ -367,28 +395,41 @@ assert abs(factor_ratio - 2.3507) < 1e-3"""
         r"""
 ### How to Read Figure 14.2
 
-- **Panel (a):** Open blue circles represent Tier-2 synthetic observations from `polymer_solution_caber.csv` (positive diameters plotted on logarithmic scale). Over the shaded elasto-capillary interval $20 - 150\ \mathrm{ms}$, $\ln D(t)$ decays linearly with slope $-1/(3\lambda_E)$ (solid crimson regression line), recovering $\lambda_E$ within $2\%$ of the $12.0\ \mathrm{ms}$ generating parameter. Beyond $160\ \mathrm{ms}$, polymer chains approach full extension and the thread breaks rapidly amid micrometer-level optical noise.
-- **Panel (b):** Open crimson circles and the smooth carmine curve show $\eta_{E,\mathrm{app}}(t)$ computed with `regime="elastocapillary"` [where $X = 1.0$, Anna & McKinley 2001], rising from $\sim 7\ \mathrm{Pa\cdot s}$ to over $400\ \mathrm{Pa\cdot s}$ as Hencky strain accumulates. Open cerulean squares show the same derivative data evaluated with the Newtonian neck similarity factor $X = 0.7127$, which shifts the entire curve downward by $2.35\times$.
+- **Panel (a) — Three Physical Stages of CaBER Thinning:** Open cobalt circles plot positive mid-filament readings $D(t)$ on semilogarithmic coordinates. Following initial step-stretch relaxation over $0 - 20\ \mathrm{ms}$ [dropping from $350\ \mu\mathrm{m}$ to $\sim 200\ \mu\mathrm{m}$], the filament enters the shaded pale-ice elasto-capillary window [$20 - 150\ \mathrm{ms}$], decaying exponentially down to $\sim 5.5\ \mu\mathrm{m}$ [an additional $\Delta\varepsilon_H \approx 7.2$ Hencky units]. The solid crimson log-linear fit extracts $\lambda_E = 12.20\ \mathrm{ms}$ with $R^2 = 0.9969$, within $1.70\%$ of the $12.00\ \mathrm{ms}$ ground truth. Past $160\ \mathrm{ms}$, finite chain extensibility accelerates breakup into sub-micrometer optical noise.
+- **Panel (b) — Derivative Scatter and Axial-Factor Shift:** Open crimson circles show point-by-point $\eta_{E,\mathrm{app}}(t) = \sigma / (-dD/dt)$ with $X = 1.0$, climbing from $\sim 7\ \mathrm{Pa\cdot s}$ to $> 400\ \mathrm{Pa\cdot s}$ along the smooth carmine trend $3\lambda_E\sigma / D_{\mathrm{fit}}(t)$ as Hencky strain accumulates [with derivative scatter widening once $D < 20\ \mu\mathrm{m}$ after $100\ \mathrm{ms}$]. Open cerulean squares apply the Newtonian neck factor $X = 0.7127$ to the identical derivatives, shifting the entire viscosity trace downward by the exact factor $2.3507\times$.
 """
     ),
     md(
         r"""
 ## 5. Conceptual Exploration & Self-Check Questions
 
-### Limiting Regimes in Free-Surface Extensional Flows
+### Self-Selected Kinematics in Free-Surface vs. Imposed-Rate Rheometry
 
-Unlike a filament-stretching rheometer (FiSER) that imposes a user-selected extension rate $\dot\varepsilon$ via servo-controlled endplates, a CaBER filament selects its own kinematics. In the elasto-capillary regime, $D(t) \propto \exp(-t / (3\lambda_E))$ implies $\dot\varepsilon = -(2/D)(dD/dt) = 2 / (3\lambda_E)$, locking the Weissenberg number at $Wi_{\mathrm{EC}} = \lambda_E\dot\varepsilon = 2/3$. Because $2/3 > 1/2$, CaBER automatically probes coils above the coil-stretch transition, explaining why dilute polymer solutions with shear viscosities near water [around $\eta_0 \approx 2 - 5\ \mathrm{mPa\cdot s}$] exhibit apparent extensional viscosities exceeding $10^2\ \mathrm{Pa\cdot s}$ prior to breakup.
+Unlike imposed-rate instruments (FiSER or SER drums) where a motor sets $\dot\varepsilon$ externally, a CaBER thread selects its own kinematics. Inside the elasto-capillary balance Eq. (14.7), $D(t) \propto \exp(-t / (3\lambda_E))$ locks $\dot\varepsilon = 2 / (3\lambda_E)$ and $Wi_{\mathrm{EC}} = \lambda_E\dot\varepsilon = 2/3 > 1/2$. Consequently, CaBER automatically stretches chains above the coil-stretch threshold, explaining why dilute aqueous polymer solutions with $\eta_0 \approx 2 - 5\ \mathrm{mPa\cdot s}$ reach apparent extensional viscosities above $10^2\ \mathrm{Pa\cdot s}$ [giving $Tr \sim 10^4 - 10^5$] prior to pinch-off.
+
+### Key Takeaways for Industrial Practice
+
+- **Match test kinematics to process kinematics:** Never rely on steady shear viscosity alone to predict blown-film stability, curtain-coating breakup, spray misting, or inkjet tailing; trace high-molar-mass chains transform extensional hardening above $Wi = 0.5$ while scarcely shifting $\eta(\dot\gamma)$.
+- **Select bounded nonlinear closures above the coil-stretch threshold:** Replace UCM/Oldroyd-B with linear PTT or Giesekus for monotonic solution hardening, and use exponential PTT when modeling branched melts that soften at extreme extension rates.
+- **Verify CaBER windows and report the axial factor explicitly:** Inspect $\ln D(t)$ on semilog axes to exclude early plate ringing and late optical noise, and specify $X = 1.0$ for cylindrical elasto-capillary threads rather than default $X = 0.7127$.
+- **Scale relaxation time against the nozzle Rayleigh clock:** In drop detachment and atomization, compare $\lambda_E$ against $t_{\mathrm{cap}} = \sqrt{\rho R_0^3 / \sigma}$ via $De_0 = \lambda_E / t_{\mathrm{cap}}$ [$De_0 \sim 1 - 5$ suppresses satellite mist; $De_0 \gg 10$ causes cobwebbing failure].
 
 <details>
-<summary><b>Self-Check Question 1:</b> Why can a steady shear flow curve never reveal whether two polymer melts (for example, linear LLDPE versus long-chain-branched LDPE) will exhibit stable bubble formation during tubular film blowing?</summary>
+<summary><b>Self-Check Question 1:</b> Why can a steady shear flow curve fail to distinguish linear LLDPE from long-chain-branched LDPE even when the two melts behave oppositely during tubular film blowing?</summary>
 
-In simple shear, vorticity continuously rotates macromolecular segments away from the principal stretching direction at $45^{\circ}$ to flow, so both linear and branched melts typically shear-thin monotonically across processing shear rates. Tubular film blowing imposes biaxial/planar extension along the bubble; long-chain-branched LDPE develops pronounced transient extensional strain hardening—captured by low-$\epsilon$ PTT or multi-mode pom-pom closures—that heals local thin spots in the film, whereas linear LLDPE lacks strong strain hardening at comparable shear viscosity and is prone to draw-resonance thickness instabilities.
+In simple shear, fluid vorticity equals the strain-rate magnitude and continuously tumbles macromolecules away from the $45^{\circ}$ principal stretching axis, causing both linear and branched melts to shear-thin smoothly across extruder shear rates. Tubular film blowing imposes irrotational biaxial/planar extension; without vorticity, backbone segments trapped between LDPE branch points generate steep transient extensional strain hardening that heals local thin spots in the bubble, whereas linear LLDPE lacks strong hardening and suffers draw-resonance gauge waves or bubble rupture.
 </details>
 
 <details>
-<summary><b>Self-Check Question 2:</b> An operator analyzes a cylindrical viscoelastic CaBER filament using instrument default software set to the Papageorgiou Newtonian factor $X = 0.7127$. Does this error corrupt the extracted relaxation time $\lambda_E$, the apparent extensional viscosity $\eta_{E,\mathrm{app}}$, or both?</summary>
+<summary><b>Self-Check Question 2:</b> An operator analyzes a cylindrical viscoelastic CaBER filament using default instrument software set to the Papageorgiou Newtonian factor $X = 0.7127$. Does this error corrupt $\lambda_E$, $\eta_{E,\mathrm{app}}(t)$, or both?</summary>
 
-It corrupts **only** $\eta_{E,\mathrm{app}}$, underestimating it by a constant factor of $1 / (2 \times 0.7127 - 1) = 2.351$. The extensional relaxation time $\lambda_E$ is extracted from the logarithmic slope $d\ln D / dt = -1 / (3\lambda_E)$ via Eq. (14.7), which depends solely on the exponential decay rate of $D(t)$ and is independent of both $\sigma$ and $X$.
+It corrupts **only** $\eta_{E,\mathrm{app}}(t)$, underestimating every point by $(2 \times 1.0 - 1) / (2 \times 0.7127 - 1) = 1 / 0.4254 = 2.3507\times$. The relaxation time $\lambda_E$ comes directly from the logarithmic diameter slope $d\ln D / dt = -1 / (3\lambda_E)$ in Eq. (14.7), which is independent of both $\sigma$ and $X$.
+</details>
+
+<details>
+<summary><b>Self-Check Question 3:</b> A polymer coating solution has $\eta_0 = 0.050\ \mathrm{Pa\cdot s}$, $\sigma = 0.060\ \mathrm{N\cdot m^{-1}}$, and CaBER relaxation time $\lambda_E = 25.0\ \mathrm{ms}$. When its cylindrical thread thins through $D(t^{\ast}) = 45\ \mu\mathrm{m}$, what are $\dot\varepsilon$, $\eta_{E,\mathrm{app}}(t^{\ast})$, and the apparent Trouton ratio $\eta_{E,\mathrm{app}}(t^{\ast}) / \eta_0$?</summary>
+
+Inside the cylindrical elasto-capillary regime [with $X = 1.0$], $\dot\varepsilon = 2 / (3\lambda_E) = 2 / (3 \times 0.025\ \mathrm{s}) = 26.67\ \mathrm{s^{-1}}$ [giving $Wi_{\mathrm{EC}} = 2/3$]. Equation (14.7) gives $\eta_{E,\mathrm{app}}(t^{\ast}) = 3\lambda_E\sigma / D(t^{\ast}) = (3 \times 0.025 \times 0.060) / (4.5 \times 10^{-5}) = 100.0\ \mathrm{Pa\cdot s}$, yielding an apparent Trouton ratio of $100.0 / 0.050 = 2000$—nearly three orders of magnitude above the Newtonian baseline $Tr = 3$.
 </details>
 """
     ),
@@ -396,9 +437,9 @@ It corrupts **only** $\eta_{E,\mathrm{app}}$, underestimating it by a constant f
         r"""
 ## 6. Exercises
 
-1. **[Verify] Viscocapillary Newtonian Breakup and Exact Trouton Recovery:** A pure glycerol liquid bridge with $D_0 = 3.0\ \mathrm{mm}$, $\eta = 1.0\ \mathrm{Pa\cdot s}$, and $\sigma = 0.063\ \mathrm{N\cdot m^{-1}}$ thins in the viscocapillary Newtonian regime. Generate $D(t)$ with `ex.newtonian_thinning`, determine the analytical breakup time $t_c = D_0\eta / (0.1418\sigma)$ and compare it with the survival time of the dilute PEO filament in `polymer_solution_caber.csv`. Then evaluate `ex.apparent_extensional_viscosity(..., regime="newtonian")` prior to breakup and verify via `assert` that $\eta_{E,\mathrm{app}} / \eta = 3.0$ to machine precision.
-2. **[Diagnose] Inkjet Drop Detachment and the Intrinsic Deborah Number:** An aqueous drop-on-demand inkjet printhead [nozzle radius $R_0 = 20\ \mu\mathrm{m}$, density $\rho = 1000\ \mathrm{kg\cdot m^{-3}}$, surface tension $\sigma = 0.062\ \mathrm{N\cdot m^{-1}}$, and zero-shear viscosity $\eta_0 = 4.0\ \mathrm{mPa\cdot s}$] jets inks formulated with trace PEO giving extensional relaxation times $\lambda_E \in [0.002,\ 12.0]\ \mathrm{ms}$. Compute the inertio-capillary Rayleigh timescale $t_{\mathrm{cap}} = \sqrt{\rho R_0^3 / \sigma}$, the Ohnesorge number $Oh = \eta_0 / \sqrt{\rho\sigma R_0}$, and the intrinsic Deborah number $De_0 = \lambda_E / t_{\mathrm{cap}}$, and diagnose why the $\lambda_E = 12\ \mathrm{ms}$ formulation suppresses fast satellite misting yet fails high-frequency jetting via persistent beads-on-a-string ligaments.
-3. **[Extend — Implement It Yourself] Window-Cutoff Sensitivity of CaBER Relaxation-Time Extraction:** Write a reusable sweep over upper fitting cutoffs $t_{\mathrm{max}} \in [70,\ 240]\ \mathrm{ms}$ [with fixed start $t_{\min} = 20\ \mathrm{ms}$, filtering $D > 0$] on `polymer_solution_caber.csv`. Quantify how encroaching past $160\ \mathrm{ms}$ into terminal breakup and sub-micrometer optical noise degrades $R^2$ and destabilizes $\lambda_E$, and build a two-panel diagnostic plot comparing Newtonian linear vs. PEO exponential thinning alongside $\lambda_E(t_{\mathrm{max}})$.
+1. **[Verify] Viscocapillary Newtonian Breakup and Exact Trouton Recovery:** A pure glycerol calibration bridge with $D_0 = 3.0\ \mathrm{mm}$, $\eta = 1.0\ \mathrm{Pa\cdot s}$, and $\sigma = 0.063\ \mathrm{N\cdot m^{-1}}$ thins linearly in the viscocapillary Newtonian regime. Generate $D(t)$ with `ex.newtonian_thinning`, compute analytical breakup time $t_c = D_0\eta / (0.1418\sigma)$, and compare it with the survival time of the dilute PEO filament in `polymer_solution_caber.csv`. Evaluate `ex.apparent_extensional_viscosity(..., regime="newtonian")` prior to breakup and verify via `assert` that $\eta_{E,\mathrm{app}} / \eta = 3.0$ to machine precision.
+2. **[Diagnose] Inkjet Drop Detachment and the Intrinsic Deborah Number:** An aqueous inkjet printhead [nozzle radius $R_0 = 20\ \mu\mathrm{m}$, $\rho = 1000\ \mathrm{kg\cdot m^{-3}}$, $\sigma = 0.062\ \mathrm{N\cdot m^{-1}}$, $\eta_0 = 4.0\ \mathrm{mPa\cdot s}$] evaluates five polymeric anti-misting candidates giving $\lambda_E \in \{0.002,\ 0.015,\ 0.050,\ 0.50,\ 12.0\}\ \mathrm{ms}$. Compute the Rayleigh capillary time $t_{\mathrm{cap}} = \sqrt{\rho R_0^3 / \sigma}$, Ohnesorge number $Oh = \eta_0 / \sqrt{\rho\sigma R_0}$, and intrinsic Deborah number $De_0 = \lambda_E / t_{\mathrm{cap}}$, and diagnose why $\lambda_E = 12.0\ \mathrm{ms}$ fails $10\ \mathrm{kHz}$ printing while $\lambda_E \in [15, 50]\ \mu\mathrm{s}$ hits the printable window.
+3. **[Extend — Implement It Yourself] Window-Cutoff Sensitivity of CaBER Relaxation-Time Extraction:** Sweep upper fitting cutoffs $t_{\mathrm{max}} \in [70,\ 240]\ \mathrm{ms}$ [fixed $t_{\min} = 20\ \mathrm{ms}$, filtering $D > 0$] on `polymer_solution_caber.csv`. Quantify how extending $t_{\mathrm{max}}$ past $155\ \mathrm{ms}$ into terminal breakup and optical noise degrades $R^2$ and biases $\lambda_E$, and build a two-panel diagnostic plot comparing normalized Newtonian linear vs. PEO exponential thinning alongside $\lambda_E(t_{\mathrm{max}})$.
 """
     ),
 ]

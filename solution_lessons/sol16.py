@@ -9,20 +9,29 @@ CELLS = [
         solution_header(16)
         + r"""
 
-This notebook presents self-verifying worked solutions for all three graded exercises in Chapter 16, covering Metzner-Otto laminar power scaling, Carreau sheet-die gap-opening and sharkskin mitigation, and analytical/numerical inversion of Tanner's `0.13` extrudate-swell equation.
+This self-study tutor guide presents step-by-step worked solutions for all three graded exercises in Chapter 16, linking non-Newtonian constitutive exponents directly to agitator drive sizing, extrusion die-lip gap adjustments, and viscoelastic profile-die compensation:
+
+1. **Exercise 1 (`[Verify]`)** proves the exact algebraic identity connecting log-chord Carreau shear thinning across an agitator speed interval $[N_1, N_2]$ to Metzner-Otto shaft-power [$P \propto N^{n_{\mathrm{eff}} + 1}$] and gearbox-torque [$M \propto N^{n_{\mathrm{eff}}}$] scaling.
+2. **Exercise 2 (`[Diagnose]`)** quantifies how opening a coat-hanger sheet-die lip gap lowers head pressure [scaling as $H^{-(2n + 1)}$] and wall shear stress [scaling as $H^{-2n}$], clearing sharkskin melt fracture at commercial throughput.
+3. **Exercise 3 (`[Extend]`)** inverts Tanner's extrudate-swell equation in closed form to determine the exact recoverable shear and normal-stress ratio required for $50\%$ die swell, paired with a two-panel extrusion design chart.
 """
     ),
     setup_cell(["from engrheo import flows, models"]),
     md(
         r"""
-## Exercise 1 — Metzner-Otto Shaft-Power Scaling Exponent
+## Exercise 1 — Metzner-Otto Shaft-Power and Torque Scaling Exponents
 
-**Engineering & Mathematical Strategy:**
-Between $N_1 = 0.5\ \mathrm{rev\cdot s^{-1}}$ [where $\dot\gamma_1 = k_s N_1 = 5.5\ \mathrm{s^{-1}}$ and $\lambda\dot\gamma_1 = 66 \gg 1$] and $N_2 = 2.0\ \mathrm{rev\cdot s^{-1}}$ [where $\dot\gamma_2 = 22.0\ \mathrm{s^{-1}}$ and $\lambda\dot\gamma_2 = 264 \gg 1$], the Carreau xanthan dispersion with $\lambda = 12\ \mathrm{s}$ and $n = 0.25$ sits deep inside its power-law thinning regime. Fitting the exact chord power-law representation $\eta(\dot\gamma) = K_{\mathrm{eff}}\dot\gamma^{n_{\mathrm{eff}} - 1}$ across $[\dot\gamma_1, \dot\gamma_2]$ via
+### Engineering & Mathematical Strategy
 
-$$n_{\mathrm{eff}} = 1 + \frac{\ln[\eta(\dot\gamma_2)/\eta(\dot\gamma_1)]}{\ln(\dot\gamma_2 / \dot\gamma_1)}, \qquad K_{\mathrm{eff}} = \eta(\dot\gamma_1)\ \dot\gamma_1^{1 - n_{\mathrm{eff}}}$$
+In the laminar mixing regime, Eq. (16.1) gives shaft power $P(N) = K_p\ \eta(k_s N)\ N^2 D^3$ and torque $M(N) = P(N) / (2\pi N)$ with $N$ in $\mathrm{rev\cdot s^{-1}}$. Between $N_1 = 0.50\ \mathrm{rev\cdot s^{-1}}$ [where $\dot\gamma_1 = k_s N_1 = 5.50\ \mathrm{s^{-1}}$ and $\lambda\dot\gamma_1 = 66 \gg 1$] and $N_2 = 2.00\ \mathrm{rev\cdot s^{-1}}$ [where $\dot\gamma_2 = 22.0\ \mathrm{s^{-1}}$ and $\lambda\dot\gamma_2 = 264 \gg 1$], the Carreau xanthan dispersion sits deep inside its shear-thinning branch. Defining the exact log-chord power-law parameters $(K_{\mathrm{eff}}, n_{\mathrm{eff}})$ matching $\eta(\dot\gamma_1)$ and $\eta(\dot\gamma_2)$ via
 
-guarantees $\ln(P_2 / P_1) / \ln(N_2 / N_1) = n_{\mathrm{eff}} + 1$ identically and allows direct verification against `flows.mixing_power_laminar`.
+$$n_{\mathrm{eff}} = 1 + \frac{\ln[\eta(\dot\gamma_2) / \eta(\dot\gamma_1)]}{\ln(\dot\gamma_2 / \dot\gamma_1)}, \qquad K_{\mathrm{eff}} = \eta(\dot\gamma_1)\ \dot\gamma_1^{1 - n_{\mathrm{eff}}}$$
+
+ensures an exact algebraic identity because $\dot\gamma_2 / \dot\gamma_1 = N_2 / N_1$:
+
+$$\frac{\ln(P_2 / P_1)}{\ln(N_2 / N_1)} = \frac{\ln[\eta(\dot\gamma_2) / \eta(\dot\gamma_1)] + 2\ln(N_2 / N_1)}{\ln(N_2 / N_1)} = n_{\mathrm{eff}} + 1$$
+
+Passing $(K_{\mathrm{eff}}, n_{\mathrm{eff}})$ into `flows.mixing_power_laminar` must therefore reproduce $P_1, P_2$ and $M_1, M_2$ to machine precision.
 """
     ),
     code(
@@ -50,14 +59,22 @@ assert 1.24 < power_exp < 1.27"""
     ),
     md(
         r"""
-Quadrupling rotational speed from $0.5$ to $2.0\ \mathrm{rev\cdot s^{-1}}$ increases shaft power by only $4^{1.252} \approx 5.67\times$ instead of the Newtonian $4^2 = 16\times$, and shaft torque rises by just $1.42\times$.
+### Engineering Interpretation
+
+1. **Exact exponent verification:** `power_exp` matches $n_{\mathrm{eff}} + 1 = 1.2518$ to $13$ significant digits, sitting $0.0018$ above the asymptotic Carreau index $n = 0.2500$ due to slight residual knee curvature and the $\eta_{\infty} = 0.002\ \mathrm{Pa\cdot s}$ solvent floor.
+2. **Motor and gearbox sizing implications:** Quadrupling speed from $0.5$ to $2.0\ \mathrm{rev\cdot s^{-1}}$ increases shaft power by only $4^{1.2518} = 5.67\times$ [from $26.48\ \mathrm{mW}$ to $150.18\ \mathrm{mW}$] instead of the Newtonian $16.0\times$, and raises shaft torque by just $4^{0.2518} = 1.418\times$ instead of $4.0\times$—preventing severe gearbox oversizing during scale-up while highlighting that low-speed starting torque is already $71\%$ of full-speed laminar torque. In industrial fermentation and hydrocolloid blending vessels equipped with variable-frequency drives, specifying the speed reducer from Metzner-Otto torque scaling rather than Newtonian extrapolations avoids costly over-rating of shafts, mechanical seals, and gear housings while ensuring adequate torque margin during cold low-rpm startup.
 
 ---
 
-## Exercise 2 — Sheet-Die Lip Opening and Sharkskin Clearance
+## Exercise 2 — Sheet-Die Lip Opening and Commercial Sharkskin Clearance
 
-**Engineering & Mathematical Strategy:**
-For a pure power-law slit flow Eq. (16.3) at fixed volumetric throughput $Q$, pressure gradient scales as $\Delta P / L_{\mathrm{die}} \propto H^{-(2n + 1)}$ and wall shear stress as $\tau_w = (\Delta P / L_{\mathrm{die}})(H / 2) \propto H^{-2n}$. For a Carreau melt [$\eta_0 = 3000\ \mathrm{Pa\cdot s}$, $\lambda = 0.30\ \mathrm{s}$, $n = 0.30$], opening the gap lowers $\dot\gamma_w \propto H^{-2}$, shifting the operating point slightly closer to the Carreau knee so $n_{\mathrm{loc}}$ increases slightly above $0.30$. We solve the self-consistent Carreau fixed-point iteration at $H = 1.0,\ 2.0\ \mathrm{mm}$ for $\dot{m} = 100\ \mathrm{kg\cdot h^{-1}}$ and audit sharkskin clearance between $H = 0.50\ \mathrm{mm}$ and $H = 1.0\ \mathrm{mm}$ at commercial output $\dot{m} = 1000\ \mathrm{kg\cdot h^{-1}}$.
+### Engineering & Mathematical Strategy
+
+For a planar slit die of width $W \gg H$, gap $H$, and land length $L_{\mathrm{die}}$ at fixed mass throughput $\dot{m} = \rho_m Q$, Eq. (16.3) predicts pure power-law gap scalings:
+
+$$\Delta P \propto H^{-(2n + 1)}, \qquad \tau_w = \frac{\Delta P\ H}{2 L_{\mathrm{die}}} \propto H^{-2n}$$
+
+For our Carreau polyolefin [with $n = 0.30$], doubling $H$ from $1.0\ \mathrm{mm}$ to $2.0\ \mathrm{mm}$ at $100\ \mathrm{kg\cdot h^{-1}}$ reduces $\Delta P$ by $\approx 2^{1.60} = 3.031\times$ [much gentler than Newtonian $2^3 = 8.000\times$]. At commercial throughput $\dot{m} = 1000\ \mathrm{kg\cdot h^{-1}}$, widening a tight $0.50\ \mathrm{mm}$ lip to $1.0\ \mathrm{mm}$ lowers $\tau_w$ by $2^{0.60} = 1.516\times$ to clear the $\tau_{w,\mathrm{crit}} = 0.12\ \mathrm{MPa}$ sharkskin fracture ceiling.
 """
     ),
     code(
@@ -98,18 +115,22 @@ assert s_1000_0p5mm["tau_w"] > 0.12e6 and s_1000_1mm["tau_w"] < 0.12e6"""
     ),
     md(
         r"""
-Doubling the die gap at $100\ \mathrm{kg\cdot h^{-1}}$ cuts Carreau melt pressure by $3.05\times$ [$41.89\ \mathrm{bar} \to 13.75\ \mathrm{bar}$, matching $2^{1.6} = 3.03\times$ and far milder than the Newtonian $8\times$]. At commercial throughput $\dot{m} = 1000\ \mathrm{kg\cdot h^{-1}}$, a tight $0.50\ \mathrm{mm}$ cast-film lip exceeds the sharkskin fracture limit [$\tau_w = 0.127\ \mathrm{MPa} > 0.12\ \mathrm{MPa}$], whereas opening the die lip to $1.0\ \mathrm{mm}$ (and drawing the molten web down externally on the chill roll) lowers $\tau_w$ by $2^{0.6} \approx 1.52\times$ to $0.084\ \mathrm{MPa}$, restoring smooth optical finish.
+### Engineering Interpretation
+
+1. **Gap-doubling pressure ratio:** Doubling lip opening from $1.0$ to $2.0\ \mathrm{mm}$ lowers head pressure at $100\ \mathrm{kg\cdot h^{-1}}$ from $41.89\ \mathrm{bar}$ to $13.81\ \mathrm{bar}$—a $3.034\times$ reduction matching the asymptotic power-law factor $2^{1.60} = 3.031$ within $0.1\%$, and far milder than the $8.000\times$ drop predicted by Newtonian cubic slit scaling. Notice why $3.034$ sits marginally above $3.031$: widening the gap reduces wall shear rate fourfold [from $395\ \mathrm{s^{-1}}$ down to $98.7\ \mathrm{s^{-1}}$], nudging $\lambda\dot\gamma_w$ slightly closer to the Carreau plateau knee where $n_{\mathrm{loc}}$ increases slightly above $0.300$.
+2. **External chill-roll drawdown strategy for thin-gauge cast film:** At commercial output $\dot{m} = 1000\ \mathrm{kg\cdot h^{-1}}$, machining the die lips directly to the finished $0.50\ \mathrm{mm}$ sheet thickness drives $\tau_w = 0.127\ \mathrm{MPa} > 0.120\ \mathrm{MPa}$ [alongside a steep $254\ \mathrm{bar}$ manifold pressure], triggering matte sharkskin surface fracture across the web. Opening the die lip to $1.0\ \mathrm{mm}$ cuts wall shear stress by $1.52\times$ down to $0.084\ \mathrm{MPa}$ [$30\%$ below the sharkskin ceiling, with head pressure dropping threefold to $83.8\ \mathrm{bar}$] while external chill-roll haul-off tension draws the molten curtain smoothly down to $0.50\ \mathrm{mm}$ gauge in planar extension without wall-slip fracture.
 
 ---
 
 ## Exercise 3 — Exact Tanner Swell Inversion and Die/Swell Design Chart
 
-**Engineering & Mathematical Strategy:**
-Setting $B = D_{\mathrm{ext}} / D_{\mathrm{die}}$ and $R_N = N_{1,w} / \tau_w$ in Tanner's Eq. (16.6) with creeping offset $c_0 = 0.13$:
+### Engineering & Mathematical Strategy
 
-$$B = c_0 + \left[1 + \frac{1}{2}\left(\frac{R_N}{2}\right)^2\right]^{1/6} = c_0 + \left(1 + \frac{R_N^2}{8}\right)^{1/6} \quad \Longrightarrow \quad R_N(B) = \sqrt{8\left[(B - c_0)^6 - 1\right]} \qquad (B \ge 1 + c_0)$$
+Writing $B = D_{\mathrm{ext}} / D_{\mathrm{die}}$, $c_0 = 0.13$, and $R_N = N_{1,w} / \tau_w = 2 S_R \ge 0$ in Tanner's Eq. (16.6) gives $B = c_0 + (1 + R_N^2 / 8)^{1/6}$. Isolating $R_N$ step by step for $B \ge 1 + c_0 = 1.13$ yields the closed-form inverse:
 
-We verify this closed-form inverse at $B = 1.50$ against `flows.tanner_swell` and plot both the die-gap scaling law and the Tanner swell design curve (`sol16_fig1`).
+$$R_N(B) = \sqrt{8\left[(B - c_0)^6 - 1\right]}, \qquad S_R(B) = \frac{1}{2} R_N(B)$$
+
+At $B = 1.50$, $(1.50 - 0.13)^6 = 1.37^6 = 6.6117$, giving $R_N = \sqrt{8 \times 5.6117} = 6.7004$ and $S_R = 3.3502$. We verify against `flows.tanner_swell` and build `sol16_fig1`.
 """
     ),
     code(
@@ -140,23 +161,23 @@ dp_newt_matched_gap = dp_ref_1mm * ((1.0 / H_mm_grid) ** 3)
 
 import matplotlib.ticker as mticker
 
-fig, (ax1, ax2) = figure(1, 2, width=7.2, height=3.0)
+fig, (ax1, ax2) = figure(1, 2, width=7.6, height=3.3)
 
 # Panel (a): Die pressure drop vs gap thickness H at 100 kg/h
 ax1.loglog(H_mm_grid, dp_car_gap, "-", color=COLORS["cobalt"], lw=1.9, label=r"Carreau melt ($\propto H^{-1.6}$)")
-ax1.loglog(H_mm_grid, dp_newt_matched_gap, "--", color=COLORS["crimson"], lw=1.6, label=r"Newtonian scaling ($\propto H^{-3}$)")
-ax1.loglog([1.0, 2.0], [s_1mm["dp"] / 1e5, s_2mm["dp"] / 1e5], "o", color=COLORS["cobalt"], mfc="none", ms=5.2, mew=1.3)
+ax1.loglog(H_mm_grid, dp_newt_matched_gap, "--", color=COLORS["crimson"], lw=1.6, label=r"Newtonian ($\propto H^{-3}$)")
+ax1.loglog([1.0, 2.0], [s_1mm["dp"] / 1e5, s_2mm["dp"] / 1e5], "o", color=COLORS["cobalt"], mfc="none", ms=5.2, mew=1.3, label=r"$H = 1.0, 2.0$ mm")
 ax1.set(
     xlabel="Sheet-die gap $H$ (mm)",
     ylabel=r"Die pressure drop $\Delta P$ (bar)",
     xlim=(0.75, 3.1),
-    ylim=(2.5, 220.0),
+    ylim=(1.4, 220.0),
 )
 ax1.set_xticks([0.8, 1.0, 1.5, 2.0, 3.0])
 ax1.xaxis.set_major_formatter(mticker.FuncFormatter(lambda v, _: f"{v:g}"))
 ax1.xaxis.set_minor_formatter(mticker.NullFormatter())
-ax1.legend(loc="upper right", fontsize=7.3)
-panel_label(ax1, "(a)", x=0.05, y=0.14)
+ax1.legend(loc="upper right", fontsize=6.9)
+panel_label(ax1, "(a)", "Slit-die gap pressure scaling")
 
 # Panel (b): Tanner (2000) extrudate swell design curve vs N1,w / tau_w
 ax2.plot(rn_grid, swell_scratch_vals, "-", color=COLORS["indigo"], lw=1.9, label=r"Tanner Eq. (16.6) ($c_0 = 0.13$)")
@@ -165,21 +186,27 @@ ax2.plot([rn_50pct], [target_B], "o", color=COLORS["crimson"], mfc="none", ms=6.
 ax2.vlines(rn_50pct, 1.08, target_B, color=COLORS["crimson"], ls="--", lw=1.0)
 ax2.hlines(target_B, 0.0, rn_50pct, color=COLORS["crimson"], ls="--", lw=1.0)
 ax2.set(
-    xlabel=r"Wall normal-stress ratio $N_{1,w} / \tau_w$ (-)",
-    ylabel=r"Extrudate swell ratio $D_{\mathrm{ext}} / D_{\mathrm{die}}$ (-)",
+    xlabel=r"Wall normal-stress ratio $N_{1,w} / \tau_w$ ($-$)",
+    ylabel=r"Extrudate swell ratio $D_{\mathrm{ext}} / D_{\mathrm{die}}$ ($-$)",
     xlim=(0.0, 10.0),
     ylim=(1.08, 1.75),
 )
-ax2.legend(loc="upper left", fontsize=7.2)
-panel_label(ax2, "(b)", x=0.96, y=0.22, ha="right")
+ax2.legend(loc="upper left", fontsize=7.0)
+panel_label(ax2, "(b)", "Inverted Tanner swell curve")
 
 show_figure(fig, "sol16_fig1")"""
     ),
     md(
         r"""
-### Key Takeaway from Figure S16.1
+### Engineering Interpretation
 
-Because of the $H^{-(2n + 1)} = H^{-1.6}$ sensitivity in panel (a), adjusting die-lip bolts alters local flow distribution far more gently in a shear-thinning polyolefin than in a Newtonian coating fluid. In panel (b), the $1/6$ exponent in Tanner's formula keeps swell modest at low elasticity, requiring $N_{1,w} / \tau_w \approx 6.72$ [recoverable shear $S_R \approx 3.36$] to reach $D_{\mathrm{ext}} / D_{\mathrm{die}} = 1.50$.
+1. **Large normal-stress requirement for fifty-percent diameter swell:** Because of the $1/6$ three-dimensional elastic recoil exponent in Tanner's balance, modest normal-stress ratios where $N_{1,w} / \tau_w \le 1$ add barely $2\%$ elastic expansion on top of the $13\%$ Newtonian creeping-jet rearrangement. Reaching $D_{\mathrm{ext}} / D_{\mathrm{die}} = 1.50$ [a $2.25\times$ cross-sectional area expansion] requires first normal stress at the die wall to exceed wall shear stress by $6.7004\times$ [recoverable shear $S_R = 3.3502$], a level commonly reached in broad-molar-mass-distribution polyolefins, PVC profile compounds, and elastomers.
+2. **Tooling undersize compensation:** Producing a zero-drawdown cylindrical rod or medical-tubing outer diameter of $D_{\mathrm{ext}} = 3.00\ \mathrm{mm}$ at an operating wall shear rate where $N_{1,w} / \tau_w = 6.70$ requires machining a long-land circular die orifice to $D_{\mathrm{die}} = 3.00 / 1.50 = 2.00\ \mathrm{mm}$. In plant practice, pairing this long-land Tanner baseline with controlled air-gap haul-off drawdown allows extrusion engineers to fine-tune finished diameter across resin lot-to-lot molar-mass variations without re-machining steel die inserts.
+
+### How to Read the Solution Figure (`Figure S16.1`)
+
+- **Panel (a) — Lip-Gap Scaling Contrast:** Matched at $H = 1.0\ \mathrm{mm}$ [where $\Delta P = 41.89\ \mathrm{bar}$], the Carreau curve [solid cobalt, log-log slope $-1.6$] varies far more gently across human-readable lip openings $[0.8, 1.0, 1.5, 2.0, 3.0]\ \mathrm{mm}$ than the dashed crimson Newtonian curve [log-log slope $-3.0$]. Consequently, operators adjusting flexible lip bolts on a coat-hanger sheet die need roughly twice the bolt displacement to correct a local gauge band in a strongly shear-thinning polyolefin compared with a Newtonian coating liquid, while wider gaps retain healthy manifold back-pressure for uniform cross-width distribution.
+- **Panel (b) — Graphical Tanner Inversion:** Rising with zero initial slope from the dotted $1.13$ Newtonian baseline at $N_{1,w} / \tau_w = 0$ before bending onto an approximately $R_N^{1/3}$ elastic recoil curve, the solid indigo trajectory passes directly through the open crimson target marker and dashed hairlines at $N_{1,w} / \tau_w = 6.70$ and $D_{\mathrm{ext}} / D_{\mathrm{die}} = 1.50$.
 """
     ),
 ]

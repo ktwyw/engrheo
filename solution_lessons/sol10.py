@@ -9,16 +9,38 @@ CELLS = [
         solution_header(10)
         + r"""
 
-## Worked Solutions Overview
+## Worked Solutions & Self-Study Tutor Guide
 
-These self-verifying solutions address the three graded exercises of Chapter 10 (`Verify`, `Diagnose`, `Extend`) using the 3-mode polyacrylamide start-up benchmark (`polymer_solution_startup.csv`, Tier 2 synthetic teaching dataset) and from-scratch time-integration diagnostics."""
+These self-verifying solutions address the three graded exercises in Chapter 10 (`Verify`, `Diagnose`, `Extend`) using the 3-mode polyacrylamide start-up benchmark (`polymer_solution_startup.csv`, Tier 2 synthetic teaching dataset) and from-scratch differential time-integration analysis. Together they connect three pillars of nonlinear viscoelastic practice:
+
+1. **Slow-Flow Asymptotics & Instrument Force Limits (Exercise 1):** Linking linear SAOS Prony moments directly to low-rate $N_1(\dot\gamma)$ and rotational normal-force transducer sizing.
+2. **Kinematic Strain Scaling of Start-Up Overshoot (Exercise 2):** Proving why breakaway stress peaks occur at a characteristic accumulated strain $\gamma_{\mathrm{peak}} \approx 3 - 7$ rather than a fixed clock time.
+3. **Numerical Time-Step Convergence & Stability Limits (Exercise 3):** Demonstrating first-order $O(\Delta t^1)$ global error scaling and the explicit forward-Euler stability ceiling $\Delta t < 2\lambda$."""
     ),
     setup_cell(["from engrheo import datasets, constitutive as cm"]),
     md(
         r"""## Exercise 1 — [Verify] Zero-Shear Normal-Stress Coefficient $\Psi_{1,0}$ & Cone-Plate Axial Thrust Limit
 
-**Engineering & Mathematical Strategy:**
-In the slow-flow retarded-motion expansion where $Wi_k = \tau_k\dot\gamma \ll 1$, every frame-invariant differential model sharing the linear Prony spectrum $(g_k, \tau_k)$ reduces to the universal second-order-fluid asymptote $\tau_{xx,k} \simeq 2 g_k \tau_k^2 \dot\gamma^2$ and $\tau_{yy,k} = O(\dot\gamma^4)$, giving $\Psi_{1,0} = \lim_{\dot\gamma \to 0} N_1 / \dot\gamma^2 = 2\sum g_k \tau_k^2$. For a cone-plate geometry of radius $R$, integrating the radial pressure balance driven by hoop tension $N_1$ yields total normal force $F_z = \frac{1}{2}\pi R^2 N_1(\dot\gamma)$, which we invert on a fine shear-rate grid to find the $2.0\ \mathrm{N}$ axial-force threshold for $D = 50\ \mathrm{mm}$, where $R = 25\ \mathrm{mm}$."""
+### Engineering & Mathematical Strategy
+
+In the slow-flow retarded-motion limit where every mode Weissenberg number satisfies $Wi_k = \tau_k\dot\gamma \ll 1$, let us expand the steady-state simple-shear ODEs (Eq. 10.5) in powers of $\dot\gamma$. At leading order $O(\dot\gamma^1)$, nonlinear drag and trace destruction are higher-order where $f_k = 1 + O(\dot\gamma^2)$ and $\tau^2 = O(\dot\gamma^2)$, so $\tau_{xy,k} = \eta_{p,k}\dot\gamma + O(\dot\gamma^3)$ with $\eta_{p,k} = g_k\tau_k$. Substituting $\tau_{xy,k} = g_k\tau_k\dot\gamma$ into the steady transverse and streamwise normal-stress balances of Eq. 10.5 reveals an exact algebraic cancellation of $\alpha_k$:
+
+$$
+\begin{aligned}
+0 &= -\tau_{yy,k} - \frac{\alpha_k \tau_k}{g_k \tau_k}(g_k\tau_k\dot\gamma)^2 + O(\dot\gamma^4) &&\implies \tau_{yy,k} = -\alpha_k g_k \tau_k^2 \dot\gamma^2 + O(\dot\gamma^4), \\
+0 &= -\tau_{xx,k} + 2\tau_k\dot\gamma(g_k\tau_k\dot\gamma) - \frac{\alpha_k}{g_k}(g_k\tau_k\dot\gamma)^2 + O(\dot\gamma^4) &&\implies \tau_{xx,k} = (2 - \alpha_k) g_k \tau_k^2 \dot\gamma^2 + O(\dot\gamma^4).
+\end{aligned}
+$$
+
+Subtracting $\tau_{yy,k}$ from $\tau_{xx,k}$ cancels $-\alpha_k g_k \tau_k^2 \dot\gamma^2$ identically, leaving the universal second-order-fluid asymptote:
+
+$$
+N_{1,k} = \tau_{xx,k} - \tau_{yy,k} = 2 g_k \tau_k^2 \dot\gamma^2 + O(\dot\gamma^4), \qquad \Psi_{1,0} = \lim_{\dot\gamma \to 0} \frac{N_1(\dot\gamma)}{\dot\gamma^2} = 2\sum_{k=1}^{N} g_k \tau_k^2.
+$$
+
+That algebraic cancellation is an essential physical check: regardless of whether a fluid obeys UCM with $\alpha_k = 0$, Giesekus with $\alpha_k > 0$, or linear and exponential PTT where $f_k = 1 + O(\dot\gamma^2)$, its zero-shear first normal-stress coefficient $\Psi_{1,0}$ is fixed **100 percent by the second moment of the linear SAOS spectrum**, namely $2\sum g_k\tau_k^2 = 2\eta_0^2 J_e^0$ in SI units $\mathrm{Pa\cdot s^2}$, while $-N_2 / N_1 \to \alpha_k / 2$ at low rate.
+
+For our 3-mode spectrum $g = [60, 25, 8]\ \mathrm{Pa}$ and $\tau = [0.02, 0.2, 2.0]\ \mathrm{s}$, hand arithmetic gives $\Psi_{1,0} = 2[60(0.0004) + 25(0.04) + 8(4.0)] = 2(0.024 + 1.00 + 32.0) = 66.048\ \mathrm{Pa\cdot s^2}$. Finally, in a cone-plate fixture of diameter $D = 50\ \mathrm{mm}$ and radius $R = 0.025\ \mathrm{m}$, Eq. 10.7 links $N_1$ to axial thrust $F_z = \frac{1}{2}\pi R^2 N_1$ in SI units $\mathrm{m^2 \cdot Pa = N}$, so reaching $F_z = 2.0\ \mathrm{N}$ requires $N_1 = 4.0 / [\pi (0.025)^2] = 2037\ \mathrm{Pa}$, which we invert numerically on the 3-mode Giesekus curve."""
     ),
     code(
         r"""startup_df = pd.read_csv(datasets.path("polymer_solution_startup.csv"), comment="#")
@@ -54,10 +76,24 @@ print(f"50 mm cone reaches F_z = 2.0 N normal-force threshold at shear rate = {r
 assert 100.0 < rate_2N < 1500.0"""
     ),
     md(
+        r"""### Engineering Interpretation
+
+- At $\dot\gamma = 10^{-3}\ \mathrm{s}^{-1}$ where $Wi_{\max} = 2 \times 10^{-3} \ll 1$, Giesekus, linear PTT, and exponential PTT all converge to $\Psi_1 = 66.048\ \mathrm{Pa\cdot s^2}$ to five significant digits, confirming exact universal Coleman-Noll second-order-fluid consistency with SAOS.
+- Even at $\dot\gamma = 0.1\ \mathrm{s}^{-1}$ where $Wi_3 = 0.20$, weak shear thinning of the $2.0\ \mathrm{s}$ mode already reduces steady $\Psi_1$ slightly from $66.05$ to $63.64\ \mathrm{Pa\cdot s^2}$ (matching the synthetic datum $60.77\ \mathrm{Pa\cdot s^2}$ within noise), showing that normal-stress thinning sets in earlier than shear-viscosity thinning.
+- Reaching a $2.0\ \mathrm{N}$ axial load threshold on a $50\ \mathrm{mm}$ cone requires $\dot\gamma = 384.9\ \mathrm{s}^{-1}$—nearly twice the $\approx 194\ \mathrm{s}^{-1}$ edge-fracture onset found in Chapter 10 for a $4^{\circ}$ cone. In practice, free-surface edge fracture or centrifugal sample expulsion limits wide-cone testing of semi-dilute solutions before axial load cells saturate, whereas stiff entangled polymer melts with $G_N^0 \sim 10^5 - 10^6\ \mathrm{Pa}$ hit normal-force transducer ceilings of $20 - 50\ \mathrm{N}$ at modest shear rates, requiring smaller $8\ \mathrm{mm}$ or $25\ \mathrm{mm}$ plates since $F_z \propto R^2$."""
+    ),
+    md(
         r"""## Exercise 2 — [Diagnose] Strain Scaling of Start-Up Stress Overshoot
 
-**Engineering & Mathematical Strategy:**
-During rapid start-up shear at $Wi \gg 1$, polymer segments convectively affine-deform with the imposed strain $\gamma = \dot\gamma t$ until accumulated chain orientation triggers nonlinear anisotropic drag via $\alpha \boldsymbol{\tau}^{(k)} \cdot \boldsymbol{\tau}^{(k)}$ before linear relaxation on time scale $t \sim \tau_k$ has time to act. Consequently, the stress peak is controlled primarily by **accumulated strain** $\gamma_{\mathrm{peak}} = \dot\gamma t_{\mathrm{peak}} \sim O(2 - 5)$ rather than fixed clock time $t_{\mathrm{peak}}$, which shrinks approximately as $\dot\gamma^{-1}$."""
+### Engineering & Mathematical Strategy
+
+Why do rheologists plot high-rate start-up transients against **accumulated shear strain** $\gamma = \dot\gamma t$ rather than raw clock time $t$? Return to Eq. 10.5 during rapid start-up where $Wi_k = \tau_k\dot\gamma \gg 1$. Changing the independent variable from $t$ to dimensionless strain $\gamma = \dot\gamma t$ via $\mathrm{d}/\mathrm{d}t = \dot\gamma\ \mathrm{d}/\mathrm{d}\gamma$ divides every linear relaxation term by $Wi_k$:
+
+$$
+\frac{\mathrm{d}\tau_{xx,k}}{\mathrm{d}\gamma} = 2\tau_{xy,k} - \frac{1}{Wi_k}\left[f_k\tau_{xx,k} + \frac{\alpha_k\tau_k}{\eta_{p,k}}(\tau_{xx,k}^2 + \tau_{xy,k}^2)\right], \qquad \frac{\mathrm{d}\tau_{xy,k}}{\mathrm{d}\gamma} = g_k + \tau_{yy,k} - \frac{1}{Wi_k}\left[f_k\tau_{xy,k} + \frac{\alpha_k\tau_k}{\eta_{p,k}}\tau_{xy,k}(\tau_{xx,k} + \tau_{yy,k})\right].
+$$
+
+For $Wi_k \gg 1$, polymer coils deform nearly affinely with the macroscopic strain $\gamma$ at early times where $\tau_{xy,k} \approx g_k\gamma$ and $\tau_{xx,k} \approx g_k\gamma^2$ until nonlinear drag $(\alpha_k / g_k)\tau^2 / Wi_k$ grows large enough to balance convective production $g_k$. Balancing those terms shows that the stress maximum occurs at an $O(1)$ geometric strain $\gamma_{\mathrm{peak}} = \dot\gamma t_{\mathrm{peak}} \approx 3 - 7$ (drifting only weakly as faster modes join the nonlinear regime at higher $\dot\gamma$ rates), forcing clock peak time to shrink nearly inversely with rate via $t_{\mathrm{peak}} = \gamma_{\mathrm{peak}} / \dot\gamma \propto \dot\gamma^{-1}$."""
     ),
     code(
         r"""gie_modes = models_dict["Giesekus (alpha=0.25)"]
@@ -87,13 +123,31 @@ assert (max(t_peaks) / min(t_peaks)) > 40.0
 assert 2.5 <= min(gamma_peaks) and max(gamma_peaks) <= 8.0"""
     ),
     md(
+        r"""### Engineering Interpretation
+
+- Across a **100-fold increase** in shear rate from $2.0\ \mathrm{s}^{-1}$ to $200\ \mathrm{s}^{-1}$, the clock time to peak breakaway stress shrinks **45-fold** from $t_{\mathrm{peak}} = 1.579\ \mathrm{s}$ down to $0.035\ \mathrm{s}$, or $35\ \mathrm{ms}$, whereas the overshoot strain $\gamma_{\mathrm{peak}}$ shifts gently from $3.16$ to $7.04$ strain units as the intermediate $0.2\ \mathrm{s}$ and fast $0.02\ \mathrm{s}$ modes cross $Wi_k > 1$ alongside the $2.0\ \mathrm{s}$ mode.
+- **Experimental Sampling Implication:** At $\dot\gamma = 100\ \mathrm{s}^{-1}$, the entire stress overshoot occurs near $t_{\mathrm{peak}} = 0.063\ \mathrm{s}$, or $63\ \mathrm{ms}$. If a rheometer data-logger is left at a default $10\ \mathrm{Hz}$ rate taking $0.10\ \mathrm{s}$ per point—or if the motor requires $50\ \mathrm{ms}$ to accelerate to target speed—the true stress peak is severely clipped or missed altogether. Always sample start-up tests logarithmically in time (or at $\ge 200 - 1000\ \mathrm{Hz}$ initially) so at least $15 - 20$ points resolve $\gamma \in [0.2, 10]$."""
+    ),
+    md(
         r"""## Exercise 3 — [Extend — Implement It Yourself] Explicit Euler Convergence & Stability Breakdown on Start-Up Shear
 
-**Engineering & Mathematical Strategy:**
-For the linear decay term $\lambda \dot\tau = -\tau + \dots$, explicit forward Euler updates $\tau^{n+1} = (1 - \Delta t / \lambda)\tau^n + \dots$, whose amplification factor $|1 - \Delta t / \lambda|$ exceeds unity whenever $\Delta t > 2\lambda$ (and oscillates in sign once $\Delta t > \lambda$ holds). When $\Delta t \ll \lambda$, forward Euler achieves global first-order accuracy $E_{L_2}(\Delta t) = O(\Delta t^1)$, so quadrupling step resolution reduces the full-domain $L_2$ error by a factor of $4.0$. Below we verify the exact first-order convergence slope and contrast stable refinement against an unstable step $\Delta t = 1.15\ \mathrm{s} > 2\lambda = 1.0\ \mathrm{s}$."""
+### Engineering & Mathematical Strategy
+
+Consider integrating the single-mode Giesekus ODE system $\dot{\mathbf{y}} = \mathbf{F}(\mathbf{y})$ with $\eta_p = 100\ \mathrm{Pa\cdot s}$, $\lambda = 0.5\ \mathrm{s}$, $\alpha = 0.20$, and $\dot\gamma = 2.0\ \mathrm{s}^{-1}$ giving $Wi = 1.0$, using the explicit forward-Euler update $\mathbf{y}^{n+1} = \mathbf{y}^n + \Delta t\ \mathbf{F}(\mathbf{y}^n)$. Two mathematical properties govern every explicit viscoelastic solver in CFD and ODE scripts:
+
+1. **First-Order Global Truncation Error** scaling as $O(\Delta t^1)$: Forward Euler incurs a local Taylor truncation error of $\frac{1}{2}\Delta t^2 \ddot{\mathbf{y}}$ per step; accumulating over $N_{\mathrm{steps}} = T / \Delta t$ steps yields a global full-domain relative $L_2$ error
+
+$$
+E_{L_2}(\Delta t) = \frac{\left\lVert \tau_{xy,\mathrm{Euler}} - \tau_{xy,\mathrm{ref}} \right\rVert_2}{\left\lVert \tau_{xy,\mathrm{ref}} \right\rVert_2} = C\ \Delta t^p + O(\Delta t^2), \qquad p = 1.
+$$
+
+   Refining $\Delta t$ by successive factors of $4$ across $4\times 10^{-3} \to 1\times 10^{-3} \to 2.5\times 10^{-4}\ \mathrm{s}$ must therefore reduce $E_{L_2}$ by factors of $4.0$, giving log-log slope $p = 1.00$.
+2. **Absolute Linear Stability Limit** where $\Delta t < 2\lambda_{\mathrm{eff}}$: Near rest, the linear relaxation operator $\dot{\tau} = -\tau/\lambda + \dots$ multiplies perturbations at each step by $(1 - \Delta t / \lambda)$. Once $\Delta t > \lambda = 0.5\ \mathrm{s}$, the amplification factor turns negative and introduces non-physical saw-tooth sign oscillations; once $\Delta t > 2\lambda = 1.0\ \mathrm{s}$ (and even earlier at finite $Wi$ because nonlinear Giesekus relaxation eigenvalues exceed $1/\lambda$ decay rates), $|1 - \Delta t / \lambda_{\mathrm{eff}}| > 1$ triggers violent oscillatory divergence."""
     ),
     code(
-        r"""eta_1, lam_1, alpha_1, rate_1 = 100.0, 0.5, 0.20, 2.0
+        r"""from matplotlib.ticker import NullFormatter
+
+eta_1, lam_1, alpha_1, rate_1 = 100.0, 0.5, 0.20, 2.0
 mode_1 = [cm.Mode(eta_1, lam_1, "giesekus", alpha=alpha_1)]
 
 
@@ -133,29 +187,35 @@ ts_ref = np.linspace(0.0, 6.9, 400)
 xy_ref = cm.startup_shear(mode_1, rate_1, ts_ref)["stress"]
 assert np.max(np.abs(xy_bad)) > 3.0 * np.max(np.abs(xy_ref))
 
-from matplotlib.ticker import NullFormatter
+fig, (ax1, ax2) = figure(1, 2, width=7.6, height=3.35)
 
-fig, (ax1, ax2) = figure(1, 2, width=7.2, height=3.0)
-
-ax1.loglog(dts, rel_l2_errs, "o-", color=COLORS["cobalt"], lw=1.6, label="Explicit Euler $L_2$ error")
-slope_triangle(ax1, 4e-4, 3e-4, slope=1.0, width_decades=0.5, label="slope 1", above=False)
+ax1.loglog(dts, rel_l2_errs, "o-", color=COLORS["cobalt"], lw=1.6, label=r"Explicit Euler $L_2$ error")
+y_line_x0 = rel_l2_errs[-1] * (3.5e-4 / dts[-1])
+slope_triangle(ax1, 3.5e-4, 2.1 * y_line_x0, slope=1.0, width_decades=0.45, label="slope 1", above=True)
 ax1.set_xlim(1.8e-4, 6.0e-3)
+ax1.set_ylim(4.0e-5, 1.2e-2)
 ax1.xaxis.set_minor_formatter(NullFormatter())
-ax1.set_xlabel(r"Time step size, $\Delta t$ (s)")
-ax1.set_ylabel("Full-domain relative $L_2$ error (-)")
-ax1.legend(loc="lower right", fontsize=7.8)
-panel_label(ax1, "(a)")
+ax1.set_xlabel(r"Time step size, $\Delta t$ ($\mathrm{s}$)")
+ax1.set_ylabel(r"Full-domain relative $L_2$ error ($-$)")
+ax1.legend(loc="lower right", fontsize=7.6)
+panel_label(ax1, "(a)", "Explicit Euler convergence")
 
 ax2.plot(ts_ref, xy_ref, "-", color=COLORS["ink"], lw=1.6, label="Adaptive LSODA reference")
 ts_coarse, xy_coarse, _ = euler_giesekus_startup(0.25, t_end=6.9)
 ax2.plot(ts_coarse, xy_coarse, "o--", ms=3.5, color=COLORS["cobalt"], lw=1.2, label=r"Euler ($\Delta t = 0.5\lambda$, stable)")
 ax2.plot(ts_bad, np.clip(xy_bad, -400.0, 500.0), "s:", ms=4.0, color=COLORS["crimson"], lw=1.3, label=r"Euler ($\Delta t = 2.3\lambda$, unstable)")
-ax2.set_xlabel("Time, $t$ (s)")
-ax2.set_ylabel(r"Shear stress, $\tau_{xy}(t)$ (Pa)")
-ax2.set_ylim(-250.0, 380.0)
-ax2.legend(loc="lower right", fontsize=7.3)
-panel_label(ax2, "(b)")
+ax2.set_xlabel(r"Time, $t$ ($\mathrm{s}$)")
+ax2.set_ylabel(r"Shear stress, $\tau_{xy}(t)$ ($\mathrm{Pa}$)")
+ax2.set_ylim(-250.0, 395.0)
+ax2.legend(loc="upper right", fontsize=7.2)
+panel_label(ax2, "(b)", "Forward-Euler stability limit")
 
 show_figure(fig, "sol10_fig1")"""
+    ),
+    md(
+        r"""### Engineering Interpretation & How to Read the Solution Figure
+
+- **Panel (a) — Exact First-Order Convergence** at $p = 1.001$: Across the three refined steps $\Delta t \in \{4.0\times 10^{-3}, 1.0\times 10^{-3}, 2.5\times 10^{-4}\}\ \mathrm{s}$, the full-domain relative $L_2$ error drops cleanly by $4.0\times$ per refinement across $1.12\times 10^{-3} \to 2.78\times 10^{-4} \to 6.95\times 10^{-5}$, paralleling the `slope 1` reference triangle above the cobalt curve with fitted power-law slope $p = 1.001$. Whenever you write a custom constitutive integrator or User-Defined Function (UDF) for a CFD package, running this three-grid $N, 4N, 16N$ self-convergence check is the fastest way to catch missing factor-of-2 convective terms or wrong signs in $\boldsymbol{\tau}\cdot\boldsymbol{\tau}$.
+- **Panel (b) — Stable Coarse Stepping vs. Catastrophic Explicit Instability:** At $\Delta t = 0.25\ \mathrm{s} = 0.5\lambda$ (dashed cobalt circles), forward Euler remains stable where $|1 - \Delta t/\lambda| = 0.5 < 1$ and tracks the smooth adaptive `LSODA` benchmark (solid black curve) onto its $\approx 148\ \mathrm{Pa}$ steady plateau with only mild transient overshoot amplification. Increasing the step to $\Delta t = 1.15\ \mathrm{s} = 2.3\lambda > 2\lambda$ (dotted crimson squares) crosses the absolute stability boundary: the trajectory overshoots above $+400\ \mathrm{Pa}$ on Step 1, swings wildly negative to $-140\ \mathrm{Pa}$ on Step 2, and diverges exponentially off the chart by $t = 4\ \mathrm{s}$. In a multi-mode melt containing a fast glassy mode $\lambda_1 = 10^{-4}\ \mathrm{s}$ alongside a slow terminal mode $\lambda_7 = 20\ \mathrm{s}$, explicit stepping would be forced below $\Delta t < 2\times 10^{-4}\ \mathrm{s}$ for hundreds of seconds (requiring $> 10^6$ steps), demonstrating why `engrheo.constitutive` uses stiff-switching `LSODA` integration."""
     ),
 ]

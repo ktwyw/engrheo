@@ -2,6 +2,20 @@
 
 All notable changes to `engrheo` (*Rheology for Engineers — Learning by Computing*) are documented in this file.
 
+## [1.1.0] - 2026-12-13
+
+### Added
+- **Comprehensive Self-Study Expansion Across All 36 Notebooks (`lessons/ch00..17.py`, `solution_lessons/sol00..17.py`) & Online Landing Page (`docs/intro.md`):**
+  - Expanded all 18 course chapters (~3,300–5,670 Markdown words per chapter) for independent self-study by practicing industrial engineers, adding concrete plant/formulation analogies, step-by-step physical derivations, explicit SI pocket-calculator **`Worked Engineering Hand Calculation`** subsections before any Python code runs, **`Computational Roadmap`** walkthroughs, expanded quantitative **`How to Read Figure`** diagnostic guides, **`Key Takeaways for Industrial Practice`** checklists, and **3 thorough `<details>` Self-Check Questions** per chapter.
+  - Expanded all 18 Worked Solution Manuals (`solutions/00_solutions.ipynb`–`17_solutions.ipynb`, ~1,280–1,620 Markdown words per solution, $>2.5\times$ previous depth) into complete self-study tutor guides with pre-code **`Engineering & Mathematical Strategy`** derivations, post-code **`Engineering Interpretation`** analyses, and dedicated **`How to Read the Solution Figure`** walkthroughs.
+  - Added a self-study routine, `pipe_yield_plug.gif` viscoplastic pipeline restart animation showcase, and sector-by-sector industrial self-study tracks to `docs/intro.md`.
+
+### Fixed
+- **Full 66-Asset Publication Figure Overhaul (`src/engrheo/plotting.py`, `tools/make_images.py`, all 56 notebook/solution PNGs, 8 gallery PNGs, and 2 animated GIFs):**
+  - Upgraded `engrheo.plotting.panel_label` to place bold descriptive panel headers (`(a) ...`, `(b) ...`) consistently above the top-left spine across all 112+ panels, eliminating all in-axes curve/marker collisions and inconsistent corner hopping, with explicit white canvas backgrounds (`figure.facecolor`, `axes.facecolor`, `savefig.facecolor`) and spacious `7.6 × 3.3` two-panel geometry.
+  - Fixed multi-frame `FuncAnimation` + `PillowWriter` `ConstrainedLayoutEngine` suptitle collision in `laos.gif` and `pipe_yield_plug.gif` (`tools/make_images.py`) so headers stay pixel-locked across every animation frame.
+  - Visually audited and polished every figure across all 36 notebooks and gallery scripts—eliminating legend/curve overlaps, offsetting power-law slope triangles into open white space, replacing cluttered narrow-span scientific log ticks with clean human numbers, zooming `ch06` thixotropic hysteresis onto its physically active window, clamping `ch16` cavern growth physically at the tank wall ($D_c/T = 1$), and replacing all raw Python identifiers and ASCII units with proper LaTeX typography.
+
 ## [1.0.0] - 2026-12-13
 
 ### Added

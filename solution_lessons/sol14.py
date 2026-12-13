@@ -9,7 +9,11 @@ CELLS = [
         solution_header(14)
         + r"""
 
-This notebook presents self-verifying worked solutions for all three graded exercises in Chapter 14, combining analytical Trouton-ratio verification, dimensionless inkjet drop-detachment diagnostics, and window-sensitivity auditing on CaBER capillary-thinning data.
+This self-study tutor guide presents step-by-step worked solutions for all three graded exercises in Chapter 14, connecting analytical viscocapillary verification, microfluidic inkjet formulation scaling, and automated quality-control window auditing on CaBER filament-thinning data:
+
+1. **Exercise 1 (`[Verify]`)** validates the exact algebraic link between Papageorgiou's similarity thinning speed $C_{\mathrm{Newt}} = 0.1418$, the Newtonian axial force factor $X_{\mathrm{Newt}} = 0.7127$, and Trouton's uniaxial ratio $Tr = 3$, while contrasting Newtonian viscocapillary breakup against dilute polymer filament survival.
+2. **Exercise 2 (`[Diagnose]`)** translates benchtop CaBER relaxation times $\lambda_E$ into microfluidic printhead nozzle timescales using the Rayleigh capillary clock $t_{\mathrm{cap}}$, Ohnesorge number $Oh$, and intrinsic Deborah number $De_0$.
+3. **Exercise 3 (`[Extend]`)** audits how log-linear CaBER regression degrades when the upper fitting cutoff $t_{\mathrm{max}}$ extends past the elasto-capillary regime into finite-extensibility pinch-off and micrometer optical noise.
 """
     ),
     setup_cell(["from engrheo import datasets, extensional as ex"]),
@@ -17,8 +21,19 @@ This notebook presents self-verifying worked solutions for all three graded exer
         r"""
 ## Exercise 1 — Viscocapillary Newtonian Breakup and Exact Trouton Recovery
 
-**Engineering & Mathematical Strategy:**
-In the Papageorgiou (1995) viscocapillary similarity regime, a Newtonian liquid bridge of initial mid-plane diameter $D_0$, viscosity $\eta$, and surface tension $\sigma$ thins linearly according to $D(t) = D_0 - C_{\mathrm{Newt}}(\sigma / \eta)t$ with $C_{\mathrm{Newt}} = 0.1418 = (2X_{\mathrm{Newt}} - 1) / 3$ and $X_{\mathrm{Newt}} = 0.7127$. Breakup where $D = 0$ occurs at $t_c = D_0\eta / (C_{\mathrm{Newt}}\sigma)$. Evaluating `ex.apparent_extensional_viscosity` with `regime="newtonian"` over $0 \le t < t_c$ must therefore yield $\eta_{E,\mathrm{app}} = (2X_{\mathrm{Newt}} - 1)\sigma / (C_{\mathrm{Newt}}\sigma / \eta) = [(2 \times 0.7127 - 1) / 0.1418]\eta = 3\eta$ [to the four significant digits connecting $X_{\mathrm{Newt}}$ and $C_{\mathrm{Newt}}$].
+### Engineering & Mathematical Strategy
+
+In a free-surface Newtonian liquid bridge of initial mid-plane diameter $D_0$, dynamic shear viscosity $\eta$, and surface tension $\sigma$ (with negligible inertia and gravity), radial capillary squeezing $2\sigma / D(t)$ balances axial viscous tensile stress $3\eta\dot\varepsilon$ across a self-similar hourglass neck. Papageorgiou's (1995) Stokes similarity solution (McKinley & Tripathi 2000) predicts linear mid-plane diameter decay:
+
+$$D(t) = D_0 - C_{\mathrm{Newt}}\frac{\sigma}{\eta}t, \qquad C_{\mathrm{Newt}} = 0.1418, \qquad X_{\mathrm{Newt}} = 0.7127, \qquad t_c = \frac{D_0\ \eta}{C_{\mathrm{Newt}}\ \sigma}$$
+
+Checking SI units explicitly confirms $[D_0\ \eta / \sigma] = (\mathrm{m})(\mathrm{Pa\cdot s}) / (\mathrm{N\cdot m^{-1}}) = \mathrm{s}$. For glycerol with $D_0 = 3.0 \times 10^{-3}\ \mathrm{m}$, $\eta = 1.0\ \mathrm{Pa\cdot s}$, and $\sigma = 0.063\ \mathrm{N\cdot m^{-1}}$, pocket-calculator evaluation gives $t_c = (3.0 \times 10^{-3} \times 1.0) / (0.1418 \times 0.063) = 0.3358\ \mathrm{s} = 335.8\ \mathrm{ms}$.
+
+Because second-order central finite differences recover the exact slope $-dD/dt = C_{\mathrm{Newt}}\sigma / \eta$ at every grid point of a linear trajectory, evaluating `ex.apparent_extensional_viscosity(..., regime="newtonian")` over $0 \le t \le 0.92\ t_c$ must yield
+
+$$\frac{\eta_{E,\mathrm{app}}}{\eta} = \frac{(2X_{\mathrm{Newt}} - 1)\sigma}{\eta (-dD/dt)} = \frac{2 \times 0.7127 - 1}{0.1418} = \frac{0.4254}{0.1418} = 3.000000$$
+
+establishing exact uniaxial Trouton recovery to machine precision.
 """
     ),
     code(
@@ -46,18 +61,22 @@ assert 0.30 < t_c_gly < 0.36"""
     ),
     md(
         r"""
-Even though the glycerol bridge starts nearly nine times thicker [$D_0 = 3.0\ \mathrm{mm}$ vs. $0.35\ \mathrm{mm}$] and has a shear viscosity roughly three orders of magnitude higher than a dilute aqueous PEO ink, the dilute PEO filament survives for $202\ \mathrm{ms}$—well over half of glycerol's $336\ \mathrm{ms}$ lifetime—because stretched polymer chains sustain hundreds of $\mathrm{Pa\cdot s}$ in uniaxial extension.
+### Engineering Interpretation
+
+1. **Exact uniaxial Trouton calibration:** Because $2 \times 0.7127 - 1 = 0.4254 = 3 \times 0.1418$ identically, `tr_gly` equals $3.000000$ across all $80$ time steps (`rtol=1e-12`). Testing a Newtonian glycerol or silicone-oil calibration standard on CaBER verifies micrometer calibration, axial plate alignment, and surface-tension input before testing polymer formulations.
+2. **Why a watery PEO ink rivals pure glycerol in filament survival:** Pure glycerol starts at $D_0 = 3.00\ \mathrm{mm}$ with high shear viscosity $\eta = 1.0\ \mathrm{Pa\cdot s}$ and breaks at $t_c = 335.8\ \mathrm{ms}$. Had our aqueous ink [with $\eta_0 = 4.0\ \mathrm{mPa\cdot s}$, initial post-step diameter $D_0 = 0.35\ \mathrm{mm}$, and $\sigma = 0.062\ \mathrm{N\cdot m^{-1}}$] been Newtonian, it would have pinched off in $t_c = (0.35 \times 10^{-3} \times 0.004) / (0.1418 \times 0.062) = 0.16\ \mathrm{ms}$. Instead, stretched PEO chains build $> 100 - 400\ \mathrm{Pa\cdot s}$ of extensional resistance, prolonging survival by more than three orders of magnitude to $202.0\ \mathrm{ms}$.
 
 ---
 
 ## Exercise 2 — Inkjet Drop Detachment and the Intrinsic Deborah Number
 
-**Engineering & Mathematical Strategy:**
-At a microfluidic inkjet nozzle of radius $R_0 = 20\ \mu\mathrm{m}$, the balance between fluid inertia and capillary pinch-off defines the Rayleigh inertio-capillary time $t_{\mathrm{cap}} = \sqrt{\rho R_0^3 / \sigma}$. Comparing the viscous shear damping timescale and the polymer extensional relaxation time $\lambda_E$ against $t_{\mathrm{cap}}$ gives two orthogonal dimensionless groups (McKinley 2005):
+### Engineering & Mathematical Strategy
 
-$$Oh = \frac{\eta_0}{\sqrt{\rho\sigma R_0}}, \qquad De_0 = \frac{\lambda_E}{t_{\mathrm{cap}}} = \frac{\lambda_E}{\sqrt{\rho R_0^3 / \sigma}}$$
+At a microfluidic inkjet nozzle of radius $R_0 = 20\ \mu\mathrm{m} = 2.0 \times 10^{-5}\ \mathrm{m}$ ejecting ink of density $\rho = 1000\ \mathrm{kg\cdot m^{-3}}$, surface tension $\sigma = 0.062\ \mathrm{N\cdot m^{-1}}$, and zero-shear viscosity $\eta_0 = 4.0 \times 10^{-3}\ \mathrm{Pa\cdot s}$, balancing fluid inertia $\sim \rho (R_0 / t_{\mathrm{cap}})^2$ against capillary pressure $\sim \sigma / R_0$ defines the Rayleigh capillary clock $t_{\mathrm{cap}}$, Ohnesorge number $Oh$, and intrinsic Deborah number $De_0$ (McKinley & Tripathi 2000; Anna & McKinley 2001):
 
-When $Oh \ll 1$ and $De_0 < 1$, capillary dispersion pinches the ligament rapidly; when $De_0 \gtrsim 1$, elasto-capillary stretching outlives $t_{\mathrm{cap}}$ by factor $\sim 3 De_0$, suppressing fine satellite mist when $De_0 \sim 1 - 5$ but creating persistent tethered filaments and beads-on-a-string failure when $De_0 \gg 10$.
+$$t_{\mathrm{cap}} = \sqrt{\frac{\rho R_0^3}{\sigma}}, \qquad Oh = \frac{\eta_0}{\sqrt{\rho\sigma R_0}}, \qquad De_0 = \frac{\lambda_E}{t_{\mathrm{cap}}} = \frac{\lambda_E}{\sqrt{\rho R_0^3 / \sigma}}$$
+
+Note the $R_0^{3/2}$ scale compression: shrinking from a $R_0 = 2\ \mathrm{mm}$ benchtop CaBER plate down to a $R_0 = 20\ \mu\mathrm{m}$ nozzle [$100\times$ smaller radius] compresses $t_{\mathrm{cap}}$ by $100^{3/2} = 1000\times$, down to $\approx 11.4\ \mu\mathrm{s}$. When $Oh \sim 0.1 < 1$ and $De_0 < 0.5$, capillary waves break the tail into fine satellite mist; when $De_0 \sim 1 - 5$, mild elastic stretching lets surface tension retract the tail cleanly into the main drop; when $De_0 \gg 10$, the elasto-capillary decay time $3\lambda_E$ vastly exceeds the $100\ \mu\mathrm{s}$ firing interval of a $10\ \mathrm{kHz}$ printhead.
 """
     ),
     code(
@@ -84,14 +103,18 @@ assert De_candidates[0] < 0.5 < De_candidates[2] < 6.0"""
     ),
     md(
         r"""
-Because $t_{\mathrm{cap}} \approx 11.36\ \mu\mathrm{s}$ at $R_0 = 20\ \mu\mathrm{m}$, an ink with $\lambda_E = 12\ \mathrm{ms}$ operates at $De_0 \approx 1056$. At typical $10\ \mathrm{kHz}$ printhead firing intervals [$100\ \mu\mathrm{s}$ between drops], a filament whose elasto-capillary e-folding time is $3\lambda_E = 36\ \mathrm{ms}$ cannot detach before hundreds of subsequent firing cycles, forcing formulators to use much lower molar-mass polymers [with $\lambda_E \approx 15 - 50\ \mu\mathrm{s}$ and $De_0 \approx 1.3 - 4.4$].
+### Engineering Interpretation
+
+1. **Microfluidic Deborah amplification:** At $R_0 = 20\ \mu\mathrm{m}$, $Oh = 0.114$ and $t_{\mathrm{cap}} = 11.36\ \mu\mathrm{s}$. Consequently, the $\lambda_E = 12.0\ \mathrm{ms}$ formulation operates at $De_0 = 1056.4$ inside the nozzle: its elasto-capillary e-folding time $3\lambda_E = 36\ \mathrm{ms}$ spans $360$ consecutive drop-firing cycles at $10\ \mathrm{kHz}$, causing severe ligament tethering and beads-on-a-string jetting failure.
+2. **Formulating inside the printable window:** Hitting $De_0 \in [1, 5]$ requires $\lambda_E \in [15, 50]\ \mu\mathrm{s}$ [giving $De_0 = 1.32$ to $4.40$]. Because dilute polymer relaxation times scale strongly with molar mass [roughly $\lambda_E \propto M_w^{1.5 - 1.8}$], formulators replace high-molar-mass $10^6\ \mathrm{g\cdot mol^{-1}}$ PEO with lower-molar-mass $5 \times 10^4 - 10^5\ \mathrm{g\cdot mol^{-1}}$ chains to suppress satellite misting while detaching cleanly within one firing period.
 
 ---
 
 ## Exercise 3 — Window-Cutoff Sensitivity of CaBER $\lambda_E$ Extraction
 
-**Engineering & Mathematical Strategy:**
-In Eq. (14.7), $\ln D(t)$ is strictly linear only while chains remain far below their finite-extensibility limit and $D(t)$ remains well above the optical sensor noise floor. Fixing $t_{\min} = 20\ \mathrm{ms}$ and sweeping $t_{\mathrm{max}} \in [70,\ 240]\ \mathrm{ms}$ across positive diameters (`D > 0`), we track both $\lambda_E(t_{\mathrm{max}})$ and $R^2$ of the log-linear regression, and visualize the dimensionless normalized filament decay $D(t)/D_0$ alongside the cutoff sensitivity curve.
+### Engineering & Mathematical Strategy
+
+Log-linear regression $\ln D(t) = \ln D_1 - t / (3\lambda_E)$ holds strictly while initial plate-halt ringing has damped out [for $t \ge t_{\min} = 20\ \mathrm{ms}$] and chains remain below finite contour extensibility well above the micrometer sensor noise floor [for $t \le 150\ \mathrm{ms}$]. Fixing $t_{\min} = 20\ \mathrm{ms}$, filtering positive diameters $D > 0$, and sweeping $t_{\mathrm{max}}$ across $35$ cutoffs in $[70, 240]\ \mathrm{ms}$, we track $\lambda_E(t_{\mathrm{max}})$ and log-space $R^2$ via `ex.fit_elastocapillary` and compare normalized thinning $D(t)/D_0$ against a matched-$D_0$ Newtonian decay curve.
 """
     ),
     code(
@@ -112,10 +135,11 @@ r2_sweep = np.asarray(r2_sweep)
 t_comp = np.linspace(0.0, 0.22, 200)
 D_newt_comp = ex.newtonian_thinning(t_comp, float(D_peo[0]), 0.062, 0.25)
 
-fig, (ax1, ax2) = figure(1, 2, width=7.2, height=3.0)
+fig, (ax1, ax2) = figure(1, 2, width=7.6, height=3.3)
 
 # Panel (a): Normalized linear vs exponential thinning
 pos = D_peo > 0.0
+ax1.axvspan(20.0, 150.0, color=COLORS["ice"], alpha=0.65, label="Clean EC window")
 ax1.semilogy(
     t_peo[pos] * 1e3,
     D_peo[pos] / D_peo[0],
@@ -123,7 +147,7 @@ ax1.semilogy(
     color=COLORS["cobalt"],
     mfc="none",
     ms=3.4,
-    label="PEO CaBER (synthetic observations)",
+    label="PEO CaBER (synthetic)",
 )
 ax1.semilogy(
     t_comp[D_newt_comp > 0] * 1e3,
@@ -131,30 +155,29 @@ ax1.semilogy(
     "--",
     color=COLORS["crimson"],
     lw=1.6,
-    label=r"Newtonian linear ($\eta = 0.25$ Pa$\cdot$s)",
+    label=r"Newtonian (0.25 Pa$\cdot$s)",
 )
-ax1.axvspan(20.0, 150.0, color=COLORS["ice"], alpha=0.65, label="Clean EC window")
 ax1.set(
     xlabel="Time $t$ (ms)",
-    ylabel=r"Normalized diameter $D(t) / D_0$ (-)",
-    xlim=(0.0, 245.0),
-    ylim=(2e-4, 1.4),
+    ylabel=r"Normalized diameter $D(t) / D_0$ ($-$)",
+    xlim=(0.0, 335.0),
+    ylim=(2e-4, 1.8),
 )
-ax1.legend(loc="lower left", fontsize=7.3)
-panel_label(ax1, "(a)", x=0.96, y=0.95, ha="right")
+ax1.legend(loc="upper right", fontsize=6.9)
+panel_label(ax1, "(a)", "Linear vs. exponential thinning")
 
 # Panel (b): Extracted lambda_E sensitivity to upper window cutoff t_max
-ax2.axvspan(70.0, 155.0, color=COLORS["ice"], alpha=0.65, label=r"Clean EC plateau ($R^2 \geq 0.996$)")
+ax2.axvspan(70.0, 155.0, color=COLORS["ice"], alpha=0.65, label=r"EC plateau ($R^2 \geq 0.996$)")
 ax2.plot(t_max_grid_ms, lam_sweep_ms, "o-", color=COLORS["indigo"], mfc="none", ms=3.8, label=r"Fitted $\lambda_E(t_{\max})$")
-ax2.axhline(12.0, color=COLORS["crimson"], ls="--", lw=1.2, label="True generating 12.0 ms")
+ax2.axhline(12.0, color=COLORS["crimson"], ls="--", lw=1.2, label="True 12.0 ms")
 ax2.set(
     xlabel=r"Upper fitting cutoff $t_{\max}$ (ms)",
     ylabel=r"Extracted relaxation time $\lambda_E$ (ms)",
-    xlim=(66.0, 244.0),
-    ylim=(11.2, 12.7),
+    xlim=(66.0, 255.0),
+    ylim=(11.2, 13.05),
 )
-ax2.legend(loc="lower left", fontsize=7.3)
-panel_label(ax2, "(b)")
+ax2.legend(loc="upper right", fontsize=6.9)
+panel_label(ax2, "(b)", "Window-cutoff sensitivity")
 
 show_figure(fig, "sol14_fig1")
 
@@ -171,9 +194,15 @@ assert lam_sweep_ms[-1] < np.mean(lam_sweep_ms[plateau_mask]) - 0.35"""
     ),
     md(
         r"""
-### Key Takeaway from Figure S14.1
+### Engineering Interpretation
 
-On a semilogarithmic diameter plot (panel a), Newtonian thinning curves downward toward a finite-time vertical asymptote whereas elasto-capillary viscoelastic thinning forms a straight line down to $D / D_0 \sim 10^{-2}$. Over $t_{\mathrm{max}} \in [70,\ 150]\ \mathrm{ms}$ (panel b), the extracted $\lambda_E$ stays tightly bounded within $11.90 - 12.20\ \mathrm{ms}$ [with $R^2 \ge 0.9969$]. Extending $t_{\mathrm{max}}$ past $160\ \mathrm{ms}$ incorporates terminal breakup and sub-micrometer optical scatter, increasing unexplained log-variance $1 - R^2$ more than tenfold [down to $R^2 \to 0.959$] and pulling $\lambda_E$ down to $11.52\ \mathrm{ms}$.
+1. **Invariance inside the valid elasto-capillary plateau:** Across all $17$ upper cutoffs $t_{\mathrm{max}} \in [70, 150]\ \mathrm{ms}$, extracted $\lambda_E$ stays tightly clustered within a total spread of only $0.307\ \mathrm{ms}$ around the $12.00\ \mathrm{ms}$ ground truth while maintaining $R^2 \ge 0.9969$. That insensitivity to endpoint choice confirms genuine single-mode elasto-capillary self-similarity across more than a decade of diameter decay.
+2. **Corruption beyond finite-extensibility breakup:** Pushing $t_{\mathrm{max}}$ out to $240\ \mathrm{ms}$ folds in both accelerated finite-extensibility terminal pinch-off [between $160$ and $202\ \mathrm{ms}$] and sub-micrometer positive optical noise glitches after breakup, inflating unexplained log-variance $1 - R^2$ by $13.0\times$ [down to $R^2 = 0.9591$] and biasing $\lambda_E$ downward to $11.523\ \mathrm{ms}$.
+
+### How to Read the Solution Figure (`Figure S14.1`)
+
+- **Panel (a) — Semilog Trajectory Contrast:** Anchored at $D(0) / D_0 = 1$, even a $60\times$ more viscous Newtonian comparison liquid [with $\eta = 0.25\ \mathrm{Pa\cdot s}$, dashed crimson curve] curves concave-downward on semilog axes into a vertical finite-time breakup asymptote near $10.0\ \mathrm{ms}$. By contrast, the dilute PEO ink (open cobalt circles) locks onto a straight exponential decay line across the shaded pale-ice window [$20 - 150\ \mathrm{ms}$] down to $D / D_0 \sim 1.5 \times 10^{-2}$ before breaking into micrometer optical floor scatter beyond $160\ \mathrm{ms}$.
+- **Panel (b) — Window-Audit Diagnostic:** Open indigo circles stay centered on the dashed crimson $12.0\ \mathrm{ms}$ reference throughout the shaded plateau [$70 - 155\ \mathrm{ms}$], then drift and kink downward past $160\ \mathrm{ms}$ as non-exponential breakup and post-breakup noise spikes enter the `D > 0` mask. In automated laboratory batch-release pipelines, combining a physical minimum diameter floor [typically $D \ge 5 - 10\ \mu\mathrm{m}$, safely above micrometer sensor noise] with an $R^2 \ge 0.995$ quality gate prevents terminal-breakup bias automatically.
 """
     ),
 ]

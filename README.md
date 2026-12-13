@@ -192,7 +192,7 @@ If you use this book or `engrheo` in teaching, R&D, or engineering design, pleas
   author  = {Wang, Yanwei},
   title   = {Rheology for Engineers --- Learning by Computing (engrheo)},
   year    = {2026},
-  version = {1.0.0},
+  version = {1.1.0},
   url     = {https://github.com/ktwyw/engrheo}
 }
 ```

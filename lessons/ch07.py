@@ -11,79 +11,148 @@ CELLS = [
 
 ## 1. Context, Industrial Motivation & Learning Objectives
 
-Sheeted wheat dough springs back partially upon exiting forming rolls yet continues spreading slowly on a proofing belt; a bolted fluoropolymer flange gasket relaxes its sealing stress over months at constant compression; an extruded polymer profile swells upon leaving a die lip in proportion to its recoverable compliance. All three phenomena reflect **viscoelasticity**—the simultaneous storage of elastic energy and dissipation of viscous energy over material-specific relaxation times.
+Classical solid mechanics treats materials as Hookean springs whose stress depends solely on instantaneous strain [$\tau = G\gamma$], whereas classical fluid mechanics treats materials as Newtonian dashpots whose stress depends solely on instantaneous strain rate [$\tau = \eta\dot\gamma$]. Virtually all polymeric melts, elastomers, gels, adhesives, bitumens, and food doughs inhabit the middle ground of **viscoelasticity**—storing a portion of mechanical work elastically in stretched macromolecular conformations while dissipating the remainder viscously as chains slide and relax over finite material timescales.
 
-At sufficiently small strains or stresses, response amplitudes scale linearly with excitation and obey **Boltzmann time-translation superposition**. In this **linear viscoelastic (LVE)** regime, a single hereditary material function—either the stress-relaxation modulus $G(t)$ measured under step strain or the creep compliance $J(t)$ measured under step stress—uniquely determines the mechanical response to any transient loading history. Mastering two practical pillars is essential in industrial rheometry: designing **creep-recovery protocols** that cleanly separate delayed elasticity from permanent viscous flow, and numerically **interconverting** $G(t)$ into $J(t)$ across many decades of time without falling prey to the naive reciprocal fallacy $J(t) \ne 1/G(t)$.
+Consider four engineering problems where separating reversible elastic recoil from irreversible viscous flow determines whether a product succeeds or fails:
+
+1. **Bakery sheeting and proofing of wheat bread dough:** Exiting a pair of gap-reduction rollers, laminated dough snaps back elastically within seconds (increasing sheet thickness and shrinking cut biscuit diameters) while continuing to sag and spread viscously on a proofing conveyor over tens of minutes. Formulators adjusting gluten quality or water hydration must measure **instantaneous springback**, **delayed viscoelastic recoil**, and **permanent viscous flow** independently—something a single steady viscosity reading can never provide.
+2. **Bolted chemical-plant flange gaskets (stress relaxation at fixed strain):** Tightening flange bolts compresses a fluoropolymer (PTFE) or fluoroelastomer gasket to a fixed compressive strain $\varepsilon_0$. Over weeks at service temperature, molecular rearrangements relax the sealing stress $\sigma(t) = \varepsilon_0 E(t)$; if the gasket lacks a nonzero equilibrium cross-link modulus [$G_e = 0$], sealing stress eventually decays below internal pipe pressure and the joint leaks.
+3. **Pressurized thermoplastic piping & PSA shear-holding tape (creep at fixed stress):** Conversely, an internal gas pressure imposes a constant hoop stress $\sigma_0$ on a buried polyethylene pipe—or a hanging weight imposes a constant shear stress $\tau_0$ on a pressure-sensitive adhesive mounting strip—driving time-dependent creep strain $\gamma(t) = \tau_0 J(t)$.
+4. **Extrudate die swell in profile extrusion:** When a molten polymer exits a rectangular or annular die lip, stored normal and shear stresses acquired inside the die land recoil elastically once wall confinement vanishes; first-order linear viscoelasticity links low-rate extrudate swell directly to the **steady-state recoverable shear compliance** $J_e^0$.
+
+Whenever applied strains or stresses remain small enough that microstructural connectivity and entanglement density stay unperturbed, response amplitudes scale proportionally with excitation and satisfy **Boltzmann time-translation superposition**. In this **linear viscoelastic (LVE)** regime, a *single* hereditary kernel—either the **stress-relaxation modulus** $G(t)$ or the **creep compliance** $J(t)$—completely characterizes the material under arbitrary transient loading histories. Two practical competencies anchor industrial LVE work: designing **creep-recovery experiments** long enough to decouple delayed elasticity from terminal viscosity, and numerically **interconverting** $G(t)$ into $J(t)$ across nine or more decades of time without falling into the widespread algebraic error of assuming $J(t) = 1 / G(t)$.
 
 ### Learning Objectives
 By the end of this chapter, you will be able to:
-- **Conceptual & Mathematical:** Formulate Boltzmann hereditary integrals, distinguish viscoelastic liquids with $G_e = 0$ from cross-linked viscoelastic solids with $G_e > 0$, explain why creep without recovery cannot separate delayed Kelvin-Voigt elasticity from terminal viscosity $\eta_1$, and state the exact Volterra convolution relation linking $G(t)$ and $J(t)$.
-- **Algorithmic & Practical:** Implement Hopkins-Hamming Volterra product integration in NumPy to compute $J(t)$ from $G(t)$ across multi-decade logarithmic grids, and fit step-stress creep-recovery histories via Boltzmann superposition.
-- **Verification:** Verify numerical $G(t) \to J(t)$ interconversion to $<10^{-5}$ relative error against exact closed-form Maxwell liquid and Zener Standard Linear Solid solutions, verify the universal thermodynamic bound $J(t) G(t) \le 1$, and demonstrate parameter-uncertainty collapse when recovery data are included on `dough_creep_recovery.csv`.
+- **Conceptual & Mathematical:** Formulate Boltzmann hereditary integrals from linearity, causality, and time-shift invariance, distinguish uncrosslinked viscoelastic liquids [$G_e = 0$] from cross-linked viscoelastic solids [$G_e > 0$], prove via Taylor expansion why creep without recovery confounds delayed Kelvin-Voigt compliance with terminal viscosity $\eta_1$, and derive the exact Volterra convolution identity linking $G(t)$ and $J(t)$.
+- **Algorithmic & Practical:** Implement Hopkins-Hamming Volterra product integration from scratch in NumPy to compute $J(t)$ from $G(t)$ stably across multi-decade logarithmic grids, and fit step-stress creep-recovery histories via Boltzmann superposition.
+- **Verification:** Execute an explicit SI hand calculation of Burgers creep-recovery strain decomposition, verify numerical $G(t) \to J(t)$ interconversion to $<10^{-5}$ relative error against closed-form Maxwell liquid and Zener Standard Linear Solid solutions, confirm the universal passivity bound $J(t) G(t) \le 1$, and demonstrate $>12\times$ parameter-uncertainty collapse when recovery data are included on `dough_creep_recovery.csv`.
 """
     ),
     md(
         r"""
 ## 2. Physical Principles & Governing Equations
 
-### 2.1 Boltzmann Hereditary Superposition and Prony Spectra
+### 2.1 Boltzmann Hereditary Superposition and Generalized Maxwell (Prony) Spectra
 
-For an isotropic causal material in the linear viscoelastic regime, increments of shear strain $d\gamma(t') = \dot\gamma(t') dt'$ or shear stress $d\tau(t') = \dot\tau(t') dt'$ superpose independently according to the **Boltzmann hereditary integrals** (Ferry 1980, Ch. 1; Tschoegl 1989, Ch. 3):
+Three physical axioms define the linear viscoelastic regime (Ferry 1980, Ch. 1; Tschoegl 1989, Ch. 3):
+1. **Causality:** Stress at present time $t$ can depend only on past and present deformations [$t' \le t$], never on future deformations [$t' > t$].
+2. **Time-translation invariance (non-aging):** A step strain $\Delta\gamma$ applied at time $t'$ generates the same relaxing stress $\Delta\tau(t) = G(t - t')\Delta\gamma$ depending only on elapsed age $t - t' \ge 0$.
+3. **Linearity (superposition):** Doubling a strain increment doubles its stress response, and the stress produced by a sequence of increments equals the sum of their individual responses.
+
+Partitioning a smooth deformation history $\gamma(t')$ into differential increments $d\gamma(t') = \dot\gamma(t') dt'$ [or partitioning a stress history $\tau(t')$ into $d\tau(t') = \dot\tau(t') dt'$] and summing over all past times $-\infty < t' \le t$ yields the **Boltzmann hereditary integrals**:
 
 $$\tau(t) = \int_{-\infty}^{t} G(t - t') \dot\gamma(t') dt', \qquad \gamma(t) = \int_{-\infty}^{t} J(t - t') \dot\tau(t') dt' \tag{7.1}$$
 
-Thermodynamic passivity requires a non-negative discrete **generalized Maxwell (Prony) relaxation spectrum** with mode strengths $g_i \ge 0$, relaxation times $\tau_i > 0$, and equilibrium modulus $G_e \ge 0$:
+[where jump discontinuities $\Delta\gamma_m$ at discrete instants $t_m$ are included in the Stieltjes sense via Dirac impulses $\dot\gamma(t') = \sum_m \Delta\gamma_m \delta(t' - t_m)$, contributing $\sum_{t_m \le t} \Delta\gamma_m G(t - t_m)$].
+
+Thermodynamic passivity (non-negative mechanical dissipation under arbitrary cyclic histories) requires $G(t)$ to be completely monotonic—represented in practice by a discrete **generalized Maxwell (Prony) relaxation spectrum** of $M$ parallel spring-dashpot arms with non-negative mode moduli $g_i \ge 0$, strictly positive relaxation times $\tau_i = \eta_i / g_i > 0$, and optional permanent network equilibrium modulus $G_e \ge 0$:
 
 $$G(t) = G_e + \sum_{i=1}^{M} g_i \exp\left(-\frac{t}{\tau_i}\right), \qquad \eta_0 = \sum_{i=1}^{M} g_i \tau_i, \qquad J_e^0 = \frac{\sum_{i=1}^{M} g_i \tau_i^2}{\left(\sum_{i=1}^{M} g_i \tau_i\right)^2} \tag{7.2}$$
 
-Here $\eta_0$ is the zero-shear viscosity and $J_e^0$ is the steady-state recoverable shear compliance for viscoelastic liquids where $G_e = 0$, governing long-time creep $J(t) \sim J_e^0 + t / \eta_0$ as $t \gg \tau_{\max}$. Conversely, a cross-linked network with $G_e > 0$ is a viscoelastic solid whose compliance saturates at $J(\infty) = 1 / G_e$.
+Examine how the spectral moments in Eq. (7.2) classify engineering materials at long times [$t \gg \tau_{\max}$]:
+- **Viscoelastic solid (**$G_e > 0$**):** Chemical cross-links (vulcanized rubber, cured epoxy) prevent terminal flow. Stress under step strain relaxes to a permanent plateau $G(\infty) = G_e > 0$, and creep compliance under step stress saturates at $J(\infty) = 1 / G_e$.
+- **Viscoelastic liquid (**$G_e = 0$**):** Uncrosslinked polymer melts, solutions, and unvulcanized doughs eventually relax $100\%$ of step-strain stress [$G(\infty) = 0$]. Integrating $G(t)$ from $0$ to $\infty$ under steady shear rate $\dot\gamma_0$ gives **zero-shear viscosity** $\eta_0 = \int_0^{\infty} G(u) du = \sum_i g_i \tau_i$ (the first spectral moment), while long-time creep approaches the linear asymptote $J(t) \sim J_e^0 + t / \eta_0$, where the **steady-state recoverable compliance** $J_e^0 = \eta_0^{-2} \int_0^{\infty} u G(u) du$ [controlled by the second spectral moment $\sum_i g_i \tau_i^2$] weights the *slowest* high-molar-mass modes quadratically.
 
-For the three-parameter **Zener Standard Linear Solid (SLS)**—an equilibrium spring $G_e$ in parallel with one Maxwell arm of modulus $G_1$ and relaxation time $\tau_1$—both relaxation and creep admit exact analytical forms:
+To see immediately why **retardation times in creep differ from relaxation times in step strain**, inspect the three-parameter **Zener Standard Linear Solid (SLS)**—an equilibrium spring $G_e$ placed in parallel with a single Maxwell arm $(G_1, \tau_1)$:
 
 $$G_{\mathrm{SLS}}(t) = G_e + G_1 \exp\left(-\frac{t}{\tau_1}\right), \qquad J_{\mathrm{SLS}}(t) = \frac{1}{G_e} - \frac{G_1}{G_e(G_e + G_1)}\exp\left(-\frac{t}{\tau_c}\right), \qquad \tau_c = \tau_1 \frac{G_e + G_1}{G_e} \tag{7.3}$$
 
-Notice that the creep **retardation time** $\tau_c$ strictly exceeds the stress **relaxation time** $\tau_1$ because recoil under zero stress must push the dashpot using the weaker equilibrium spring $G_e$ alone.
+At $t = 0^+$, the dashpot has not yet moved, so both springs act in parallel with glassy stiffness $G(0^+) = G_e + G_1$ and initial compliance $J(0^+) = 1 / (G_e + G_1)$. Under fixed strain, only the Maxwell spring $G_1$ discharges through the dashpot $\eta_1 = G_1 \tau_1$, relaxing with time constant $\tau_1 = \eta_1 / G_1$. Under fixed stress (or zero-stress unloading), however, extending or retracting the dashpot requires stretching the parallel equilibrium spring $G_e$ against the Maxwell spring, lengthening the **creep retardation time** to $\tau_c = \tau_1 (1 + G_1 / G_e) > \tau_1$. Whenever $G_1 \gg G_e$, creep and recovery take many times longer than step-strain stress relaxation.
 
-### 2.2 Industrial Creep-Recovery Protocol Design & the Burgers Liquid
+### 2.2 Industrial Creep-Recovery Protocol Design & the Four-Parameter Burgers Liquid
 
-The simplest model capturing instantaneous elasticity, delayed viscoelastic recoil, and irreversible viscous flow simultaneously is the four-parameter **Burgers liquid**, consisting of a Maxwell arm with parameters $G_1, \eta_1$ connected in series with a Kelvin-Voigt arm with parameters $G_2, \eta_2$ and retardation time $\tau_2 = \eta_2 / G_2$. Under a step stress $\tau_0$ applied at $t = 0$ and removed at $t = t_1$—equivalent by Boltzmann superposition to adding $-\tau_0$ at $t = t_1$—the creep compliance and strain trajectory are:
+What is the minimal mechanical circuit capable of reproducing all three signatures of an uncrosslinked structured fluid—instantaneous elastic jump, delayed exponential viscoelasticity, and permanent viscous drift? Placing a **Maxwell unit** [spring $G_1$ in series with dashpot $\eta_1$] in series with a **Kelvin-Voigt unit** [spring $G_2$ in parallel with dashpot $\eta_2$, having retardation time $\tau_2 = \eta_2 / G_2$] forms the four-parameter **Burgers liquid**. Because elements in series share the same applied shear stress $\tau_0$ while their strains add directly, the creep compliance $J(t)$ for $t \ge 0$ is:
 
-$$J(t) = \frac{1}{G_1} + \frac{t}{\eta_1} + \frac{1}{G_2}\left[1 - \exp\left(-\frac{t}{\tau_2}\right)\right], \qquad \gamma(t) = \tau_0 J(t) - \tau_0 H(t - t_1) J(t - t_1) \tag{7.4}$$
+$$J(t) = \underbrace{\frac{1}{G_1}}_{\text{instantaneous elastic}} + \underbrace{\frac{t}{\eta_1}}_{\text{irreversible viscous}} + \underbrace{\frac{1}{G_2}\left[1 - \exp\left(-\frac{t}{\tau_2}\right)\right]}_{\text{delayed Kelvin-Voigt}}, \qquad \tau_2 = \frac{\eta_2}{G_2} \tag{7.4a}$$
 
-where $H(\cdot)$ is the Heaviside unit step. Why does fitting the **creep phase alone** over $0 \le t \le t_1$ suffer severe parameter ill-conditioning when $t_1$ is only a few multiples of $\tau_2$? Expanding the delayed Kelvin-Voigt term for $t / \tau_2 \lesssim 1$ gives $[1 - \exp(-t/\tau_2)] / G_2 \approx t/\eta_2 - t^2/(2 \eta_2 \tau_2) + \cdots$, whose linear slope $1/\eta_2$ adds directly to the steady viscous slope $1/\eta_1$. During the **recovery phase** at $t > t_1$, however, the viscous term freezes permanently at $\gamma_{\infty} = \tau_0 t_1 / \eta_1$ while the delayed elastic strain decays exponentially as $(\tau_0 / G_2)[1 - \exp(-t_1/\tau_2)]\exp[-(t - t_1)/\tau_2]$, cleanly decoupling $\eta_1$ from $G_2$ and $\eta_2$.
+Notice that as $t \gg \tau_2$, $J(t) \to (1/G_1 + 1/G_2) + t/\eta_1$, identifying the Burgers steady-state recoverable compliance as $J_e^0 = 1/G_1 + 1/G_2$ and zero-shear viscosity as $\eta_0 = \eta_1$.
 
-### 2.3 Volterra Convolution Identity Linking $G(t)$ and $J(t)$
+Now consider a **creep-recovery test** in which constant shear stress $\tau_0$ is applied at $t = 0$ and switched back to zero at unloading time $t = t_1$. By Boltzmann linearity Eq. (7.1), removing $\tau_0$ at $t = t_1$ is mathematically identical to leaving $+\tau_0$ active forever while superposing a negative step stress $-\tau_0$ starting at $t = t_1$:
 
-Applying Laplace transforms $\tilde f(s) = \int_0^{\infty} e^{-s t} f(t) dt$ to Eq. (7.1) gives $\tilde\tau(s) = s \tilde G(s) \tilde\gamma(s)$ and $\tilde\gamma(s) = s \tilde J(s) \tilde\tau(s)$, whence $s^2 \tilde G(s) \tilde J(s) = 1$. Inverting back to the time domain yields the exact **Volterra integral equation** and universal passivity inequality (Ferry 1980, Ch. 3):
+$$\gamma(t) = \tau_0 J(t) - \tau_0 H(t - t_1) J(t - t_1) \tag{7.4b}$$
+
+where $H(\cdot)$ is the Heaviside step function. Why is fitting **creep data alone** [$0 \le t \le t_1$] dangerously ill-conditioned whenever an impatient QC lab truncates $t_1$ to one or two multiples of $\tau_2$? Expand the delayed Kelvin-Voigt bracket in Eq. (7.4a) in a Taylor series for $t / \tau_2 \lesssim 1$:
+
+$$\frac{1}{G_2}\left[1 - \exp\left(-\frac{t}{\tau_2}\right)\right] = \frac{1}{G_2}\left[\frac{t}{\tau_2} - \frac{1}{2}\left(\frac{t}{\tau_2}\right)^2 + \cdots\right] = \frac{t}{\eta_2} - \frac{t^2}{2\eta_2 \tau_2} + \cdots$$
+
+Substituting this expansion back into Eq. (7.4a) shows that early creep grows linearly with combined slope $(1/\eta_1 + 1/\eta_2)t$: noisy short-time creep data can trade viscous fluidity $1/\eta_1$ against delayed Kelvin-Voigt fluidity $1/\eta_2$ almost arbitrarily without worsening the creep fit. Evaluating Eq. (7.4b) in the **recovery zone** [$t > t_1$], however, cancels the linear $t/\eta_1$ growth identically:
+
+$$\gamma(t) = \underbrace{\frac{\tau_0 t_1}{\eta_1}}_{\text{permanent set }\gamma_{\infty}} + \underbrace{\frac{\tau_0}{G_2}\left[1 - \exp\left(-\frac{t_1}{\tau_2}\right)\right]\exp\left(-\frac{t - t_1}{\tau_2}\right)}_{\text{decaying delayed recoil}}, \qquad t > t_1 \tag{7.4c}$$
+
+Recording recovery until $t - t_1 \gtrsim 4\tau_2$ isolates the permanent viscous offset $\gamma_{\infty} = \tau_0 t_1 / \eta_1$ directly on the strain axis, breaking parameter collinearity completely.
+
+### 2.3 Exact Volterra Convolution Identity & Universal Inequality $J(t) G(t) \le 1$
+
+Why does $J(t)$ *never* equal $1 / G(t)$ except in trivial limiting cases? Take one-sided Laplace transforms $\tilde f(s) = \int_0^{\infty} e^{-s t} f(t) dt$ of both causal Boltzmann integrals in Eq. (7.1) starting from rest at $t = 0$. Applying the convolution theorem [$\mathcal{L}\{f \ast g\} = \tilde f(s)\tilde g(s)$] and $\mathcal{L}\{\dot\gamma\} = s \tilde\gamma(s)$ gives:
+
+$$\tilde\tau(s) = s \tilde G(s) \tilde\gamma(s), \qquad \tilde\gamma(s) = s \tilde J(s) \tilde\tau(s) \implies s^2 \tilde G(s) \tilde J(s) = 1$$
+
+Notice that in the Laplace $s$-domain, $s \tilde J(s) = 1 / [s \tilde G(s)]$ *is* an exact algebraic reciprocal—which is precisely why $J(t)$ and $G(t)$ cannot be reciprocals in the physical time domain. Dividing by $s^2$ as $\tilde G(s)\tilde J(s) = 1 / s^2 = \mathcal{L}\{t\}$ [or writing $[s \tilde J(s)]\tilde G(s) = 1/s = \mathcal{L}\{1\}$ using $\mathcal{L}\{J(0)\delta(t) + J'(t)\} = s \tilde J(s)$] and inverting back to time $t \ge 0$ yields the exact **Volterra integral equation** and **thermodynamic passivity bound** (Ferry 1980, Ch. 3):
 
 $$\int_0^t G(t - u) J(u) du = t \iff J(0) G(t) + \int_0^t G(t - u) J'(u) du = 1, \qquad J(t) G(t) \le 1 \tag{7.5}$$
 
-Equality $J(t) G(t) = 1$ holds instantaneously at $t = 0^+$, and asymptotically as $t \to \infty$ for purely elastic solids, whereas any active relaxation dispersion depresses $J(t) G(t)$ strictly below unity.
+Proving $J(t) G(t) \le 1$ from Eq. (7.5) takes just two lines: for any passive material, $G(u)$ is positive and monotonically *non-increasing* [$G(t - u) \ge G(t)$ for all $0 \le u \le t$], while $J(u)$ is positive and monotonically *non-decreasing* [$J'(u) \ge 0$]. Replacing $G(t - u)$ inside the second integral of Eq. (7.5) by its lower bound $G(t)$ gives:
+
+$$1 = J(0) G(t) + \int_0^t G(t - u) J'(u) du \ge J(0) G(t) + G(t)\int_0^t J'(u) du = G(t)\left[J(0) + J(t) - J(0)\right] = G(t) J(t)$$
+
+Thus $J(t) \le 1 / G(t)$ everywhere: replacing $J(t)$ with the naive reciprocal $1 / G(t)$ systematically *overpredicts* true creep compliance whenever relaxation modes are actively dispersing.
 
 | Symbol | Physical Meaning | SI Unit |
 | :--- | :--- | :--- |
-| $G(t), G_e, g_i$ | Shear relaxation modulus, equilibrium modulus, and Prony mode strengths | $\mathrm{Pa}$ |
+| $G(t), G_e, g_i$ | Shear stress-relaxation modulus, equilibrium network modulus, and Prony mode strengths | $\mathrm{Pa}$ |
 | $J(t), J_e^0$ | Shear creep compliance and steady-state recoverable compliance | $\mathrm{Pa^{-1}}$ |
-| $\tau_i, \tau_c, \tau_2$ | Prony relaxation times and SLS or Kelvin-Voigt retardation times | $\mathrm{s}$ |
-| $\eta_0, \eta_1, \eta_2$ | Zero-shear, terminal Maxwell, and Kelvin-Voigt dashpot viscosities | $\mathrm{Pa\cdot s}$ |
-| $G_1, G_2$ | Instantaneous glassy/Maxwell and delayed Kelvin-Voigt shear moduli | $\mathrm{Pa}$ |
-| $\tau_0, t_1$ | Applied creep shear stress and unloading time | $\mathrm{Pa},\ \mathrm{s}$ |
+| $\tau_i, \tau_c, \tau_2$ | Prony relaxation times and Zener SLS or Kelvin-Voigt retardation times | $\mathrm{s}$ |
+| $\eta_0, \eta_1, \eta_2$ | Zero-shear viscosity, Burgers terminal viscosity, and Kelvin-Voigt dashpot viscosity | $\mathrm{Pa\cdot s}$ |
+| $G_1, G_2$ | Burgers instantaneous Maxwell modulus and delayed Kelvin-Voigt modulus | $\mathrm{Pa}$ |
+| $\tau_0, t_1, \gamma_{\infty}$ | Applied step creep stress, unloading time, and permanent viscous strain set | $\mathrm{Pa},\ \mathrm{s},\ -$ |
+
+### Worked Engineering Hand Calculation
+
+Before executing our Python solvers, let us check every strain milestone by hand for wheat bread dough modeled as a Burgers liquid with $G_1 = 5000\ \mathrm{Pa}$, $\eta_1 = 1.00\times 10^6\ \mathrm{Pa\cdot s}$, $G_2 = 2000\ \mathrm{Pa}$, and $\eta_2 = 5.00\times 10^4\ \mathrm{Pa\cdot s}$, subjected to shear stress $\tau_0 = 50.0\ \mathrm{Pa}$ for $t_1 = 120\ \mathrm{s}$ and then unloaded to zero stress until $t = 300\ \mathrm{s}$:
+
+1. **Retardation time & instantaneous loading jump at** $t = 0^+$: The Kelvin-Voigt retardation time is $\tau_2 = \eta_2 / G_2 = (5.00\times 10^4) / 2000 = 25.0\ \mathrm{s}$. At $t = 0^+$, neither dashpot has moved, so instantaneous elastic strain jumps to $\gamma(0^+) = \tau_0 / G_1 = 50.0 / 5000 = 0.01000$ [$1.00\%$].
+2. **Peak creep strain just prior to unloading (**$t = 120^-\ \mathrm{s}$**):** Over $t_1 = 120\ \mathrm{s} = 4.80 \tau_2$, we have $\exp(-4.80) = 0.008230$. Evaluating the three series contributions in Eq. (7.4a) multiplied by $\tau_0 = 50.0\ \mathrm{Pa}$ gives:
+   - Instantaneous Maxwell spring: $\gamma_{\mathrm{inst}} = 50.0 / 5000 = 0.010000$;
+   - Delayed Kelvin-Voigt unit: $\gamma_{\mathrm{KV}}(120^-) = (50.0 / 2000)(1 - 0.008230) = 0.025000 \times 0.991770 = 0.024794$;
+   - Irreversible Maxwell dashpot: $\gamma_{\mathrm{visc}}(120) = (50.0 \times 120) / 1.00\times 10^6 = 0.006000$.
+   Summing the three mechanisms gives peak strain $\gamma(120^-\ \mathrm{s}) = 0.010000 + 0.024794 + 0.006000 = 0.040794$ [$4.08\%$].
+3. **Instantaneous springback at** $t = 120^+\ \mathrm{s}$ **& final pan-spread at** $t = 300\ \mathrm{s}$: Unloading $\tau_0 \to 0$ at $t = 120^+\ \mathrm{s}$ immediately recovers $\Delta\gamma_{\mathrm{inst}} = -0.010000$, dropping total strain to $\gamma(120^+\ \mathrm{s}) = 0.030794$. Over the ensuing $180\ \mathrm{s} = 7.20 \tau_2$ recovery phase [$\exp(-7.20) = 0.0007466$], Eq. (7.4c) predicts residual strain
+   $$\gamma(300\ \mathrm{s}) = 0.006000 + 0.024794 \times 0.0007466 = 0.006019 \approx 0.00600$$
+   Thus $85.3\%$ of peak deformation [$0.03479 / 0.04079$] was recoverable elasticity [$24.5\%$ instantaneous + $60.8\%$ delayed], while only $14.7\%$ [$0.00600$] represents irreversible viscous flow.
+4. **Quick check of** $J(t) G(t) \le 1$ **on the Zener SLS:** For $G_e = 300\ \mathrm{Pa}$, $G_1 = 700\ \mathrm{Pa}$, and $\tau_1 = 1.0\ \mathrm{s}$ [$\tau_c = 1.0 \times 1000 / 300 = 3.333\ \mathrm{s}$], at $t = 1.0\ \mathrm{s}$ Eq. (7.3) gives $G_{\mathrm{SLS}}(1) = 300 + 700 e^{-1} = 557.52\ \mathrm{Pa}$ and $J_{\mathrm{SLS}}(1) = \frac{1}{300} - \frac{700}{3.0\times 10^5}e^{-0.3} = (3.333 - 1.729)\times 10^{-3} = 1.605\times 10^{-3}\ \mathrm{Pa^{-1}}$. Multiplying yields $J_{\mathrm{SLS}}(1) G_{\mathrm{SLS}}(1) = 0.8948 < 1$, confirming that naive $1 / G_{\mathrm{SLS}}(1) = 1.794\times 10^{-3}\ \mathrm{Pa^{-1}}$ overestimates compliance by $11.8\%$ even for a single relaxation mode.
 """
     ),
     md(
         r"""
 ## 3. Inside the Algorithm
 
-To solve Eq. (7.5) for $J(t_k)$ on a strictly increasing time grid $0 = t_0 < t_1 < \dots < t_N$ spanning nine or more logarithmic decades, naive trapezoidal evaluation of $G(t_k - t_j)$ fails catastrophically whenever fast Prony modes satisfy $\tau_i \ll t_k - t_{k-1}$. Following **Hopkins & Hamming (1957)**, we hold the slowly varying compliance slope $J'(u) \approx (J_j - J_{j-1})/(t_j - t_{j-1})$ piecewise constant on each cell $[t_{j-1}, t_j]$ while integrating the rapidly decaying kernel $G(t_k - u)$ **analytically** via its cumulative integral $I(x) = \int_0^x G(u) du$:
+How do we solve the Volterra integral equation Eq. (7.5) for $J(t_k)$ across a logarithmic grid $0 = t_0 < t_1 < \dots < t_N$ spanning nine decades [$10^{-6}\ \mathrm{s}$ to $10^3\ \mathrm{s}$] without requiring a billion uniform $10^{-6}\ \mathrm{s}$ steps?
+
+Suppose we tried standard trapezoidal quadrature $\int_{t_{j-1}}^{t_j} G(t_k - u) J'(u) du \approx \frac{1}{2}[G(t_k - t_{j-1}) + G(t_k - t_j)](J_j - J_{j-1})$. Once the logarithmic grid reaches $t_k \sim 10\ \mathrm{s}$ with step width $\Delta t_k = t_k - t_{k-1} \sim 0.1\ \mathrm{s}$, fast glassy and Rouse modes [$\tau_i = 10^{-4}$ or $10^{-3}\ \mathrm{s}$] decay from $g_i$ at $u = t_k$ to zero at $u = t_{k-1}$ in less than $1\%$ of the cell width; trapezoidal endpoint evaluation overestimates their integral by orders of magnitude and destabilizes the march.
+
+**Hopkins & Hamming (1957)** solved this multi-decade stiffness problem elegantly via **product integration**. Across each grid subinterval $[t_{j-1}, t_j]$, creep compliance varies smoothly enough to approximate its slope as piecewise constant, $J'(u) \approx (J_j - J_{j-1}) / (t_j - t_{j-1})$, while the rapidly decaying kernel $G(t_k - u)$ is integrated **analytically** using its exact cumulative integral $I(x) \equiv \int_0^x G(w) dw$:
+
+$$\int_{t_{j-1}}^{t_j} G(t_k - u) du = \int_{t_k - t_j}^{t_k - t_{j-1}} G(w) dw = I(t_k - t_{j-1}) - I(t_k - t_j)$$
+
+For a Prony spectrum Eq. (7.2), $I(x) = G_e x + \sum_{i=1}^{M} g_i \tau_i [1 - \exp(-x / \tau_i)]$ is known in exact closed form. Defining the exact cell-averaged modulus $G_{\mathrm{avg},k,j}$ and isolating the unknown $J_k$ from the $j = k$ diagonal cell of Eq. (7.5) yields an explicit lower-triangular march starting from $J_0 = 1 / G(0)$:
 
 $$G_{\mathrm{avg},k,j} = \frac{I(t_k - t_{j-1}) - I(t_k - t_j)}{t_j - t_{j-1}}, \qquad J_k = J_{k-1} + \frac{1 - J_0 G(t_k) - \sum_{j=1}^{k-1} G_{\mathrm{avg},k,j}(J_j - J_{j-1})}{G_{\mathrm{avg},k,k}} \tag{7.6}$$
 
-with initial value $J_0 = 1 / G(0)$. Because $G_{\mathrm{avg},k,k} = I(t_k - t_{k-1}) / (t_k - t_{k-1}) > 0$ is strictly positive for any passive modulus $G(u) \ge 0$ with $G(0) > 0$, the lower-triangular forward march in Eq. (7.6) is unconditionally positive and second-order accurate without requiring tiny uniform time steps.
+Inspect the denominator $G_{\mathrm{avg},k,k} = I(t_k - t_{k-1}) / (t_k - t_{k-1})$: because $G(w) > 0$ near $w = 0^+$, its cell average $G_{\mathrm{avg},k,k}$ is strictly positive for *every* positive step width $t_k - t_{k-1} > 0$, rendering Eq. (7.6) unconditionally stable, monotone-preserving, and globally second-order accurate $O(\Delta t^2)$ on smooth grids.
 
 > **Numerical & Experimental Watch-Outs:**
-> - **The naive reciprocal fallacy:** Replacing $J(t)$ by $1/G(t)$ can overpredict compliance by factors of two or more in transition zones and diverges entirely in the terminal liquid zone where $G(t)$ decays exponentially while $J(t)$ grows linearly as $t/\eta_0$.
-> - **Kernel quadrature on logarithmic time grids:** Always compute kernel cell averages $G_{\mathrm{avg},k,j}$ from an analytical or finely resolved cumulative integral $I(x) = \int_0^x G(u) du$ (`ve.creep_from_spectrum` uses the exact Prony integral; `ve.creep_from_relaxation` pre-tabulates $I(x)$ across two extra decades below $\Delta t_{\min}$ step size).
-> - **Short-time creep ringing:** In stress-controlled CMT rheometers, coupling between spindle moment of inertia $I$ and sample elasticity produces damped free oscillations during the first $0.05$ to $0.5\ \mathrm{s}$ after a step stress; exclude inertial ringing windows or model the coupled rotor equation rather than fitting passive Prony modes to oscillations.
+> - **Never use the naive reciprocal** $J(t) \approx 1 / G(t)$: In dispersion transitions $1/G(t)$ can exceed true $J(t)$ by more than a factor of two, and in the terminal flow zone of any viscoelastic liquid $G(t) \propto \exp(-t/\tau_{\max})$ plunges exponentially to zero (making $1/G(t)$ blow up exponentially) whereas true $J(t) \sim J_e^0 + t/\eta_0$ grows linearly.
+> - **Pre-tabulating** $I(x)$ **for black-box** $G(t)$ **functions:** When $G(t)$ is supplied as a callable function rather than explicit Prony arrays, `engrheo.viscoelastic.creep_from_relaxation` builds a high-density log-tabulated cumulative integral $I(x)$ extending two decades *below* the smallest grid increment $\Delta t_{\min}$ so fast short-time decay is never missed inside $G_{\mathrm{avg},k,k}$.
+> - **Inertial creep ringing at short times (**$t < 0.2\ \mathrm{s}$**):** Applying a sudden step torque on a combined-motor-transducer (CMT) stress-controlled rheometer couples rotor moment of inertia $I$ with sample shear stiffness $G$, launching damped free oscillations ("creep ringing"). Never fit passive monotonic Prony modes blindly to ringing oscillations; either mask the first $0.1$ to $0.5\ \mathrm{s}$ or extract high-frequency $G', G''$ directly from the ringing frequency and logarithmic decrement.
+> - **Verifying LVE linearity before creep interconversion:** Always run creep at two stress levels [e.g., $\tau_0 = 25\ \mathrm{Pa}$ and $50\ \mathrm{Pa}$] and verify that $J(t) = \gamma(t) / \tau_0$ overlays within experimental repeatability before applying linear Boltzmann superposition.
+
+### Computational Roadmap
+
+The code cells below execute three progressively practical verification stages:
+1. **Cell 1 (`Inside the Algorithm — Tier 1 Verification`):** Implements `creep_volterra_scratch` in ten lines of NumPy directly from Eq. (7.6) and benchmarks it against exact analytical creep laws for both a Maxwell liquid [$L_2$ error $< 10^{-12}$, exact for linear creep] and a Zener Standard Linear Solid [$L_2$ and $L_{\infty}$ errors $< 10^{-5}$], plus `engrheo.viscoelastic.creep_from_spectrum`.
+2. **Cell 2 (`Multi-Decade Polystyrene Interconversion`):** Interconverts the 7-mode polystyrene melt relaxation spectrum across nine decades [$10^{-6}$ to $10^3\ \mathrm{s}$], contrasting true Volterra $J(t)$ against the terminal asymptote $J_e^0 + t/\eta_0$ and the diverging naive reciprocal $1/G(t)$ in Figure 7.1, while verifying $J(t) G(t) \le 1$ pointwise.
+3. **Cell 3 (`Case Study — Bread Dough Creep-Recovery Protocol Design`):** Fits the Burgers model Eq. (7.4b) to `dough_creep_recovery.csv` across a short $40\ \mathrm{s}$ creep window, the full $120\ \mathrm{s}$ creep window, and the joint $300\ \mathrm{s}$ creep-recovery history, decomposing elastic vs. viscous pan-spread mechanisms in Figure 7.2.
 """
     ),
     setup_cell(["from scipy import optimize", "from engrheo import datasets", "from engrheo import viscoelastic as ve"]),
@@ -136,7 +205,7 @@ assert rel_l2_sls < 5.0e-6 and rel_inf_sls < 1.0e-5
 
 ### 4.1 Tier 1 Verification: Canonical Mechanical Models & Multi-Decade Polystyrene Interconversion
 
-Figure 7.1 verifies Volterra interconversion across two distinct physical settings: Panel (a) compares numerical `ve.creep_from_relaxation` outputs against exact closed-form Maxwell liquid and Zener SLS creep laws alongside a Kelvin-Voigt solid baseline, while Panel (b) converts the 7-mode polystyrene melt relaxation spectrum of Chapter 05 into creep compliance across nine decades of time from $10^{-6}$ to $10^3\ \mathrm{s}$, verifying convergence to $J_e^0 + t/\eta_0$ and strict adherence to $J(t) G(t) \le 1$.
+Figure 7.1 benchmarks Volterra interconversion across two physical settings: Panel (a) tests black-box numerical quadrature (`ve.creep_from_relaxation`) against exact analytical creep laws for the Maxwell liquid and Zener Standard Linear Solid alongside a Kelvin-Voigt solid baseline, while Panel (b) interconverts the 7-mode $170\ ^{\circ}\mathrm{C}$ polystyrene melt Prony spectrum across nine logarithmic decades [$10^{-6}$ to $10^3\ \mathrm{s}$], checking convergence onto $J_e^0 + t/\eta_0$ and strict adherence to $J(t) G(t) \le 1$.
 """
     ),
     code(
@@ -158,23 +227,23 @@ eta0_ps = ve.zero_shear_viscosity(g_ps, tau_ps)
 Je0_ps = ve.steady_state_compliance(g_ps, tau_ps)
 product_JG = J_ps * G_ps_fn(t_ps)
 
-fig, (ax1, ax2) = figure(1, 2, width=7.2, height=3.0)
+fig, (ax1, ax2) = figure(1, 2, width=7.6, height=3.3)
 
 ax1.plot(t_lin, mx_mod["creep"](t_lin) * 1e3, "-", color=COLORS["crimson"], label="Maxwell exact (liquid)")
 ax1.plot(t_markers, J_mx_num[::20] * 1e3, "o", mfc="none", mec=COLORS["crimson"], ms=4.5, label="Maxwell Volterra")
 ax1.plot(t_lin, sls_mod["creep"](t_lin) * 1e3, "-", color=COLORS["cobalt"], label="Zener SLS exact (solid)")
 ax1.plot(t_markers, J_sls_num[::20] * 1e3, "s", mfc="none", mec=COLORS["cobalt"], ms=4.5, label="Zener SLS Volterra")
 ax1.plot(t_lin, kv_mod["creep"](t_lin) * 1e3, "--", color=COLORS["cerulean"], label="Kelvin-Voigt exact")
-ax1.set(xlabel="Time $t$ (s)", ylabel=r"Creep compliance $J(t)$ ($\mathrm{kPa^{-1}}$)")
+ax1.set(xlabel="Time $t$ (s)", ylabel=r"Creep compliance $J(t)$ ($\mathrm{kPa^{-1}}$)", ylim=(0.0, 7.0))
 ax1.legend(loc="upper left", fontsize=7.3)
-panel_label(ax1, "(a)", x=0.88, y=0.22)
+panel_label(ax1, "(a)", "Canonical creep compliance")
 
 ax2.loglog(t_ps[1:], J_ps[1:], "-", color=COLORS["cobalt"], lw=1.8, label=r"Volterra $J(t)$ from $G(t)$")
 ax2.loglog(t_ps[1:], Je0_ps + t_ps[1:] / eta0_ps, "--", color=COLORS["crimson"], lw=1.4, label=r"terminal $J_e^0 + t/\eta_0$")
 ax2.loglog(t_ps[1:], 1.0 / G_ps_fn(t_ps[1:]), ":", color=COLORS["muted"], lw=1.3, label=r"naive reciprocal $1/G(t)$")
-ax2.set(xlabel="Time $t$ (s)", ylabel=r"Creep compliance $J(t)$ ($\mathrm{Pa^{-1}}$)", ylim=(1e-7, 2e-1))
-ax2.legend(loc="upper left", fontsize=7.6)
-panel_label(ax2, "(b)", x=0.88, y=0.22)
+ax2.set(xlabel="Time $t$ (s)", ylabel=r"Creep compliance $J(t)$ ($\mathrm{Pa^{-1}}$)", ylim=(1.0e-7, 4.0e-1))
+ax2.legend(loc="upper left", fontsize=7.5)
+panel_label(ax2, "(b)", "Polystyrene Volterra interconversion")
 
 show_figure(fig, "ch07_models_interconversion")
 
@@ -192,7 +261,7 @@ assert long_rel_err < 1.0e-4
         r"""
 ### 4.2 Case Study: Wheat Bread Dough Creep-Recovery Design (Tier 2 — Synthetic Teaching Dataset)
 
-We next examine `dough_creep_recovery.csv`, a **Tier 2 synthetic teaching dataset** modeling wheat bread dough at $25\ ^{\circ}\mathrm{C}$ subjected to $\tau_0 = 50.0\ \mathrm{Pa}$ for $t_1 = 120\ \mathrm{s}$ followed by zero-stress recovery to $300\ \mathrm{s}$, with additive strain noise $\sigma_{\varepsilon} = 10^{-4}$ and ground-truth Burgers parameters $G_1 = 5000\ \mathrm{Pa}$, $\eta_1 = 1.0\times 10^6\ \mathrm{Pa\cdot s}$, $G_2 = 2000\ \mathrm{Pa}$, $\eta_2 = 5.0\times 10^4\ \mathrm{Pa\cdot s}$, and retardation time $\tau_2 = \eta_2 / G_2 = 25.0\ \mathrm{s}$. We contrast parameter identifiability when fitting only the $120\ \mathrm{s}$ creep curve against fitting the complete $300\ \mathrm{s}$ creep-recovery history via Eq. (7.4).
+We next analyze `dough_creep_recovery.csv`, a **Tier 2 synthetic recovery dataset** modeling sheeted wheat bread dough at $25\ ^{\circ}\mathrm{C}$ subjected to $\tau_0 = 50.0\ \mathrm{Pa}$ for $t_1 = 120\ \mathrm{s}$ followed by zero-stress recovery to $300\ \mathrm{s}$, with additive optical-encoder strain noise $\sigma_{\varepsilon} = 10^{-4}$ and ground-truth Burgers parameters matching our Section 2 hand calculation [$G_1 = 5000\ \mathrm{Pa}$, $\eta_1 = 1.0\times 10^6\ \mathrm{Pa\cdot s}$, $G_2 = 2000\ \mathrm{Pa}$, $\eta_2 = 5.0\times 10^4\ \mathrm{Pa\cdot s}$, $\tau_2 = 25.0\ \mathrm{s}$]. Below we fit Eq. (7.4) across three protocol durations—a rushed $40\ \mathrm{s}$ QC creep window [$1.6 \tau_2$], the full $120\ \mathrm{s}$ creep window [$4.8 \tau_2$], and the complete $300\ \mathrm{s}$ joint creep-recovery history—to quantify how recovery sharpens terminal viscosity $\eta_1$ and permanent pan-spread predictions.
 """
     ),
     code(
@@ -259,25 +328,25 @@ gamma_visc = tau0_dough * np.minimum(t_dough, t_unload) / eta1_f
 kv_fn = lambda s: (tau0_dough / G2_f) * (1.0 - np.exp(-np.maximum(s, 0.0) / tau2_f))
 gamma_delayed = kv_fn(t_dough) - np.where(t_dough > t_unload, kv_fn(t_dough - t_unload), 0.0)
 
-fig, (ax1, ax2) = figure(1, 2, width=7.2, height=3.0)
+fig, (ax1, ax2) = figure(1, 2, width=7.6, height=3.3)
 
 sub_d = np.arange(0, t_dough.size, 5)
 ax1.axvline(t_unload, color=COLORS["muted"], ls=":", lw=1.0)
-ax1.plot(t_dough[sub_d], strain_dough[sub_d], "o", ms=3.8, mfc="none", mec=COLORS["ink"], label="synthetic observations")
+ax1.plot(t_dough[sub_d], strain_dough[sub_d], "o", ms=3.8, mfc="none", mec=COLORS["ink"], label="observations")
 ax1.plot(t_dough, burgers_history(t_dough, *p_short), "--", color=COLORS["crimson"], lw=1.5, label="40 s creep-only fit")
 ax1.plot(t_dough, burgers_history(t_dough, *p_joint), "-", color=COLORS["cobalt"], lw=1.7, label="joint creep-recovery")
-ax1.set(xlabel="Time $t$ (s)", ylabel=r"Shear strain $\gamma(t)$ (-)", ylim=(0.004, 0.046))
-ax1.legend(loc="upper right", fontsize=7.3)
-panel_label(ax1, "(a)")
+ax1.set(xlabel="Time $t$ (s)", ylabel=r"Shear strain $\gamma(t)$ (-)", ylim=(0.004, 0.047))
+ax1.legend(loc="upper right", fontsize=7.2)
+panel_label(ax1, "(a)", "Creep-only vs. joint recovery fit")
 
 ax2.axvline(t_unload, color=COLORS["muted"], ls=":", lw=1.0)
 ax2.plot(t_dough, gamma_inst + gamma_delayed + gamma_visc, "-", color=COLORS["ink"], lw=1.5, label="total Burgers strain")
 ax2.plot(t_dough, gamma_delayed, "-", color=COLORS["cobalt"], lw=1.5, label="delayed Kelvin-Voigt")
 ax2.plot(t_dough, gamma_inst, "--", color=COLORS["cerulean"], lw=1.3, label="instantaneous elastic")
 ax2.plot(t_dough, gamma_visc, "-.", color=COLORS["crimson"], lw=1.5, label="irreversible viscous")
-ax2.set(xlabel="Time $t$ (s)", ylabel="Strain contribution (-)", ylim=(-0.002, 0.045))
-ax2.legend(loc="upper right", fontsize=7.3)
-panel_label(ax2, "(b)")
+ax2.set(xlabel="Time $t$ (s)", ylabel="Strain contribution (-)", ylim=(-0.002, 0.046))
+ax2.legend(loc="upper right", fontsize=7.2)
+panel_label(ax2, "(b)", "Burgers strain decomposition")
 
 show_figure(fig, "ch07_dough_creep_recovery")
 
@@ -292,30 +361,45 @@ assert np.allclose(gamma_inst + gamma_delayed + gamma_visc, burgers_history(t_do
     md(
         r"""
 ### How to Read Figures 7.1 and 7.2
-- **Figure 7.1(a)** verifies **Tier 1 numerical interconversion**: open markers computed by `ve.creep_from_relaxation` lie directly atop the exact analytical creep curves of the Maxwell liquid (unbounded linear drift) and Zener Standard Linear Solid (bounded saturation at $1/G_e$ equilibrium).
-- **Figure 7.1(b)** converts the 7-mode polystyrene relaxation modulus $G(t)$ into $J(t)$ across nine decades: in the rubbery-to-terminal transition from $10^{-1}$ to $10^2\ \mathrm{s}$, true compliance $J(t)$ lies well below the dotted naive reciprocal $1/G(t)$ before merging smoothly onto the dashed terminal asymptote $J_e^0 + t/\eta_0$.
-- **Figure 7.2(a)** proves why recovery must be recorded in industrial creep testing: the dashed crimson curve fitted exclusively to a rapid $40\ \mathrm{s}$ creep window spanning $1.6 \tau_2$ matches early creep visually yet misallocates delayed elasticity into viscous flow, overpredicting permanent strain at $300\ \mathrm{s}$ by nearly $50\%$, whereas the solid cobalt joint creep-recovery fit sharpens $\eta_1$ uncertainty below $0.2\%$, more than $15\times$ tighter even than a full $120\ \mathrm{s}$ creep-only fit.
-- **Figure 7.2(b)** decomposes the calibrated Burgers trajectory into instantaneous recoil at $t = 120^+\ \mathrm{s}$, exponential delayed Kelvin-Voigt recovery over $\tau_2 \approx 25\ \mathrm{s}$, and permanent viscous pan-spread $\tau_0 t_1 / \eta_1 = 0.0060$.
+
+- **Figure 7.1(a) — Canonical creep compliance (Tier 1 Numerical Verification):** Open crimson circles and open cobalt squares generated by `ve.creep_from_relaxation` land directly on the exact analytical trajectories of the **Maxwell liquid** [$J(t) = 1/G + t/\eta$, jumping instantaneously to $1.0\ \mathrm{kPa^{-1}}$ at $t = 0^+$ and drifting upward indefinitely at $1/\eta = 0.667\ \mathrm{kPa^{-1}\cdot s^{-1}}$] and the **Zener Standard Linear Solid** [jumping to $1/(G_e + G_1) = 1.0\ \mathrm{kPa^{-1}}$ at $t = 0^+$ and retarding exponentially with $\tau_c = 3.33\ \mathrm{s}$ toward the cross-linked solid plateau $1/G_e = 3.33\ \mathrm{kPa^{-1}}$]. The dashed cerulean **Kelvin-Voigt** curve starts from zero compliance at $t = 0^+$ (rigid dashpot lockup under step stress) and approaches $1/G = 3.33\ \mathrm{kPa^{-1}}$.
+- **Figure 7.1(b) — Polystyrene Volterra interconversion:** Across nine decades of time [$10^{-6}$ to $10^3\ \mathrm{s}$], true Volterra compliance $J(t)$ (solid cobalt) transitions from the glassy plateau $1/G(0) \approx 1.68\times 10^{-7}\ \mathrm{Pa^{-1}}$ through the entanglement plateau [$J \sim 10^{-6}\ \mathrm{Pa^{-1}}$] and merges onto the dashed crimson terminal liquid asymptote $J_e^0 + t/\eta_0$ [$\eta_0 = 5.06\times 10^6\ \mathrm{Pa\cdot s}$, $J_e^0 = 2.48\times 10^{-6}\ \mathrm{Pa^{-1}}$] to within $6\times 10^{-7}$ relative accuracy by $t = 1000\ \mathrm{s}$. Look at the dotted gray curve $1/G(t)$: throughout the terminal transition [$t > 20\ \mathrm{s}$], $1/G(t)$ shoots vertically off the top of the chart because $G(t) \propto \exp(-t/20\ \mathrm{s})$ decays exponentially while true $J(t)$ grows only linearly. Meanwhile, the printed invariant check confirms $\max [J(t) G(t)] = 1.000000$ at $t = 0$ and $\min [J(t) G(t)] \to 0$ at long times.
+- **Figure 7.2(a) — Creep-only vs. joint recovery fit:** Vertical dotted lines mark stress removal at $t_1 = 120\ \mathrm{s}$. Notice how the dashed crimson curve fitted exclusively to the first $40\ \mathrm{s}$ of creep tracks the early observations [$0 \le t \le 40\ \mathrm{s}$] smoothly by eye, yet misassigns delayed gluten recoil into viscous flow [$\eta_{1,\mathrm{fit}} = 6.78\times 10^5\ \mathrm{Pa\cdot s}$ biased down by $32\%$ with $\pm 79\%$ standard error], missing peak creep at $120\ \mathrm{s}$ and overpredicting permanent proofing spread at $300\ \mathrm{s}$ by $47.5\%$. Even fitting the full $120\ \mathrm{s}$ creep curve leaves $\eta_1$ uncertain by $\pm 2.81\%$, whereas including the zero-stress recovery trajectory (solid cobalt curve) collapses $\eta_1$ uncertainty to $\pm 0.19\%$—nearly a fifteenfold precision gain.
+- **Figure 7.2(b) — Burgers strain decomposition:** Separating the calibrated dough response into its three physical mechanisms verifies every number from our Section 2 hand calculation: the dashed cerulean instantaneous spring [$0.0100$] vanishes abruptly at $t = 120^+\ \mathrm{s}$; the solid cobalt delayed Kelvin-Voigt gluten stretch climbs to $0.0248$ and recoils back to zero over $120 < t \le 300\ \mathrm{s}$; and the dash-dot crimson viscous dashpot ramps linearly from $0$ to $0.0060$ during loading and freezes horizontally at $\gamma_{\infty} = 0.0060$ the moment shear stress is removed.
 """
     ),
     md(
         r"""
 ## 5. Conceptual Exploration & Self-Check Questions
 
-Consider the short-time and long-time limits of $J(t) G(t)$ in Eq. (7.5):
-1. **Short-time glassy limit:** As $t \to 0^+$, every dashpot acts transiently rigid, so $J(0^+) G(0^+) = (1/G_0) G_0 = 1$.
-2. **Long-time terminal limit:** As $t \to \infty$, for a cross-linked solid with $G_e > 0$ we have $G(\infty) = G_e$ and $J(\infty) = 1/G_e$, restoring $J(\infty) G(\infty) = 1$. For an uncrosslinked viscoelastic liquid with $G_e = 0$, $G(t)$ decays exponentially beyond $\tau_{\max}$ while $J(t) \sim t/\eta_0$ grows only algebraically, driving $J(t) G(t) \to 0$.
+Trace the universal product $J(t) G(t)$ across the full viscoelastic timeline to solidify how compliance and relaxation mirror each other:
+1. **Short-time glassy elasticity (**$t \to 0^+$**):** Every dashpot acts momentarily frozen, so the material responds as a pure Hookean spring of modulus $G_0 = G_e + \sum_i g_i$ and compliance $J_0 = 1/G_0$, satisfying $J(0^+) G(0^+) = 1$.
+2. **Intermediate relaxation dispersion (**$0 < t \lesssim \tau_{\max}$**):** Modes whose $\tau_i < t$ have relaxed their stress while modes with $\tau_i > t$ still resist creep, depressing $J(t) G(t)$ strictly below unity (often down to $0.3$ to $0.7$ across broad molar-mass distributions).
+3. **Long-time terminal fate (**$t \to \infty$**):** A cross-linked solid [$G_e > 0$] settles onto pure network elasticity with $G(\infty) = G_e$ and $J(\infty) = 1/G_e$, restoring $J(\infty) G(\infty) = 1$. An uncrosslinked liquid [$G_e = 0$] loses elastic memory exponentially [$G(t) \sim g_{\max} e^{-t/\tau_{\max}}$] while flowing algebraically [$J(t) \sim t/\eta_0$], driving $J(t) G(t) \to 0$.
+
+### Key Takeaways for Industrial Practice
+
+- **Always pair creep with zero-stress recovery:** Run both loading [$0 \le t \le t_1$] and unloading [$t_1 < t \le t_{\mathrm{end}}$] for at least $4$ to $5$ characteristic retardation times so permanent viscous drift $\tau_0 t_1 / \eta_0$ decouples cleanly from delayed elastic recoil.
+- **Interconvert** $G(t) \leftrightarrow J(t)$ **via Volterra product integration, never** $1/G(t)$: Use Hopkins-Hamming exact-kernel cell averaging (`ve.creep_from_spectrum` or `ve.creep_from_relaxation`) so multi-decade logarithmic grids remain stable and second-order accurate.
+- **Distinguish viscoelastic solids (**$G_e > 0$**) from high-viscosity liquids (**$G_e = 0$**):** A high-viscosity uncrosslinked polymer [$\eta_0 \sim 10^7\ \mathrm{Pa\cdot s}$] can mimic a solid over a one-minute test yet will creep inexorably and relax gasket bolt load to zero over weeks.
+- **Remember** $J_e^0$ **weights high-molar-mass tails far more strongly than** $\eta_0$: Because $\eta_0 = \sum g_i \tau_i$ scales with the first moment of $\tau_i$ whereas $J_e^0 = (\sum g_i \tau_i^2)/\eta_0^2$ scales with the second moment, adding a small high-molar-mass tail barely shifts viscosity while dramatically increasing recoverable compliance and extrudate die swell.
 
 <details>
-<summary><b>Self-Check Question 1:</b> Suppose a QC technician shortens the bread-dough creep phase from $120\ \mathrm{s}$ to $10\ \mathrm{s}$ where $\tau_2 = 25\ \mathrm{s}$, followed by $20\ \mathrm{s}$ of recovery, and attempts to estimate steady-state recoverable compliance $J_e^0$ directly from the recovered strain divided by $\tau_0$. Why will their $J_e^0$ reading be systematically low?</summary>
+<summary><b>Self-Check Question 1:</b> Suppose a busy bakery QC technician shortens the bread-dough creep test from $120\ \mathrm{s}$ loading + $180\ \mathrm{s}$ recovery down to $10\ \mathrm{s}$ loading + $20\ \mathrm{s}$ recovery [where $\tau_2 = 25\ \mathrm{s}$] and reads off "recoverable compliance" directly as $\Delta\gamma_{\mathrm{recov}} / \tau_0 = [\gamma(10^-) - \gamma(30)] / \tau_0$. By what percentage will their direct readout underestimate true $J_e^0 = 1/G_1 + 1/G_2$?</summary>
 
-**Answer:** After only $t_1 = 10\ \mathrm{s} = 0.4 \tau_2$ of loading, the delayed Kelvin-Voigt unit has reached only $1 - e^{-0.4} \approx 33\%$ of its equilibrium delayed deformation $\tau_0 / G_2$, and after $20\ \mathrm{s} = 0.8 \tau_2$ of unloading only $1 - e^{-0.8} \approx 55\%$ of that partial deformation has recoiled. Direct readout of $J_e^0 = 1/G_1 + 1/G_2$ without fitting the full transient Boltzmann model requires both $t_1 \gg \tau_{\max}$ and $t - t_1 \gg \tau_{\max}$ (typically at least $4$ to $5$ retardation times per stage).
+**Answer:** True steady-state recoverable compliance is $J_e^0 = 1/5000 + 1/2000 = 2.00\times 10^{-4} + 5.00\times 10^{-4} = 7.00\times 10^{-4}\ \mathrm{Pa^{-1}}$. After only $t_1 = 10\ \mathrm{s} = 0.40\tau_2$ of loading, the Kelvin-Voigt unit reaches just $1 - e^{-0.40} = 32.97\%$ of its equilibrium delayed compliance, and after only $20\ \mathrm{s} = 0.80\tau_2$ of recovery only $1 - e^{-0.80} = 55.07\%$ of that partially charged delayed strain recoils. Total recovered compliance read directly at $t = 30\ \mathrm{s}$ is therefore $2.00\times 10^{-4} + 5.00\times 10^{-4}(0.3297)(0.5507) = 2.908\times 10^{-4}\ \mathrm{Pa^{-1}}$—underestimating true $J_e^0$ by $58.5\%$. Either extend both stages past $4\tau_2 \approx 100\ \mathrm{s}$ or fit the transient Boltzmann equation Eq. (7.4b).
 </details>
 
 <details>
-<summary><b>Self-Check Question 2:</b> In a Zener Standard Linear Solid with $G_e = 200\ \mathrm{Pa}$, $G_1 = 1800\ \mathrm{Pa}$, and relaxation time $\tau_1 = 1.0\ \mathrm{s}$, how long is the creep retardation time $\tau_c$, and why is creep much slower than stress relaxation?</summary>
+<summary><b>Self-Check Question 2:</b> In a Zener Standard Linear Solid elastomer mount with equilibrium modulus $G_e = 200\ \mathrm{Pa}$, relaxing Maxwell arm $G_1 = 1800\ \mathrm{Pa}$, and step-strain relaxation time $\tau_1 = 1.0\ \mathrm{s}$, how long is the step-stress creep retardation time $\tau_c$, and what physical mechanism makes creep ten times slower than stress relaxation?</summary>
 
-**Answer:** From Eq. (7.3), $\tau_c = \tau_1 (G_e + G_1) / G_e = 1.0 \times (200 + 1800) / 200 = 10.0\ \mathrm{s}$—ten times longer than stress relaxation. Under fixed step strain, only the stiff Maxwell spring $G_1 = 1800\ \mathrm{Pa}$ drives the dashpot $\eta_1 = G_1 \tau_1$. Under fixed step stress, once the stiff spring $G_1$ has transferred load onto the soft parallel network spring $G_e = 200\ \mathrm{Pa}$, that much softer spring must slowly pull the same dashpot toward equilibrium strain $\tau_0 / G_e$.
+**Answer:** By Eq. (7.3), $\tau_c = \tau_1 (G_e + G_1)/G_e = 1.0 \times (200 + 1800)/200 = 10.0\ \mathrm{s}$. Under fixed step strain, the outer boundary is locked, so the stiff spring $G_1 = 1800\ \mathrm{Pa}$ discharges directly through the dashpot $\eta_1 = G_1 \tau_1 = 1800\ \mathrm{Pa\cdot s}$ at fast rate $G_1 / \eta_1 = 1.0\ \mathrm{s^{-1}}$. Under fixed step stress (or zero-stress recoil), once the stiff spring transfers load onto the parallel network, the soft equilibrium spring $G_e = 200\ \mathrm{Pa}$ must pull that same $\eta_1 = 1800\ \mathrm{Pa\cdot s}$ dashpot across nine times larger displacement to reach final strain $\tau_0 / G_e$, slowing the characteristic time constant by $(G_e + G_1)/G_e = 10$.
+</details>
+
+<details>
+<summary><b>Self-Check Question 3:</b> A plant maintenance engineer compares uncrosslinked virgin PTFE [$G_e = 0$] against peroxide-crosslinked fluoroelastomer [$G_e = 1.5\ \mathrm{MPa}$] for a bolted pipe flange gasket compressed to fixed strain $\varepsilon_0 = 10\%$. Both materials exhibit the same initial $1\ \mathrm{s}$ modulus of $6.0\ \mathrm{MPa}$ at service temperature. Which gasket maintains long-term bolt sealing pressure without retorquing, and why would plugging the measured stress-relaxation curve $E(t)$ into $\varepsilon_{\mathrm{creep}}(t) \approx \sigma_0 / E(t)$ mispredict constant-load creep?</summary>
+
+**Answer:** Only the **cross-linked fluoroelastomer (**$G_e > 0$**)** maintains permanent bolt sealing stress without retorquing: its relaxation modulus levels off at its permanent network plateau [$E(\infty) \approx 3 G_e = 4.5\ \mathrm{MPa}$, retaining $75\%$ of initial sealing pressure indefinitely], whereas uncrosslinked PTFE [$G_e = 0$] relaxes stress slowly toward zero via chain slip ("cold flow"), requiring spring-loaded Belleville washers or periodic bolt retorquing. Furthermore, if the gasket were instead under constant bolt load $\sigma_0$ (spring-loaded flange), writing $\varepsilon(t) \approx \sigma_0 / E(t)$ commits the naive reciprocal fallacy $J(t) \approx 1/G(t)$, which violates Eq. (7.5) and systematically overestimates transient creep deformation throughout the relaxation zone.
 </details>
 """
     ),

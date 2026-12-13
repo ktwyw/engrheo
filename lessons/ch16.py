@@ -11,90 +11,109 @@ CELLS = [
 
 ## 1. Context, Industrial Motivation & Learning Objectives
 
-Constitutive parameters measured on a laboratory rheometer—Carreau shear-thinning curves, yield stress $\tau_y$, and viscoelastic normal-stress differences $N_1$—earn their engineering value when translated into **unit-operation equipment sizing**. Four recurring industrial design questions dominate formulated liquid mixing and polymer extrusion:
+Constitutive parameters measured on a laboratory rheometer—Carreau shear-thinning viscosity functions $\eta(\dot\gamma)$, viscoplastic yield stresses $\tau_y$, and viscoelastic first normal-stress differences $N_1(\dot\gamma)$—earn their engineering value when translated into **unit-operation equipment sizing and operating windows**. Four recurring non-Newtonian equipment design questions arise across chemical formulation plants, fermentation tanks, and thermoplastic extrusion lines:
 
-1. **Laminar agitator drive power:** How much motor torque and shaft power $P(N)$ does an impeller draw as rotational speed $N$ changes in a strongly shear-thinning broth or gum dispersion?
-2. **Stagnant yield-stress dead zones ("caverns"):** When mixing a viscoplastic paste or mineral slurry in a vessel of diameter $T$, does fluid motion reach the tank wall, or does the impeller merely churn an isolated spherical cavern of diameter $D_c < T$ surrounded by completely motionless product?
-3. **Sheet and coat-hanger extrusion dies:** What manifold pressure drop $\Delta P$ is needed to extrude a Carreau polymer melt at target mass throughput without crossing the critical wall shear stress $\tau_{w,\mathrm{crit}} \approx 0.12\ \mathrm{MPa}$ where **sharkskin surface melt fracture** ruins film optical clarity?
-4. **Post-extrusion viscoelastic die swell:** By what ratio $D_{\mathrm{ext}} / D_{\mathrm{die}}$ will elastic normal-stress recovery expand an extrudate upon leaving a capillary or profile die?
+1. **Laminar agitator drive power and gearbox torque:** In a viscous Newtonian liquid, doubling impeller rotational speed $N$ in laminar flow quadruples shaft power [scaling as $P \propto N^2$] and doubles shaft torque [scaling as $M \propto N$]. In a strongly shear-thinning xanthan dispersion [with $n \approx 0.25$], raising $N$ simultaneously lowers apparent viscosity around the blades, bending power scaling down to $P \propto N^{1.25}$. Sizing the motor from a single low-speed Brookfield reading overdesigns the drive by $5\times$ to $10\times$, whereas overlooking how rapidly thinning viscosity pushes $Re_{\mathrm{MO}}$ out of the laminar regime underpredicts transitional baffled power draw.
+2. **Stagnant yield-stress dead zones ("caverns") in paste mixers:** When agitating a yield-stress carbomer gel, mineral slurry, or cosmetic paste in a tank of inner diameter $T$, stress decays rapidly with distance from the impeller. Wherever local shear stress drops below $\tau_y$, fluid remains completely motionless: the impeller churns an isolated yielded sphere of diameter $D_c < T$ surrounded by an unmixed peripheral shell along the vessel wall and cooling jacket. Running the batch twice as long never mixes a static cavern; only raising shaft torque or increasing impeller-to-tank ratio $D / T$ eliminates the dead zone.
+3. **Coat-hanger sheet extrusion dies and sharkskin surface fracture:** Extruding molten polyolefin through a wide planar slit die of gap $H$ subjects the melt to shear rates ranging from zero on the midplane to $\sim 10^2 - 10^4\ \mathrm{s^{-1}}$ at the die lips. Commercial output is bounded not only by head pressure ratings [typically $200 - 350\ \mathrm{bar}$] but by **sharkskin surface melt fracture**, which roughens the exiting film once die-lip wall shear stress crosses $\tau_{w,\mathrm{crit}} \approx 0.12\ \mathrm{MPa}$.
+4. **Post-extrusion viscoelastic die swell:** Whereas a creeping Newtonian jet expands by only $\sim 13\%$ upon leaving a circular orifice, viscoelastic normal stresses $N_1 = \tau_{zz} - \tau_{rr}$ recoil elastically at the die exit, expanding extrudate diameter $D_{\mathrm{ext}} / D_{\mathrm{die}}$ to $1.4 - 2.0$ and requiring profile and tubing dies to be machined undersized.
 
 ### Learning Objectives
 
 By the end of this chapter, you will be able to:
-- **Conceptual & Mathematical:** Formulate the Metzner-Otto effective shear-rate method $\dot\gamma_{\mathrm{avg}} = k_s N$, derive the Solomon-Elson-Nienow torque-balance cavern diameter $D_c$, couple local power-law tangents $(K_{\mathrm{loc}}, n_{\mathrm{loc}})$ to planar slit-die hydraulics, and state Tanner's elastic extrudate-swell equation with its $0.13$ creeping-jet offset.
-- **Algorithmic & Practical:** Implement fixed-point Carreau wall-rate iteration for a planar sheet die and verify it against exact cross-gap stress quadrature, compute impeller shaft power and cavern growth $D_c / T$ across yield stresses, and predict die swell from multi-mode Giesekus and PTT normal stresses.
-- **Verification:** Confirm machine-precision agreement between closed-form slit-die formulas and velocity quadrature, verify local-power-law pressure convergence within $1\%$ of exact Carreau cross-gap integration, and validate Tanner's $N_{1,w} \to 0$ creeping-flow limit $D_{\mathrm{ext}} / D_{\mathrm{die}} = 1.13$.
+- **Conceptual & Mathematical:** Formulate the Metzner-Otto effective tank shear-rate law $\dot\gamma_{\mathrm{avg}} = k_s N$, derive the Solomon-Elson-Nienow torque-balance cavern diameter $D_c$, couple local power-law tangents $(K_{\mathrm{loc}}, n_{\mathrm{loc}})$ to planar slit-die hydraulics, and state Tanner's elastic extrudate-swell equation including its $0.13$ creeping-jet offset.
+- **Algorithmic & Practical:** Implement fixed-point Carreau wall-rate iteration for a planar sheet die and verify it against exact cross-gap constitutive stress quadrature, compute impeller shaft power and physically wall-clamped cavern growth $\min(D_c / T,\ 1.0)$ across yield-stress pastes, and predict multi-mode Giesekus and PTT extrudate swell.
+- **Verification:** Confirm machine-precision agreement between closed-form slit-die formulas and cross-gap velocity quadrature, verify local-power-law pressure convergence within $1\%$ of exact Carreau quadrature across two decades of throughput, and validate Tanner's $N_{1,w} \to 0$ creeping Newtonian limit $D_{\mathrm{ext}} / D_{\mathrm{die}} = 1.13$.
 """
     ),
     md(
         r"""
 ## 2. Physical Principles & Governing Equations
 
-### 2.1 Metzner-Otto Laminar Mixing Power
+### 2.1 Metzner-Otto Laminar Mixing Power and Torque Scaling
 
-In an agitated vessel stirred by an impeller of diameter $D$ rotating at speed $N$ in $\mathrm{rev\cdot s^{-1}}$, local shear rates vary by orders of magnitude between blade tips and bulk circulation loops. **Metzner & Otto (1957)** established experimentally that in the laminar regime where $Re_{\mathrm{MO}} \lesssim 10 - 30$, the power curve collapses onto the Newtonian laminar relation $Po = K_p / Re_{\mathrm{MO}}$ [where $Po = P / (\rho N^3 D^5)$ is the dimensionless power number and $K_p$ is an impeller-geometry constant, typically $60 - 75$ for turbines and $150 - 300$ for helical ribbons] provided apparent viscosity is evaluated at a characteristic tank shear rate proportional to $N$:
+For an impeller of diameter $D$ rotating at speed $N$ [in $\mathrm{rev\cdot s^{-1}}$] inside a Newtonian fluid of viscosity $\mu$ and density $\rho$, laminar mixing [where $Re = \rho N D^2 / \mu \lesssim 10 - 30$] obeys $Po \cdot Re = K_p$, where $Po = P / (\rho N^3 D^5)$ is the Power number and $K_p$ is an impeller-geometry constant [$60 - 75$ for turbines; $150 - 300$ for helical ribbons]. **Metzner & Otto (1957)** established that laminar non-Newtonian power draw collapses onto the same $K_p$ when apparent viscosity is evaluated at an effective tank-average shear rate proportional to $N$:
 
 $$\dot\gamma_{\mathrm{avg}} = k_s N, \qquad Re_{\mathrm{MO}} = \frac{\rho N D^2}{\eta(k_s N)}, \qquad P = K_p\ \eta(k_s N)\ N^2 D^3, \qquad M = \frac{P}{2\pi N} \tag{16.1}$$
 
-where $k_s \approx 10 - 13$ for Rushton and pitched-blade turbines. In a power-law region where $\eta(k_s N) = K (k_s N)^{n - 1}$, laminar shaft power scales as $P \propto N^{n + 1}$ and shaft torque as $M \propto N^n$, contrasting sharply with Newtonian laminar scaling where $P \propto N^2$ and $M \propto N$.
+where $k_s \approx 10 - 13$ for turbines. Inside a power-law thinning region where $\eta(k_s N) = K(k_s N)^{n - 1}$, shaft power scales as $P \propto N^{n + 1}$, torque scales as $M \propto N^n$, and $Re_{\mathrm{MO}} \propto N^{2 - n}$ grows nearly twice as fast with $N$ as in a constant-viscosity liquid.
 
 ### 2.2 Solomon-Elson-Nienow Yield-Stress Mixing Caverns
 
-When agitating a yield-stress slurry or paste with $\tau_y > 0$ in a cylindrical tank of inner diameter $T$, stress decays rapidly with distance from the impeller. **Solomon, Elson & Nienow (1981)** modeled the yielded zone around an impeller as a sphere of diameter $D_c$ [with $D \le D_c \le T$] on whose boundary the fluid shear stress drops to $\tau_y$. Equating impeller shaft torque $M = P / (2\pi N)$ to the resisting yield torque $(\pi / 8)\tau_y D_c^3$ across the spherical cavern boundary gives
+When agitating a yield-stress paste with $\tau_y > 0$ in a cylindrical vessel of inner diameter $T$, **Solomon, Elson & Nienow (1981)** modeled the yielded zone surrounding the impeller as a sphere of diameter $D_c$ [bounded below by $D$] on whose projected boundary fluid stress equals $\tau_y$. Equating shaft torque $M = P / (2\pi N)$ to the resisting yield torque $(\pi / 8)\tau_y D_c^3$ and clamping radial growth physically at the solid vessel wall $T$ gives
 
-$$M = \frac{P}{2\pi N} = \frac{\pi}{8}\tau_y D_c^3 \quad \Longrightarrow \quad D_c = \max\left(D,\ \left[\frac{4 P}{\pi^2 N \tau_y}\right]^{1/3}\right) \tag{16.2}$$
+$$M = \frac{P}{2\pi N} = \frac{\pi}{8}\tau_y D_c^3 \quad \Longrightarrow \quad D_c = \max\left(D,\ \left[\frac{4 P}{\pi^2 N \tau_y}\right]^{1/3}\right), \qquad \frac{D_{c,\mathrm{radial}}}{T} = \min\left(1,\ \frac{D_c}{T}\right) \tag{16.2}$$
 
-Whenever $D_c / T < 1$, material outside radius $D_c / 2$ experiences $\tau < \tau_y$ and forms a **stagnant dead zone** with zero convective turnover. Full radial mobilization to the vessel wall requires raising $N$ [or enlarging $D / T$ with close-clearance impellers] until $D_c / T \ge 1$.
+Because $P / N = 2\pi M$, cavern size depends directly on torque-to-yield ratio $D_c \propto (M / \tau_y)^{1/3}$. Whenever $D_c / T < 1$, material outside radius $D_c / 2$ experiences $\tau < \tau_y$ and remains completely stagnant; once $D_c$ reaches $T$, radial expansion halts against the tank wall while vertical cavern height continues rising up the vessel sidewall.
 
-### 2.3 Iterative Slit-Die Extrusion and Sharkskin Surface Fracture
+### 2.3 Iterative Slit-Die Extrusion, Exact Quadrature, and Sharkskin Fracture
 
-For steady laminar flow of a power-law melt where $\tau = K\dot\gamma^n$ through a wide planar sheet die of width $W \gg H$, gap $H = 2h$, and land length $L_{\mathrm{die}}$, integrating the linear cross-gap shear stress $\tau(y) = (\Delta P / L_{\mathrm{die}})\lvert y\rvert = \tau_w \lvert y\rvert / h$ across $y \in [-h, h]$ yields
+For steady laminar flow of a power-law melt [where $\tau = K\dot\gamma^n$] through a wide planar sheet die of width $W \gg H$, full gap $H = 2h$, and land length $L_{\mathrm{die}}$, balancing pressure drop $\Delta P$ against cross-gap shear stress $\tau(y) = \tau_w \lvert y\rvert / h$ across $y \in [-h, h]$ yields
 
 $$u(y) = \frac{n}{n + 1}\left(\frac{\Delta P}{K L_{\mathrm{die}}}\right)^{1/n}\left(h^{1 + 1/n} - \lvert y\rvert^{1 + 1/n}\right), \qquad Q = \frac{2 W n}{2n + 1}\left(\frac{\Delta P}{K L_{\mathrm{die}}}\right)^{1/n} h^{2 + 1/n}, \qquad \tau_w = \frac{\Delta P\ H}{2 L_{\mathrm{die}}} \tag{16.3}$$
 
-For a general shear-thinning melt such as a **Carreau fluid** whose slope varies smoothly from the Newtonian plateau to high-rate thinning, Eq. (16.3) is solved by self-consistent fixed-point iteration on the local log-log tangent $(K_{\mathrm{loc}}, n_{\mathrm{loc}})$ at the wall shear rate $\dot\gamma_w$:
+For a general **Carreau melt** whose slope varies continuously from the zero-shear midplane to the high-shear die wall, prescribed throughput $Q = \dot{m} / \rho_m$ is solved rapidly by self-consistent fixed-point iteration on the local log-log tangent $(K_{\mathrm{loc}}, n_{\mathrm{loc}})$ at the wall shear rate $\dot\gamma_w$:
 
 $$n_{\mathrm{loc}}(\dot\gamma_w) = 1 + \left.\frac{d\ln\eta}{d\ln\dot\gamma}\right\rvert_{\dot\gamma_w}, \qquad K_{\mathrm{loc}}(\dot\gamma_w) = \tau(\dot\gamma_w)\ \dot\gamma_w^{-n_{\mathrm{loc}}(\dot\gamma_w)} \tag{16.4}$$
 
-This approximation can be benchmarked directly against the exact constitutive slit integral obtained by integrating $u(y)$ by parts with no-slip walls $u(\pm h) = 0$:
+We benchmark this local tangent solver directly against the exact constitutive slit integral obtained by integrating $u(y)$ by parts with no-slip walls $u(\pm h) = 0$:
 
 $$Q_{\mathrm{exact}}(\tau_w) = 2 W \int_0^h u(y)\ dy = 2 W \int_0^h y\ \dot\gamma\left(\tau_w \frac{y}{h}\right) dy \tag{16.5}$$
 
-In commercial polyolefin film and sheet extrusion, throughput is bounded not only by extruder head pressure ratings [around $200 - 350\ \mathrm{bar}$] but by **sharkskin surface melt fracture**, which initiates near the die exit lip once wall shear stress exceeds $\tau_{w,\mathrm{crit}} \approx 0.10 - 0.14\ \mathrm{MPa}$ [nominally $0.12\ \mathrm{MPa}$].
+In polyolefin film and sheet extrusion, commercial line speed is bounded by **sharkskin surface melt fracture**, which initiates near the die exit lip once wall shear stress exceeds $\tau_{w,\mathrm{crit}} \approx 0.12\ \mathrm{MPa}$ (Tadmor & Gogos 2006; Dealy & Wang 2013).
 
 ### 2.4 Tanner's Elastic Extrudate-Swell Equation
 
-Upon exiting a circular die of diameter $D_{\mathrm{die}}$ into air, constrained first normal-stress differences $N_{1,w} = \tau_{zz,w} - \tau_{rr,w}$ relax elastically, shortening axial fluid elements and expanding the jet diameter to $D_{\mathrm{ext}}$. **Tanner (1970, 2000)** derived an elastic recovery estimate from a Lodge rubberlike-liquid energy balance, augmented by the **Nickell, Tanner & Caswell (1974)** creeping Newtonian streamline-rearrangement offset of $0.13$:
+Upon exiting a long circular capillary die of diameter $D_{\mathrm{die}}$ into air, confined wall first normal-stress differences $N_{1,w} = \tau_{zz,w} - \tau_{rr,w}$ relax elastically. **Tanner (1970, 2000)** combined Lodge rubberlike-liquid recoil with the **Nickell, Tanner & Caswell (1974)** creeping-jet streamline-rearrangement offset of $0.13$:
 
-$$\frac{D_{\mathrm{ext}}}{D_{\mathrm{die}}} = 0.13 + \left[1 + \frac{1}{2}\left(\frac{N_{1,w}}{2\tau_w}\right)^2\right]^{1/6} \tag{16.6}$$
+$$\frac{D_{\mathrm{ext}}}{D_{\mathrm{die}}} = 0.13 + \left[1 + \frac{1}{2}\left(\frac{N_{1,w}}{2\tau_w}\right)^2\right]^{1/6} = 0.13 + \left(1 + \frac{1}{2} S_R^2\right)^{1/6}, \qquad S_R = \frac{N_{1,w}}{2\tau_w} \tag{16.6}$$
 
-At $N_{1,w} = 0$ (creeping Newtonian jet), $D_{\mathrm{ext}} / D_{\mathrm{die}} = 1.13$; as the wall recoverable shear $S_R = N_{1,w} / (2\tau_w)$ grows at high Weissenberg number, swell climbs past $1.5 - 2.0$.
+where $S_R$ is the dimensionless wall recoverable shear [giving $D_{\mathrm{ext}} / D_{\mathrm{die}} = 1.13$ as $N_{1,w} \to 0$].
+
+### 2.5 Worked Engineering Hand Calculation
+
+Let us verify these equipment formulas by pocket calculator in strict SI units before running code:
+
+1. **Mixer power & cavern check:** A turbine with $D = 0.20\ \mathrm{m}$, $k_s = 11.0$, laminar $K_p = 75.0$, and baffled turbulent floor $Po_t = 2.0$ stirs a paste [with $\rho = 1350\ \mathrm{kg\cdot m^{-3}}$, $\tau_y = 45.0\ \mathrm{Pa}$, $K = 4.0\ \mathrm{Pa\cdot s^{0.45}}$, and $n = 0.45$] in a $T = 0.60\ \mathrm{m}$ tank at $N = 2.00\ \mathrm{rev\cdot s^{-1}}$ [$120\ \mathrm{rpm}$].
+   - Tank shear rate $\dot\gamma_{\mathrm{avg}} = 11.0 \times 2.00 = 22.0\ \mathrm{s^{-1}}$ gives $\eta_{\mathrm{app}} = (45.0 + 4.0 \times 22.0^{0.45}) / 22.0 = 2.776\ \mathrm{Pa\cdot s}$ and $Re_{\mathrm{MO}} = 1350 \times 2.00 \times 0.04 / 2.776 = 38.9$.
+   - Effective power number $Po_{\mathrm{eff}} = 75.0 / 38.9 + 2.0 = 3.928$ gives shaft power $P = 3.928 \times 1350 \times 8.00 \times 3.20 \times 10^{-4} = 13.58\ \mathrm{W}$ [torque $M = 1.080\ \mathrm{N\cdot m}$].
+   - Equation (16.2) gives $D_c = [4 \times 13.58 / (\pi^2 \times 2.00 \times 45.0)]^{1/3} = 0.394\ \mathrm{m}$, so $D_c / T = 0.394 / 0.60 = 0.657 < 1$ (leaving a stagnant outer wall ring).
+
+2. **Sheet-die & Tanner swell check:** Extruding $\dot{m} = 100\ \mathrm{kg\cdot h^{-1}}$ [volumetric rate $Q = 3.704 \times 10^{-5}\ \mathrm{m^3\cdot s^{-1}}$ at $\rho_m = 750\ \mathrm{kg\cdot m^{-3}}$] of a Carreau melt [with $\eta_0 = 3000\ \mathrm{Pa\cdot s}$, $\lambda = 0.30\ \mathrm{s}$, and $n = 0.30$] through $W = 1.0\ \mathrm{m}$, $H = 1.0\ \mathrm{mm}$, and $L_{\mathrm{die}} = 50\ \mathrm{mm}$ gives nominal Newtonian wall rate $6Q / (W H^2) = 222.2\ \mathrm{s^{-1}}$ and Rabinowitsch wall rate $\dot\gamma_w \approx [(0.60 + 1)/0.90] \times 222.2 = 395.0\ \mathrm{s^{-1}}$. Evaluating Carreau viscosity $\eta(395.0) = 106.0\ \mathrm{Pa\cdot s}$ yields $\tau_w = 0.0419\ \mathrm{MPa} < 0.12\ \mathrm{MPa}$ (sharkskin-free) and $\Delta P = 2\tau_w L_{\mathrm{die}} / H = 41.9\ \mathrm{bar}$. Meanwhile, at wall normal-stress ratio $N_{1,w} / \tau_w = 4.0$ [so $S_R = 2.0$], Eq. (16.6) predicts $D_{\mathrm{ext}} / D_{\mathrm{die}} = 0.13 + (1 + 2.0)^{1/6} = 1.331$.
 
 ### Notation & SI Units
 
 | Symbol | Meaning | SI Unit |
 | :--- | :--- | :--- |
-| $N,\ D,\ T$ | Impeller rotational speed, impeller diameter, and tank inner diameter | $\mathrm{s^{-1}}$ [rev/s], $\mathrm{m}$, $\mathrm{m}$ |
+| $N,\ D,\ T$ | Impeller speed, impeller diameter, and tank inner diameter | $\mathrm{s^{-1}}$ [$\mathrm{rev\cdot s^{-1}}$], $\mathrm{m}$, $\mathrm{m}$ |
 | $k_s,\ K_p,\ Re_{\mathrm{MO}}$ | Metzner-Otto shear constant, laminar power constant $Po\cdot Re$, and Reynolds number | dimensionless |
 | $P,\ M,\ D_c$ | Impeller shaft power, shaft torque $P / (2\pi N)$, and yield-stress cavern diameter | $\mathrm{W}$, $\mathrm{N\cdot m}$, $\mathrm{m}$ |
 | $W,\ H,\ h,\ L_{\mathrm{die}}$ | Slit-die width, full gap, half-gap $H/2$, and axial land length | $\mathrm{m}$ |
 | $\dot{m},\ Q,\ \dot\gamma_w,\ \tau_w$ | Mass throughput $\rho_m Q$, volumetric rate, wall shear rate, and wall shear stress | $\mathrm{kg\cdot s^{-1}}$, $\mathrm{m^3\cdot s^{-1}}$, $\mathrm{s^{-1}}$, $\mathrm{Pa}$ |
-| $N_{1,w},\ D_{\mathrm{ext}} / D_{\mathrm{die}}$ | Wall first normal-stress difference and extrudate die-swell ratio | $\mathrm{Pa}$, dimensionless |
+| $N_{1,w},\ S_R,\ D_{\mathrm{ext}}/D_{\mathrm{die}}$ | Wall first normal-stress difference, recoverable shear, and extrudate swell ratio | $\mathrm{Pa}$, dimensionless, dimensionless |
 """
     ),
     md(
         r"""
 ## 3. Inside the Algorithm
 
-We expose and cross-verify the algorithms behind `engrheo.flows` in two steps:
-1. **Fixed-point local-power-law Carreau slit-die solver vs. exact constitutive stress quadrature Eq. (16.5):** Starting from the Newtonian wall-rate estimate $\dot\gamma_w^{(0)} = 6Q / (W H^2)$, we update $(n_{\mathrm{loc}}, K_{\mathrm{loc}})$ analytically via Eq. (16.4), call `flows.slit_power_law`, confirm velocity-profile quadrature $Q = 2W \int_0^h u(y)\ dy$, and compare the converged $\Delta P$ against root-finding on exact Carreau cross-gap quadrature $Q_{\mathrm{exact}}(\tau_w)$ using `models.rate_from_stress`.
-2. **Direct verification of Metzner-Otto power, Solomon-Elson-Nienow cavern diameter, and Tanner `0.13` swell** against `flows.mixing_power_laminar`, `flows.cavern_diameter`, and `flows.tanner_swell`.
+### Computational Roadmap
+
+The code cells below verify and apply our unit-operation solvers in three stages:
+1. **Stage 1 — Iterative Carreau Slit Solver vs. Exact Quadrature (Cells 1-2):** We implement `solve_slit_carreau_local_pl` using the analytical logarithmic derivative Eq. (16.4), confirm machine-precision velocity quadrature $Q = 2W \int_0^h u(y)\ dy$, benchmark converged $\Delta P$ against root-finding on exact Carreau cross-gap quadrature Eq. (16.5) (`solve_slit_carreau_exact`), and verify `flows.mixing_power_laminar`, `flows.cavern_diameter`, and `flows.tanner_swell`.
+2. **Stage 2 — Laminar Mixer Power & Wall-Clamped Yield Caverns (Section 4.1):** We contrast Carreau xanthan shaft power against a low-speed-matched Newtonian reference and track physically wall-clamped cavern mobilization $\min(D_c / T,\ 1.0)$ across three yield-stress pastes (`Figure 16.1`).
+3. **Stage 3 — Sheet-Die Sharkskin Window & Multi-Mode Tanner Swell (Section 4.2):** We map slit-die wall shear stress across $\dot{m} \in [25, 5000]\ \mathrm{kg\cdot h^{-1}}$ against exact Carreau quadrature and the $0.12\ \mathrm{MPa}$ sharkskin ceiling, paired with 3-mode Giesekus and linear-PTT extrudate swell predictions (`Figure 16.2`).
+
+### Step-by-Step Numerical Mechanics
+
+1. **Fast fixed-point contraction on Carreau wall rate:** Differentiating $\ln\eta$ analytically gives $n_{\mathrm{loc}}(\dot\gamma_w) \in [n, 1]$, keeping the Rabinowitsch factor $(2 n_{\mathrm{loc}} + 1)/(3 n_{\mathrm{loc}})$ gently bounded between $1.00$ and $1.78$ so Picard updates converge to $10^{-11}$ in $4$ iterations.
+2. **Exact Carreau stress quadrature Eq. (16.5):** Because $y\ \dot\gamma(\tau_w y / h)$ vanishes at $y = 0$ and weights the high-stress wall zone $y \to h$ most heavily, `brentq` on `scipy.integrate.quad` provides an exact constitutive reference confirming $< 0.35\%$ error in the local-power-law approximation.
 
 > **Numerical & Experimental Watch-Outs:**
-> - **Laminar validity ceiling of Metzner-Otto:** Always compute $Re_{\mathrm{MO}} = \rho N D^2 / \eta(k_s N)$ alongside $P(N)$. Because $\eta(k_s N)$ drops steeply with $N$ in shear-thinning fluids, $Re_{\mathrm{MO}} \propto N^{2 - n}$ grows much faster than linearly, pushing the mixer into the transitional/baffled regime where $P \propto \rho N^3 D^5$ replaces Eq. (16.1).
-> - **Tank-wall boundary on spherical caverns:** Equation (16.2) describes an *unbounded* spherical cavern with $D_c \le T$. Once $D_c$ reaches $T$, radial expansion stops at the tank wall while vertical cavern height continues growing as $N$ increases.
-> - **Zero-shear viscosity trap in die design:** Plugging $\eta_0$ into the Newtonian slit formula $\Delta P = 12\eta_0 Q L_{\mathrm{die}} / (W H^3)$ at extrusion shear rates where $\dot\gamma_w \sim 10^2 - 10^3\ \mathrm{s^{-1}}$ overestimates polymer die pressure by an order of magnitude or more.
-> - **Die land memory and drawdown in extrudate swell:** Tanner's Eq. (16.6) assumes fully relaxed upstream entrance stresses [long die land $L_{\mathrm{die}} / D_{\mathrm{die}} \gtrsim 15 - 20$] and isothermal zero-tension exit conditions; short orifice dies swell substantially more due to unrelaxed entrance elongation, whereas haul-off take-up tension draws down $D_{\mathrm{ext}}$.
+> - **Laminar ceiling of Metzner-Otto:** Always check $Re_{\mathrm{MO}} = \rho N D^2 / \eta(k_s N)$; because $Re_{\mathrm{MO}} \propto N^{2 - n}$, shear-thinning mixers cross into transitional baffled flow [above $Re_{\mathrm{MO}} \approx 20$] rapidly as speed increases.
+> - **Physical tank-wall clamp on spherical caverns:** Unclamped evaluation of Eq. (16.2) exceeds $T$ at high torque; physically, radial cavern expansion stops at $D_c / T = 1.0$ while vertical cavern height continues growing axially.
+> - **Zero-shear viscosity trap in die design:** Using $\eta_0$ in $\Delta P = 12\eta_0 Q L_{\mathrm{die}} / (W H^3)$ at commercial extrusion shear rates overpredicts die pressure and wall stress by more than an order of magnitude.
+> - **Die land memory and drawdown in extrudate swell:** Equation (16.6) assumes relaxed upstream entrance stresses [long land $L_{\mathrm{die}} / D_{\mathrm{die}} \gtrsim 15 - 20$] and zero haul-off tension; short orifice dies swell more, whereas take-up tension draws down $D_{\mathrm{ext}}$.
 """
     ),
     setup_cell(
@@ -113,7 +132,7 @@ def solve_slit_carreau_local_pl(Q_target: float, melt_params=melt_carreau, W=W_d
     eta0, eta_inf, lam_c, n_c = melt_params
     rate_w = 6.0 * Q_target / (W * H**2)
     for it in range(15):
-        # Exact analytical logarithmic derivative d ln(eta) / d ln(rate) for Carreau with eta_inf = 0
+        # Exact analytical logarithmic derivative d ln(eta) / d ln(rate) for Carreau
         u2 = (lam_c * rate_w) ** 2
         eta_w = float(models.viscosity("carreau", rate_w, *melt_params))
         dln_eta = ((eta0 - eta_inf) * ((1.0 + u2) ** ((n_c - 3.0) / 2.0)) * (n_c - 1.0) * u2) / eta_w
@@ -180,9 +199,9 @@ assert np.isclose(flows.tanner_swell(0.0, 1.0e4), 1.13, rtol=1e-13)"""
 
 ### 4.1 Laminar Mixer Shaft Power and Solomon-Elson-Nienow Yield-Stress Caverns
 
-In Figure 16.1(a), we evaluate Metzner-Otto laminar shaft power $P(N)$ for the Carreau xanthan formulation of Chapter 03 [$\eta_0 = 35.0\ \mathrm{Pa\cdot s}$, $\eta_{\infty} = 0.002\ \mathrm{Pa\cdot s}$, $\lambda = 12.0\ \mathrm{s}$, $n = 0.25$] stirred by a $D = 0.10\ \mathrm{m}$ turbine [$k_s = 11.0$, $K_p = 70.0$, $\rho = 1000\ \mathrm{kg\cdot m^{-3}}$] across $N \in [0.15,\ 4.0]\ \mathrm{rev\cdot s^{-1}}$, comparing it against a Newtonian liquid matched to the xanthan apparent viscosity at $N = 0.15\ \mathrm{rev\cdot s^{-1}}$.
+Figure 16.1(a) evaluates Metzner-Otto laminar shaft power $P(N)$ for the Carreau xanthan dispersion of Chapter 03 [with $\eta_0 = 35.0\ \mathrm{Pa\cdot s}$, $\eta_{\infty} = 0.002\ \mathrm{Pa\cdot s}$, $\lambda = 12.0\ \mathrm{s}$, and $n = 0.25$] stirred by a $D = 0.10\ \mathrm{m}$ turbine [$k_s = 11.0$, $K_p = 70.0$, $\rho = 1000\ \mathrm{kg\cdot m^{-3}}$] across $N \in [0.15,\ 4.0]\ \mathrm{rev\cdot s^{-1}}$, compared against a Newtonian fluid matched to xanthan's low-speed apparent viscosity at $N = 0.15\ \mathrm{rev\cdot s^{-1}}$.
 
-In Figure 16.1(b), we size an industrial paste vessel [$T = 0.60\ \mathrm{m}$, pitched-blade turbine $D = 0.20\ \mathrm{m}$, $k_s = 11.0$, laminar $K_p = 75.0$, baffled transitional/turbulent floor $Po_t = 2.0$, $\rho = 1350\ \mathrm{kg\cdot m^{-3}}$] processing Herschel-Bulkley slurries [$\tau = \tau_y + K\dot\gamma^n$ with $K = 4.0\ \mathrm{Pa\cdot s^{0.45}}$ and $n = 0.45$] across three yield stresses $\tau_y \in \{15,\ 45,\ 140\}\ \mathrm{Pa}$. Using `flows.cavern_diameter`, we track $D_c / T$ vs. impeller speed $N$ to reveal the stagnant dead zone where $D_c / T < 1$ and determine the minimum impeller speed required for wall-to-wall mobilization.
+Figure 16.1(b) models yield-stress cavern growth inside an industrial paste tank [$T = 0.60\ \mathrm{m}$, pitched-blade turbine $D = 0.20\ \mathrm{m}$, $k_s = 11.0$, laminar $K_p = 75.0$, baffled turbulent floor $Po_t = 2.0$, $\rho = 1350\ \mathrm{kg\cdot m^{-3}}$] for Herschel-Bulkley slurries sharing $K = 4.0\ \mathrm{Pa\cdot s^{0.45}}$ and $n = 0.45$ across $\tau_y \in \{15,\ 45,\ 140\}\ \mathrm{Pa}$, clamping radial expansion physically at $D_c / T = 1.0$.
 """
     ),
     code(
@@ -198,10 +217,10 @@ Re_xan = rho_xan * N_mix * (D_imp**2) / eta_xan
 eta_ref_low = float(eta_xan[0])
 P_newt_matched = Kp_imp * eta_ref_low * (N_mix**2) * (D_imp**3)
 
-# Panel (b) data: Solomon-Elson-Nienow cavern ratio D_c / T in a T = 0.60 m paste vessel
+# Panel (b) data: Solomon-Elson-Nienow cavern ratio D_c / T in a T = 0.60 m paste vessel (clamped at tank wall 1.0)
 T_tank, D_paste, rho_paste = 0.60, 0.20, 1350.0
 K_paste, n_paste, ks_p, Kp_p, Po_turb = 4.0, 0.45, 11.0, 75.0, 2.0
-N_cav = np.linspace(0.3, 6.0, 120)
+N_cav = np.linspace(0.3, 6.0, 140)
 yield_levels = (15.0, 45.0, 140.0)
 cav_curves = {}
 
@@ -213,12 +232,12 @@ for ty_p in yield_levels:
     Po_eff = Kp_p / Re_p + Po_turb
     P_shaft = Po_eff * rho_paste * (N_cav**3) * (D_paste**5)
     dc_vals = np.array([flows.cavern_diameter(float(pw), float(nv), D_paste, ty_p) for pw, nv in zip(P_shaft, N_cav)])
-    cav_curves[ty_p] = np.minimum(dc_vals / T_tank, 1.08)
+    cav_curves[ty_p] = np.minimum(dc_vals / T_tank, 1.0)
 
 import matplotlib.ticker as mticker
 
 cols3 = palette(3)
-fig, (ax1, ax2) = figure(1, 2, width=7.2, height=3.0)
+fig, (ax1, ax2) = figure(1, 2, width=7.6, height=3.3)
 
 # Panel (a): Metzner-Otto laminar shaft power
 idx_lam_end = int(np.argmax(Re_xan >= 20.0))
@@ -226,34 +245,34 @@ N_lam_limit = float(N_mix[idx_lam_end])
 ax1.axvspan(N_lam_limit, 4.2, color=COLORS["peach"], alpha=0.55, label=r"Transitional ($Re_{\mathrm{MO}} > 20$)")
 ax1.loglog(N_mix, P_newt_matched, "--", color=COLORS["indigo"], lw=1.6, label=r"Newtonian ($\propto N^2$)")
 ax1.loglog(N_mix, P_xan, "-", color=COLORS["crimson"], lw=1.9, label=r"Carreau xanthan ($\propto N^{1.25}$)")
-slope_triangle(ax1, 0.30, 0.060, 2.0, width_decades=0.35, label="2.0", above=True, color=COLORS["indigo"])
-slope_triangle(ax1, 0.40, 0.012, 1.25, width_decades=0.38, label="1.25", above=False, color=COLORS["crimson"])
+slope_triangle(ax1, 0.44, 0.11, 2.0, width_decades=0.28, label="2.0", above=True, color=COLORS["indigo"])
+slope_triangle(ax1, 0.44, 0.015, 1.25, width_decades=0.32, label="1.25", above=False, color=COLORS["crimson"])
 ax1.set(
     xlabel=r"Impeller speed $N$ ($\mathrm{rev\cdot s^{-1}}$)",
     ylabel="Shaft power $P$ (W)",
     xlim=(0.14, 4.2),
-    ylim=(2.0e-3, 6.0),
+    ylim=(2.0e-3, 14.0),
 )
 ax1.set_xticks([0.2, 0.5, 1.0, 2.0, 4.0])
 ax1.xaxis.set_major_formatter(mticker.FuncFormatter(lambda v, _: f"{v:g}"))
 ax1.xaxis.set_minor_formatter(mticker.NullFormatter())
-ax1.legend(loc="upper left", fontsize=7.0)
-panel_label(ax1, "(a)", x=0.96, y=0.14, ha="right")
+ax1.legend(loc="upper left", fontsize=6.8)
+panel_label(ax1, "(a)", "Metzner-Otto laminar mixer power")
 
-# Panel (b): Yield-stress cavern growth D_c / T vs impeller speed N
-ax2.axhspan(D_paste / T_tank, 1.0, color=COLORS["ice"], alpha=0.60, label=r"Stagnant wall zone ($D_c < T$)")
-ax2.axhline(1.0, color=COLORS["ink"], ls="--", lw=1.1, label="Wall reached ($D_c / T = 1$)")
+# Panel (b): Yield-stress cavern growth D_c / T vs impeller speed N (clamped physically at wall D_c / T = 1.0)
+ax2.axhspan(D_paste / T_tank, 1.0, color=COLORS["ice"], alpha=0.60, label=r"Dead zone ($D_c < T$)")
+ax2.axhline(1.0, color=COLORS["ink"], ls="--", lw=1.1, label=r"Tank wall ($D_c / T = 1$)")
 for (ty_p, dc_ratio), col in zip(cav_curves.items(), cols3):
     ax2.plot(N_cav, dc_ratio, "-", color=col, lw=1.8, label=rf"$\tau_y = {ty_p:.0f}$ Pa")
 
 ax2.set(
     xlabel=r"Impeller speed $N$ ($\mathrm{rev\cdot s^{-1}}$)",
-    ylabel=r"Cavern-to-tank ratio $D_c / T$ (-)",
+    ylabel=r"Cavern-to-tank ratio $D_c / T$ ($-$)",
     xlim=(0.3, 6.0),
-    ylim=(0.28, 1.12),
+    ylim=(0.30, 1.12),
 )
-ax2.legend(loc="lower right", fontsize=7.0)
-panel_label(ax2, "(b)")
+ax2.legend(loc="lower right", fontsize=6.9)
+panel_label(ax2, "(b)", "Yield-stress cavern growth")
 
 show_figure(fig, "ch16_mixing_and_caverns")
 
@@ -266,22 +285,23 @@ print(f"Laminar boundary Re_MO = 20 crossed near N = {N_lam_limit:.2f} rev/s")
 print(f"Speed for full radial cavern mobilization (D_c = T): tau_y = 15 Pa -> {N_wall_15:.2f} rev/s; tau_y = 45 Pa -> {N_wall_45:.2f} rev/s")
 assert power_saving_at_2 > 5.0
 assert N_wall_15 < N_wall_45
+assert np.isclose(np.max(cav_curves[15.0]), 1.0)
 assert cav_curves[140.0][-1] < 0.90"""
     ),
     md(
         r"""
 ### How to Read Figure 16.1
 
-- **Panel (a):** Both fluids share the exact same apparent viscosity $\eta \approx 4.65\ \mathrm{Pa\cdot s}$ at $N = 0.15\ \mathrm{rev\cdot s^{-1}}$, where the two curves meet. Increasing $N$ by a factor of $13$ to $2.0\ \mathrm{rev\cdot s^{-1}}$ raises Newtonian power by $13^2 \approx 169\times$, whereas the shear-thinning xanthan power rises along slope $n + 1 = 1.25$, requiring nearly $7\times$ less shaft power at $2.0\ \mathrm{rev\cdot s^{-1}}$. Above $N \approx 1.4\ \mathrm{rev\cdot s^{-1}}$ (shaded band), $Re_{\mathrm{MO}}$ exceeds $20$ and laminar Metzner-Otto scaling ceases to apply.
-- **Panel (b):** At low speeds, $D_c / T$ sits near the impeller diameter floor $D / T = 0.33$. While the $\tau_y = 15\ \mathrm{Pa}$ and $45\ \mathrm{Pa}$ slurries reach the vessel wall [horizontal dashed line at $D_c / T = 1$] near $2.7$ and $4.9\ \mathrm{rev\cdot s^{-1}}$ respectively, the stiff $\tau_y = 140\ \mathrm{Pa}$ paste remains trapped below $D_c / T \approx 0.81$ even at $6.0\ \mathrm{rev\cdot s^{-1}}$, leaving an unmixed peripheral ring that requires a larger $D / T$ anchor or helical-ribbon impeller.
+- **Panel (a) — Shear-Thinning Power Relief vs. Early Transitional Crossover:** Anchored together at $N = 0.15\ \mathrm{rev\cdot s^{-1}}$ [where $\eta = 3.70\ \mathrm{Pa\cdot s}$], Newtonian power climbs along log-log slope $2.0$ (dashed indigo curve) whereas Carreau xanthan climbs along $n + 1 = 1.25$ (solid crimson curve), reducing laminar power draw by $6.88\times$ at $N = 2.0\ \mathrm{rev\cdot s^{-1}}$. Above $N = 1.42\ \mathrm{rev\cdot s^{-1}}$ (shaded pale-peach zone), $Re_{\mathrm{MO}}$ exceeds $20$ and baffled inertial losses begin augmenting laminar Metzner-Otto scaling.
+- **Panel (b) — Mobilizing Stagnant Paste Caverns:** Inside the shaded pale-ice band $D_c / T < 1.0$, an unmixed peripheral ring clings to the tank wall. The $\tau_y = 15\ \mathrm{Pa}$ and $45\ \mathrm{Pa}$ pastes reach full radial mobilization at the tank wall [$D_c / T = 1.0$, dashed black line] at $N = 2.68$ and $4.85\ \mathrm{rev\cdot s^{-1}}$, respectively, after which radial expansion clamps physically against the steel wall. By contrast, the stiff $\tau_y = 140\ \mathrm{Pa}$ paste reaches only $D_c / T = 0.81$ even at $6.0\ \mathrm{rev\cdot s^{-1}}$, signaling the need for a larger-$D/T$ close-clearance helical ribbon or anchor impeller.
 
 ---
 
 ### 4.2 Sheet-Die Sharkskin Operating Window and Tanner Extrudate Die Swell
 
-In Figure 16.2(a), we compute the operating curve of the $W = 1.0\ \mathrm{m}$, $H = 1.0\ \mathrm{mm}$, $L_{\mathrm{die}} = 50\ \mathrm{mm}$ coat-hanger sheet die from pilot to full commercial sheet-line mass throughputs $\dot{m} \in [25,\ 5000]\ \mathrm{kg\cdot h^{-1}}$ for the Carreau polyolefin melt [$\eta_0 = 3000\ \mathrm{Pa\cdot s}$, $\lambda = 0.30\ \mathrm{s}$, $n = 0.30$, $\rho_m = 750\ \mathrm{kg\cdot m^{-3}}$]. Notice that for $H / (2 L_{\mathrm{die}}) = 10^{-2}$, a die pressure drop of $\Delta P = 120\ \mathrm{bar}$ [or $12\ \mathrm{MPa}$] corresponds directly to the sharkskin critical wall stress $\tau_{w,\mathrm{crit}} = 0.12\ \mathrm{MPa}$. We plot wall shear stress $\tau_w$ in MPa on log-log axes alongside exact cross-gap Carreau quadrature benchmarks and the naive $\eta_0$ Newtonian prediction.
+Figure 16.2(a) maps the $W = 1.0\ \mathrm{m}$, $H = 1.0\ \mathrm{mm}$, $L_{\mathrm{die}} = 50\ \mathrm{mm}$ coat-hanger sheet die across $\dot{m} \in [25,\ 5000]\ \mathrm{kg\cdot h^{-1}}$ for the Carreau polyolefin melt [with $\eta_0 = 3000\ \mathrm{Pa\cdot s}$, $\lambda = 0.30\ \mathrm{s}$, $n = 0.30$, and $\rho_m = 750\ \mathrm{kg\cdot m^{-3}}$]. Because $\Delta P = 100\ \tau_w$ in this geometry, $\tau_{w,\mathrm{crit}} = 0.12\ \mathrm{MPa}$ corresponds directly to $\Delta P = 120\ \mathrm{bar}$.
 
-In Figure 16.2(b), we evaluate **Tanner's (`0.13 + ...`) extrudate swell ratio** $D_{\mathrm{ext}} / D_{\mathrm{die}}$ via `flows.tanner_swell` across wall shear rates $\dot\gamma_w \in [0.05,\ 300]\ \mathrm{s^{-1}}$ for two 3-mode polymer melts sharing the exact same linear relaxation spectrum [$g = [60, 25, 8]\ \mathrm{Pa}$, $\tau = [0.02, 0.20, 2.0]\ \mathrm{s}$]: a Giesekus melt with $\alpha = 0.25$ and a linear PTT melt with $\epsilon = 0.15$.
+Figure 16.2(b) evaluates Tanner's extrudate swell ratio $D_{\mathrm{ext}} / D_{\mathrm{die}}$ Eq. (16.6) across $\dot\gamma_w \in [0.05,\ 300]\ \mathrm{s^{-1}}$ for 3-mode Giesekus [with $\alpha = 0.25$] and 3-mode linear PTT [with $\varepsilon = 0.15$] melts sharing linear spectrum $g_k = [60, 25, 8]\ \mathrm{Pa}$, $\lambda_k = [0.02, 0.20, 2.0]\ \mathrm{s}$.
 """
     ),
     code(
@@ -309,9 +329,9 @@ st_lptt = cm.steady_shear(modes_lptt, rates_swell)
 swell_gies = np.array([flows.tanner_swell(float(n1), float(et * rw)) for n1, et, rw in zip(st_gies["N1"], st_gies["eta"], rates_swell)])
 swell_lptt = np.array([flows.tanner_swell(float(n1), float(et * rw)) for n1, et, rw in zip(st_lptt["N1"], st_lptt["eta"], rates_swell)])
 
-fig, (ax1, ax2) = figure(1, 2, width=7.2, height=3.0)
+fig, (ax1, ax2) = figure(1, 2, width=7.6, height=3.3)
 
-# Panel (a): Sheet-die wall shear stress vs throughput (with dP = 1000 * tau_w[MPa] bar for H=1 mm, L=50 mm)
+# Panel (a): Sheet-die wall shear stress vs throughput (dP [bar] = 1000 * tau_w [MPa] for H=1 mm, L=50 mm)
 ax1.axhspan(0.12, 4.0, color=COLORS["peach"], alpha=0.60, label=r"Sharkskin ($\tau_w > 0.12$ MPa)")
 ax1.loglog(mdot_grid_kgh, tau_w_it_MPa, "-", color=COLORS["cobalt"], lw=1.8, label="Carreau local-PL iteration")
 ax1.loglog(mdot_chk_kgh, tau_w_exact_MPa, "o", color=COLORS["crimson"], mfc="none", ms=4.8, label="Exact Carreau quadrature")
@@ -320,23 +340,23 @@ ax1.set(
     xlabel=r"Mass throughput $\dot{m}$ ($\mathrm{kg\cdot h^{-1}}$)",
     ylabel=r"Wall shear stress $\tau_w$ (MPa)",
     xlim=(22.0, 5500.0),
-    ylim=(0.02, 2.5),
+    ylim=(1.0e-2, 2.5),
 )
-ax1.legend(loc="upper left", fontsize=6.9)
-panel_label(ax1, "(a)", x=0.96, y=0.14, ha="right")
+ax1.legend(loc="lower right", fontsize=6.8)
+panel_label(ax1, "(a)", "Sheet-die sharkskin window")
 
 # Panel (b): Tanner extrudate die-swell ratio vs wall shear rate
-ax2.semilogx(rates_swell, swell_lptt, "-", color=COLORS["crimson"], lw=1.8, label=r"3-mode linear PTT ($\epsilon = 0.15$)")
+ax2.semilogx(rates_swell, swell_lptt, "-", color=COLORS["crimson"], lw=1.8, label=r"3-mode lin. PTT ($\varepsilon = 0.15$)")
 ax2.semilogx(rates_swell, swell_gies, "--", color=COLORS["indigo"], lw=1.8, label=r"3-mode Giesekus ($\alpha = 0.25$)")
-ax2.axhline(1.13, color=COLORS["muted"], ls=":", lw=1.1, label="Newtonian creeping offset (1.13)")
+ax2.axhline(1.13, color=COLORS["muted"], ls=":", lw=1.1, label="Newtonian offset (1.13)")
 ax2.set(
     xlabel=r"Die wall shear rate $\dot{\gamma}_w$ ($\mathrm{s^{-1}}$)",
-    ylabel=r"Extrudate swell ratio $D_{\mathrm{ext}} / D_{\mathrm{die}}$ (-)",
+    ylabel=r"Extrudate swell ratio $D_{\mathrm{ext}} / D_{\mathrm{die}}$ ($-$)",
     xlim=(0.05, 300.0),
     ylim=(1.08, 1.95),
 )
-ax2.legend(loc="upper left", fontsize=7.1)
-panel_label(ax2, "(b)", x=0.05, y=0.62)
+ax2.legend(loc="upper left", fontsize=7.0)
+panel_label(ax2, "(b)", "Tanner extrudate swell")
 
 show_figure(fig, "ch16_die_and_swell")
 
@@ -360,31 +380,44 @@ assert abs(swell_gies[0] - 1.13) < 5e-3 and swell_gies[-1] > 1.75"""
         r"""
 ### How to Read Figure 16.2
 
-- **Panel (a):** Because $\tau_w = \Delta P\ H / (2 L_{\mathrm{die}}) = 10^{-2}\ \Delta P$ in this $1\ \mathrm{mm} \times 50\ \mathrm{mm}$ land geometry, $\tau_w = 0.10\ \mathrm{MPa}$ equals $100\ \mathrm{bar}$ of die head pressure. The converged local-power-law curve [solid cobalt, slope $n = 0.30$] matches exact cross-gap Carreau quadrature (open crimson circles) within $0.5\%$ across two decades of throughput, expanding the sharkskin-free operating ceiling [$\tau_{w,\mathrm{crit}} = 0.12\ \mathrm{MPa}$, or $120\ \mathrm{bar}$] up to $\sim 3350\ \mathrm{kg\cdot h^{-1}}$. By contrast, the dotted zero-shear Newtonian line crosses $0.12\ \mathrm{MPa}$ below $20\ \mathrm{kg\cdot h^{-1}}$ and overestimates pressure at $100\ \mathrm{kg\cdot h^{-1}}$ [$41.9\ \mathrm{bar}$] by $15.9\times$.
-- **Panel (b):** As $\dot\gamma_w \to 0$, $N_{1,w} / \tau_w \propto \dot\gamma_w \to 0$ and both viscoelastic models converge onto the Nickell-Tanner-Caswell creeping Newtonian swell ratio $1.13$. Above $\dot\gamma_w \sim 0.5\ \mathrm{s^{-1}}$ [where the longest mode $\tau_3 = 2.0\ \mathrm{s}$ enters $Wi > 1$], recoverable normal stresses rise rapidly, driving swell to $1.78$ [linear PTT, $\epsilon = 0.15$] and $1.82$ [Giesekus, $\alpha = 0.25$] at $300\ \mathrm{s^{-1}}$.
+- **Panel (a) — Commercial Sharkskin Operating Window:** The converged Carreau local-power-law curve [solid cobalt, slope $n = 0.30$] matches exact cross-gap Carreau quadrature (open crimson circles) within $0.35\%$ across two decades of output, extending the sharkskin-free operating ceiling [below $\tau_{w,\mathrm{crit}} = 0.12\ \mathrm{MPa}$ or $120\ \mathrm{bar}$] up to $\sim 3490\ \mathrm{kg\cdot h^{-1}}$. By contrast, the dotted $\eta_0$ Newtonian line crosses $0.12\ \mathrm{MPa}$ below $20\ \mathrm{kg\cdot h^{-1}}$ and overpredicts head pressure at $100\ \mathrm{kg\cdot h^{-1}}$ [$41.89\ \mathrm{bar}$] by $15.9\times$.
+- **Panel (b) — Multi-Mode Elastic Die Swell:** At $\dot\gamma_w = 0.05\ \mathrm{s^{-1}}$, $N_{1,w} / \tau_w \to 0$ and both melts match the dotted Newtonian creeping baseline $1.130$. Once $\dot\gamma_w$ exceeds $0.5\ \mathrm{s^{-1}}$ [activating the $\lambda_3 = 2.0\ \mathrm{s}$ mode], normal stresses climb rapidly, pushing swell to $1.78$ [linear PTT] and $1.82$ [Giesekus] at $300\ \mathrm{s^{-1}}$.
 """
     ),
     md(
         r"""
 ## 5. Conceptual Exploration & Self-Check Questions
 
-### Coupling Constitutive Nonlinearities to Equipment Geometry
+### How Non-Newtonian Physics Shifts Equipment Scaling Exponents
 
-Notice how each non-Newtonian property changes equipment scaling laws rather than merely shifting prefactors:
-- Shear thinning changes laminar mixer power from $P \propto N^2$ to $P \propto N^{n+1}$ and die gap sensitivity from $\Delta P \propto H^{-3}$ to $\Delta P \propto H^{-(2n+1)}$.
-- Yield stress introduces a stagnant spatial boundary $D_c = [4P / (\pi^2 N \tau_y)]^{1/3}$ outside which mixing time is infinite regardless of how long the batch runs.
-- Elastic normal stress $N_1$ decouples final extrudate dimensions from die lip dimensions even in steady isothermal flow.
+Non-Newtonian rheology alters fundamental equipment scaling laws rather than merely shifting constants:
+- **Shear thinning** changes laminar mixer power from $P \propto N^2$ to $P \propto N^{n + 1}$, torque from $M \propto N$ to $M \propto N^n$, and slit-die gap sensitivity from $\Delta P \propto H^{-3}$ to $\Delta P \propto H^{-(2n + 1)}$.
+- **Yield stress** creates a finite spatial boundary $D_c = [4P / (\pi^2 N \tau_y)]^{1/3}$ outside which convective mixing time is infinite.
+- **Elastic normal stress** decouples extrudate dimensions from die-orifice dimensions even in steady isothermal flow.
+
+### Key Takeaways for Industrial Practice
+
+- **Scale mixers at the Metzner-Otto effective shear rate and track Reynolds transition:** Never size motors from a single zero-shear viscosity; evaluate $\eta(k_s N)$ across the full rpm range and monitor where $Re_{\mathrm{MO}} \propto N^{2 - n}$ exits laminar flow.
+- **Eliminate paste caverns with shaft torque and impeller-to-tank ratio, not batch duration:** Running an undersized turbine longer never mixes paste outside $D_c$; retrofit close-clearance impellers with larger $D / T$ when $\tau_y \gtrsim 100\ \mathrm{Pa}$.
+- **Clear sharkskin without cutting throughput:** Dose trace fluoropolymer polymer-processing aids (PPAs) to induce wall slip, heat die lips selectively, or widen die lip gap $H$ [since $\tau_w \propto H^{-2n}$] and draw down externally.
+- **Undersize profile dies for high-molar-mass tails:** Long relaxation modes strongly elevate $N_{1,w} / \tau_w$ and extrudate swell even at moderate wall shear rates.
 
 <details>
-<summary><b>Self-Check Question 1:</b> A plant engineer attempts to eliminate stagnant wall caverns in a yield-stress paste vessel [currently at $D_c / T = 0.70$] simply by doubling the batch mixing duration from 30 minutes to 60 minutes at the same impeller speed $N$. Will this homogenize the batch?</summary>
+<summary><b>Self-Check Question 1:</b> A plant engineer attempts to eliminate stagnant wall caverns in a yield-stress paste vessel [currently at $D_c / T = 0.70$] by doubling batch mixing time from $30\ \mathrm{min}$ to $60\ \mathrm{min}$ at fixed impeller speed $N$. Will this homogenize the batch?</summary>
 
-No. A yield-stress cavern boundary is a **static mechanical yield surface** where $\tau = \tau_y$, not a slow diffusive mixing front. Outside $D_c$, convective velocity is identically zero with $u = 0$, so running longer merely recirculates the same inner cavern volume while leaving the outer $1 - (D_c / T)^3$ fraction of the vessel unmixed. Eliminating the dead zone requires raising shaft torque $M = P / (2\pi N)$ above $(\pi / 8)\tau_y T^3$ [via higher $N$ or a larger close-clearance impeller] or lowering $\tau_y$ thermally/chemically.
+No. A yield-stress cavern boundary is a **static mechanical yield surface** where $\tau = \tau_y$. Outside $D_c$, convective velocity is identically zero, so mixing time is infinite regardless of batch duration. Eliminating the dead zone requires raising shaft torque $M = P / (2\pi N)$ above $(\pi / 8)\tau_y T^3$ [via higher $N$ or a larger-$D/T$ close-clearance impeller] or lowering $\tau_y$.
 </details>
 
 <details>
-<summary><b>Self-Check Question 2:</b> When a polyolefin sheet line encounters sharkskin surface roughness at $\tau_w = 0.14\ \mathrm{MPa}$, why do processors add trace fluoropolymer polymer-processing aids (PPAs) to the resin or raise die-lip temperature rather than increasing screw back-pressure?</summary>
+<summary><b>Self-Check Question 2:</b> When a polyolefin sheet line encounters sharkskin roughness at $\tau_w = 0.14\ \mathrm{MPa}$, why do processors add trace fluoropolymer PPAs or raise die-lip temperature rather than increasing screw back-pressure?</summary>
 
-Sharkskin originates from tensile stress concentration as the no-slip melt boundary layer accelerates abruptly upon detaching from the die exit lip. Fluoropolymer PPAs coat the metal die wall and promote controlled **wall slip**, lowering $\tau_w$ below $\tau_{w,\mathrm{crit}} \approx 0.12\ \mathrm{MPa}$ at unchanged mass throughput $\dot{m}$; raising die-lip temperature likewise lowers local melt viscosity and $\tau_w$. Increasing throughput or pressure restriction would only raise $\tau_w$ further into gross melt fracture.
+Sharkskin originates from tensile stress concentration as the no-slip surface melt layer accelerates off the die exit lip. Fluoropolymer PPAs coat the die wall and induce controlled **wall slip**, dropping $\tau_w$ below $\tau_{w,\mathrm{crit}} \approx 0.12\ \mathrm{MPa}$ at unchanged mass throughput $\dot{m}$; heating die lips likewise lowers wall viscosity and $\tau_w$, whereas adding restriction fails to reduce exit-lip $\tau_w$.
+</details>
+
+<details>
+<summary><b>Self-Check Question 3:</b> At fixed throughput $Q$ in a wide planar sheet die, an operator widens the lip gap by $25\%$ [from $H_1 = 1.00\ \mathrm{mm}$ to $H_2 = 1.25\ \mathrm{mm}$] for a power-law melt with $n = 0.30$. By what factors do $\Delta P$ and $\tau_w$ decrease compared with a Newtonian liquid?</summary>
+
+From Eq. (16.3), $\Delta P \propto H^{-(2n + 1)}$ and $\tau_w \propto H^{-2n}$. For $n = 0.30$ and $H_2 / H_1 = 1.25$, $\Delta P$ decreases by $1.25^{1.60} = 1.429\times$ [$30.0\%$ reduction] and $\tau_w$ decreases by $1.25^{0.60} = 1.143\times$ [$12.5\%$ reduction], compared with Newtonian reductions of $1.25^3 = 1.953\times$ on $\Delta P$ and $1.25^2 = 1.563\times$ on $\tau_w$.
 </details>
 """
     ),
@@ -392,9 +425,9 @@ Sharkskin originates from tensile stress concentration as the no-slip melt bound
         r"""
 ## 6. Exercises
 
-1. **[Verify] Metzner-Otto Shaft-Power Scaling Exponent:** For the Carreau xanthan dispersion [$\eta_0 = 35.0\ \mathrm{Pa\cdot s}$, $\eta_{\infty} = 0.002\ \mathrm{Pa\cdot s}$, $\lambda = 12.0\ \mathrm{s}$, $n = 0.25$] in the $D = 0.10\ \mathrm{m}$, $k_s = 11.0$, $K_p = 70.0$ turbine mixer, compute shaft power $P$ and torque $M$ between $N_1 = 0.5\ \mathrm{rev\cdot s^{-1}}$ and $N_2 = 2.0\ \mathrm{rev\cdot s^{-1}}$. Verify that the empirical log-chord exponent $\ln(P_2 / P_1) / \ln(N_2 / N_1)$ matches $n_{\mathrm{eff}} + 1$ [where $n_{\mathrm{eff}}$ is the effective power-law index over $[k_s N_1, k_s N_2]$] and cross-check against `flows.mixing_power_laminar`.
-2. **[Diagnose] Sheet-Die Lip Opening and Sharkskin Clearance:** Using the iterative Carreau slit-die solver [`melt = (3000.0, 0.0, 0.30, 0.30)`, $W = 1.0\ \mathrm{m}$, $L_{\mathrm{die}} = 50\ \mathrm{mm}$, $\rho_m = 750\ \mathrm{kg\cdot m^{-3}}$], compare doubling the die gap from $H_1 = 1.0\ \mathrm{mm}$ to $H_2 = 2.0\ \mathrm{mm}$ at fixed throughput $\dot{m} = 100\ \mathrm{kg\cdot h^{-1}}$ against high-rate power-law scaling $2^{2n + 1}$ and Newtonian scaling $2^3 = 8$. Then diagnose thin-gauge extrusion at commercial rate $\dot{m} = 1000\ \mathrm{kg\cdot h^{-1}}$, checking whether a $H = 0.50\ \mathrm{mm}$ die lip triggers sharkskin where $\tau_w > \tau_{w,\mathrm{crit}} = 0.12\ \mathrm{MPa}$ and whether opening the lip to $H = 1.0\ \mathrm{mm}$ clears the instability threshold.
-3. **[Extend — Implement It Yourself] Exact Tanner Swell Inversion and Die/Swell Design Chart:** Implement Tanner's Eq. (16.6) (`inelastic_offset = 0.13`) from scratch, solve analytically and numerically for the exact normal-stress ratio $N_{1,w} / \tau_w$ at which an extrudate swells by $50\%$ [that is, $D_{\mathrm{ext}} / D_{\mathrm{die}} = 1.50$], verify against `flows.tanner_swell`, and build a two-panel engineering figure showing (a) Carreau vs. Newtonian die pressure drop across gap $H \in [0.8,\ 3.0]\ \mathrm{mm}$ and (b) Tanner swell ratio across $N_{1,w} / \tau_w \in [0,\ 10]$.
+1. **[Verify] Metzner-Otto Shaft-Power and Torque Scaling Exponents:** For the Carreau xanthan dispersion [with $\eta_0 = 35.0\ \mathrm{Pa\cdot s}$, $\eta_{\infty} = 0.002\ \mathrm{Pa\cdot s}$, $\lambda = 12.0\ \mathrm{s}$, and $n = 0.25$] in the $D = 0.10\ \mathrm{m}$, $k_s = 11.0$, $K_p = 70.0$ turbine mixer, compute shaft power $P$ and torque $M$ at $N_1 = 0.5$ and $N_2 = 2.0\ \mathrm{rev\cdot s^{-1}}$. Verify via `assert` that $\ln(P_2 / P_1) / \ln(N_2 / N_1) = n_{\mathrm{eff}} + 1$ [where $n_{\mathrm{eff}}$ is the log-chord index across $[k_s N_1, k_s N_2]$] and cross-check against `flows.mixing_power_laminar`.
+2. **[Diagnose] Sheet-Die Lip Opening and Commercial Sharkskin Clearance:** Using the iterative Carreau slit-die solver [`melt = (3000.0, 0.0, 0.30, 0.30)`, $W = 1.0\ \mathrm{m}$, $L_{\mathrm{die}} = 50\ \mathrm{mm}$, $\rho_m = 750\ \mathrm{kg\cdot m^{-3}}$], compare doubling the die gap from $1.0$ to $2.0\ \mathrm{mm}$ at $\dot{m} = 100\ \mathrm{kg\cdot h^{-1}}$ against power-law $2^{2n + 1}$ and Newtonian $2^3 = 8$. Then diagnose thin-gauge extrusion at $\dot{m} = 1000\ \mathrm{kg\cdot h^{-1}}$, checking whether $H = 0.50\ \mathrm{mm}$ triggers sharkskin [where $\tau_w > 0.12\ \mathrm{MPa}$] and whether opening to $H = 1.0\ \mathrm{mm}$ clears the threshold.
+3. **[Extend — Implement It Yourself] Exact Tanner Swell Inversion and Die/Swell Design Chart:** Implement Tanner's Eq. (16.6) from scratch, solve in closed form for the exact normal-stress ratio $N_{1,w} / \tau_w$ giving $50\%$ swell [that is, $D_{\mathrm{ext}} / D_{\mathrm{die}} = 1.50$], verify against `flows.tanner_swell`, and build a two-panel design chart showing (a) Carreau vs. Newtonian die pressure drop over $H \in [0.8,\ 3.0]\ \mathrm{mm}$ and (b) Tanner swell across $N_{1,w} / \tau_w \in [0,\ 10]$.
 """
     ),
 ]

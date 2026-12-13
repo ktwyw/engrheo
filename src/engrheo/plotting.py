@@ -122,23 +122,32 @@ def use_style() -> None:
     mpl.rcParams.update({
         "figure.dpi": 110,
         "savefig.dpi": 200,
+        "figure.facecolor": "white",
+        "axes.facecolor": "white",
+        "savefig.facecolor": "white",
         "figure.constrained_layout.use": True,
+        "figure.constrained_layout.w_pad": 0.08,
+        "figure.constrained_layout.h_pad": 0.08,
+        "figure.constrained_layout.wspace": 0.04,
         "axes.prop_cycle": cycler(color=LINE_CYCLE),
         "image.cmap": "josey2024",
         "axes.grid": False,
         "font.size": 9.5,
         "axes.labelsize": 10,
-        "axes.titlesize": 10,
+        "axes.titlesize": 9.8,
+        "axes.titlepad": 5.5,
         "xtick.labelsize": 9,
         "ytick.labelsize": 9,
-        "legend.fontsize": 8.5,
+        "legend.fontsize": 8.2,
         "legend.frameon": False,
+        "legend.borderaxespad": 0.60,
+        "legend.handlelength": 1.8,
         "axes.spines.top": True,
         "axes.spines.right": True,
         "axes.spines.left": True,
         "axes.spines.bottom": True,
         "axes.linewidth": 1.0,
-        "lines.linewidth": 1.6,
+        "lines.linewidth": 1.65,
         "lines.markersize": 5,
         "xtick.direction": "in",
         "ytick.direction": "in",
@@ -157,12 +166,33 @@ def use_style() -> None:
 set_plot_style = use_style
 
 
-def panel_label(ax, text: str, x: float = 0.03, y: float = 0.95, **kw) -> None:
-    """Place a bold panel label such as ``'(a)'`` or ``'(b)'`` inside the axes."""
-    ha = kw.pop("ha", "left")
-    va = kw.pop("va", "top")
-    fontweight = kw.pop("fontweight", "bold")
-    ax.text(x, y, text, transform=ax.transAxes, ha=ha, va=va, fontweight=fontweight, **kw)
+def panel_label(
+    ax,
+    text: str,
+    title: str | None = None,
+    x: float | None = None,
+    y: float | None = None,
+    *,
+    inside: bool = False,
+    **kw,
+) -> None:
+    """Place a clean panel label ``'(a)'`` (optionally with a concise title) above the top-left spine.
+
+    Placing panel headers above the top spine avoids collisions with data curves, scatter markers,
+    and legends inside the plot box. Pass ``inside=True`` only when interior placement is explicitly desired.
+    """
+    if inside:
+        ha = kw.pop("ha", "left")
+        va = kw.pop("va", "top")
+        fontweight = kw.pop("fontweight", "bold")
+        px = 0.03 if x is None else x
+        py = 0.95 if y is None else y
+        ax.text(px, py, text, transform=ax.transAxes, ha=ha, va=va, fontweight=fontweight, **kw)
+        return
+    for unused in ("ha", "va", "fontweight"):
+        kw.pop(unused, None)
+    header = f"{text}  {title}" if title else text
+    ax.set_title(header, loc="left", pad=5.5, fontsize=9.8, fontweight="bold", color=COLORS["ink"], **kw)
 
 
 def slope_triangle(
@@ -188,7 +218,7 @@ def slope_triangle(
             xs = [x0, x1, x1, x0]
             ys = [y0, y0, y1, y0]
             y_leg = y0
-        dy_pt, va = 3.5, "bottom"
+        dy_pt, va = 4.0, "bottom"
     else:
         if slope >= 0.0:
             xs = [x0, x1, x1, x0]
@@ -198,8 +228,8 @@ def slope_triangle(
             xs = [x0, x0, x1, x0]
             ys = [y0, y1, y1, y0]
             y_leg = y1
-        dy_pt, va = -3.5, "top"
-    ax.plot(xs, ys, "-", color=color, lw=1.0, zorder=2)
+        dy_pt, va = -4.0, "top"
+    ax.plot(xs, ys, "-", color=color, lw=1.05, zorder=3)
     if label is not None:
         ax.annotate(
             label,
@@ -207,14 +237,18 @@ def slope_triangle(
             xytext=(0.0, dy_pt),
             textcoords="offset points",
             color=color,
-            fontsize=8.5,
+            fontsize=8.3,
             ha="center",
             va=va,
         )
 
 
-def figure(nrows: int = 1, ncols: int = 1, width: float = 6.6, height: float = 2.8, **kw):
+def figure(nrows: int = 1, ncols: int = 1, width: float | None = None, height: float | None = None, **kw):
     """Return ``(fig, axes)`` in the book's standard publication size (at most 2 panels per row)."""
     if ncols > 2:
         raise ValueError("Never place more than two panels in a single row.")
+    if width is None:
+        width = 7.6 if ncols == 2 else 5.2
+    if height is None:
+        height = 3.3 * nrows
     return plt.subplots(nrows, ncols, figsize=(width, height), **kw)

@@ -12,7 +12,17 @@ CELLS = [
 ## Exercise 1 — Grid-Convergence Order of Hopkins-Hamming Volterra Interconversion (`Verify`)
 
 **Engineering & Mathematical Strategy:**  
-In Hopkins-Hamming product integration Eq. (7.6), replacing $J'(u)$ on each uniform interval $[t_{j-1}, t_j]$ of width $\Delta t = T_{\max} / N$ by its centered finite-difference average $(J_j - J_{j-1})/\Delta t$ while integrating the kernel $G(t_k - u)$ *analytically* commits a local midpoint-rule quadrature truncation error of $O(\Delta t^3)$ per cell, accumulating to global second-order accuracy $O(\Delta t^2)$ across $k \le N$ cells. We verify this directly against the exact Zener Standard Linear Solid creep compliance Eq. (7.3).
+Whenever we implement a numerical integral-equation solver, checking that error decreases on a single fine grid is not enough—a subtle indexing shift (such as evaluating $G_{\mathrm{avg}}$ at an off-by-one time lag) can still converge slowly at first order $O(\Delta t)$ instead of the theoretical second order $O(\Delta t^2)$. Let us derive *why* Hopkins-Hamming product integration Eq. (7.6) is second-order accurate and design a strict **Tier 1 grid-refinement verification**.
+
+On each uniform subinterval $[t_{j-1}, t_j]$ of step width $\Delta t = T_{\max} / N$, expand $J'(u)$ in a Taylor series around the cell midpoint $t_{j-1/2} = \frac{1}{2}(t_{j-1} + t_j)$:
+
+$$J'(u) = \frac{J_j - J_{j-1}}{\Delta t} + J''(t_{j-1/2})(u - t_{j-1/2}) + O(\Delta t^2)$$
+
+Notice that the finite-difference quotient $(J_j - J_{j-1})/\Delta t$ equals $J'(t_{j-1/2}) + O(\Delta t^2)$ by centered-difference symmetry. Multiplying by the kernel $G(t_k - u)$—which itself varies by $O(\Delta t)$ across $[t_{j-1}, t_j]$ when $\Delta t \ll \tau_1$—and integrating $(u - t_{j-1/2})$ across the symmetric cell $[- \Delta t / 2, +\Delta t / 2]$ cancels the leading constant term of $G(t_k - u)$, leaving a local quadrature truncation error of $O(\Delta t^3)$ per cell:
+
+$$\int_{t_{j-1}}^{t_j} G(t_k - u) J'(u) du - \left(\frac{J_j - J_{j-1}}{\Delta t}\right)\int_{t_{j-1}}^{t_j} G(t_k - u) du = O(\Delta t^3)$$
+
+Summing $O(\Delta t^3)$ local errors across $k \le N = T_{\max}/\Delta t$ history cells accumulates to global truncation error $E(\Delta t) = C \Delta t^2 + O(\Delta t^3)$, so halving $\Delta t$ reduces both the full-domain relative $L_2$ norm $\lVert J_{\mathrm{num}} - J_{\mathrm{exact}}\rVert_2 / \lVert J_{\mathrm{exact}}\rVert_2$ and relative $L_{\infty}$ norm $\lVert J_{\mathrm{num}} - J_{\mathrm{exact}}\rVert_{\infty} / \lVert J_{\mathrm{exact}}\rVert_{\infty}$ by a factor of $4.0$ [log-log slope $p = d\ln E / d\ln\Delta t = 2.000$]. Note that we benchmark on the Zener Standard Linear Solid [$G_e = 300\ \mathrm{Pa}$, $G_1 = 700\ \mathrm{Pa}$, $\tau_1 = 1.0\ \mathrm{s}$] rather than a single Maxwell liquid because $J_{\mathrm{Maxwell}}(t) = 1/G + t/\eta$ has $J''(u) \equiv 0$, making Eq. (7.6) exact to machine precision at any $N \ge 1$.
 """
     ),
     setup_cell(["from scipy import optimize", "from engrheo import datasets", "from engrheo import viscoelastic as ve"]),
@@ -46,10 +56,19 @@ assert err_l2_arr[-1] < 1.0e-6
     ),
     md(
         r"""
+### Engineering Interpretation — Exercise 1
+
+- **Exact factor-of-four error reduction per grid doubling:** Every doubling of $N$ from $32$ [$\Delta t = 0.15625\ \mathrm{s}$] to $512$ [$\Delta t = 0.00977\ \mathrm{s}$] divides both relative $L_2$ and $L_{\infty}$ discrepancies by $4.00$, yielding empirical convergence orders $p_{L_2} \approx 2.000$ and $p_{L_{\infty}} \approx 1.999$. Even on a coarse $32$-step grid [$\Delta t \approx 0.16\tau_1$], relative accuracy is already better than $0.03\%$ [$2.2\times 10^{-4}$], reaching sub-part-per-million fidelity [$8.6\times 10^{-7}$] at $N = 512$.
+
+---
+
 ## Exercise 2 — Creep-Duration Sensitivity & Permanent Pan-Spread Prediction (`Diagnose`)
 
 **Engineering & Mathematical Strategy:**  
-With retardation time $\tau_2 = \eta_2 / G_2 = 25.0\ \mathrm{s}$, short creep windows where $t_1 \lesssim \tau_2$ sample only the initial linear expansion of delayed Kelvin-Voigt compliance, causing `curve_fit` on creep-only data to confound $1/\eta_2$ with $1/\eta_1$. Appending $180\ \mathrm{s}$ (more than $7 \tau_2$ in duration) of zero-stress recovery anchors the permanent strain plateau $\tau_0 t_1 / \eta_1$ and collapses $\eta_1$ estimation error across every tested creep duration.
+In bakery, adhesive, and polymer QC labs, operators are constantly tempted to shorten creep tests to increase sample throughput. Let us quantify how the dimensionless loading duration $t_1 / \tau_2$ controls terminal-viscosity estimation accuracy $\lvert\hat\eta_1 - \eta_1\rvert / \eta_1$ for our bread-dough Burgers system [$\tau_2 = \eta_2 / G_2 = 5.0\times 10^4 / 2000 = 25.0\ \mathrm{s}$, $\eta_1 = 1.0\times 10^6\ \mathrm{Pa\cdot s}$, $\tau_0 = 50\ \mathrm{Pa}$, strain noise $\sigma_{\varepsilon} = 10^{-4}$]:
+
+- **Creep-only protocol (**$0 \le t \le t_1$**):** When $t_1 \in \{15, 30\}\ \mathrm{s}$ $(t_1 / \tau_2 \in \{0.60, 1.20\})$, the delayed Kelvin-Voigt compliance $[1 - \exp(-t/\tau_2)]/G_2$ is still curving smoothly from initial slope $1/\eta_2 = 2.0\times 10^{-5}\ \mathrm{(Pa\cdot s)^{-1}}$—which is **twenty times steeper** than the true terminal viscous slope $1/\eta_1 = 1.0\times 10^{-6}\ \mathrm{(Pa\cdot s)^{-1}}$. Even tiny $10^{-4}$ strain noise easily perturbs the small terminal slope estimate by $20\%$ to $60\%$.
+- **Creep +** $180\ \mathrm{s}$ **recovery protocol (**$0 \le t \le t_1 + 180\ \mathrm{s}$**):** Because $180\ \mathrm{s} = 7.2 \tau_2$ allows $\exp(-7.2) < 0.08\%$ of delayed recoil to remain, the final recovery tail directly measures the permanent strain plateau $\gamma_{\infty} = \tau_0 t_1 / \eta_1$ free of Kelvin-Voigt interference, keeping $\eta_1$ accurate even when $t_1 < \tau_2$.
 """
     ),
     code(
@@ -99,10 +118,28 @@ assert err_eta1_recov[-1] < 0.02
     ),
     md(
         r"""
+### Engineering Interpretation — Exercise 2
+
+- **Recovery beats doubling creep duration:** Without recovery, short creep windows [$t_1 = 15$ to $30\ \mathrm{s}$, i.e., $t_1 / \tau_2 \le 1.2$] suffer severe $\eta_1$ instability—from $14\%$ error at $15\ \mathrm{s}$ to hitting the $10^9\ \mathrm{Pa\cdot s}$ upper box bound [$>99000\%$ error, attributing virtually all slope to $1/\eta_2$] at $30\ \mathrm{s}$. Appending the $180\ \mathrm{s}$ zero-stress recovery window slashes $\eta_1$ error to $0.01\%$–$1.50\%$ across every single creep duration, proving that recording unloading recovery is far more informative than extending constant-stress creep alone.
+
+---
+
 ## Exercise 3 — Multi-Step Boltzmann Stress Superposition & Stress Reversal (`Extend`)
 
 **Engineering & Mathematical Strategy:**  
-For discrete strain jumps $\Delta\gamma_m$ applied at $t_m$, exact Boltzmann superposition gives $\tau(t) = \sum_{t_m \le t} \Delta\gamma_m G(t - t_m)$. During the positive holding stages over $0 \le t < 3.0\ \mathrm{s}$, the fast mode with $\tau_1 = 0.4\ \mathrm{s}$ relaxes nearly completely while the slow mode with $\tau_2 = 4.0\ \mathrm{s}$ retains positive tension. Returning total strain abruptly to $\gamma = 0$ at $t = 3.0\ \mathrm{s}$ imposes a negative jump $\Delta\gamma_3 = -0.16$, loading the fast mode with $-0.16 \times 1200 = -192\ \mathrm{Pa}$ of fresh compressive elastic stress that outweighs the partially relaxed positive tension in the slow mode—producing transient negative recoil shear stress. Figure `sol07_fig1` displays both the second-order Volterra convergence curve and the three-step Boltzmann stress reversal.
+Consider a two-mode generalized Maxwell liquid [$g_1 = 1200\ \mathrm{Pa},\ \tau_1 = 0.40\ \mathrm{s}$; $g_2 = 400\ \mathrm{Pa},\ \tau_2 = 4.0\ \mathrm{s}$] subjected to three discrete step-strain jumps:
+- $\Delta\gamma_1 = +0.08$ at $t_1 = 0.0\ \mathrm{s}$ [total strain $\gamma = 0.08$],
+- $\Delta\gamma_2 = +0.08$ at $t_2 = 1.5\ \mathrm{s}$ [total strain $\gamma = 0.16$], and
+- $\Delta\gamma_3 = -0.16$ at $t_3 = 3.0\ \mathrm{s}$ [returning net macroscopic strain back to $\gamma = 0.00$].
+
+Substituting the impulse strain rate $\dot\gamma(t') = \sum_{m=1}^{3} \Delta\gamma_m \delta(t' - t_m)$ into Boltzmann's hereditary integral Eq. (7.1) gives the exact piecewise-analytical superposition sum:
+
+$$\tau(t) = \sum_{m : t_m \le t} \Delta\gamma_m G(t - t_m), \qquad G(u) = g_1 e^{-u/\tau_1} + g_2 e^{-u/\tau_2}$$
+
+Let us predict $\tau(3.0^+\ \mathrm{s})$ by hand before running Python to understand why **zero net strain produces strong negative (reverse) stress**:
+1. **Fast mode (**$g_1 = 1200\ \mathrm{Pa}, \tau_1 = 0.40\ \mathrm{s}$**):** By $t = 3.0^-\ \mathrm{s}$, the first $+0.08$ step has aged $7.5 \tau_1$ [$e^{-7.5} = 0.00055$] and the second $+0.08$ step has aged $3.75 \tau_1$ [$e^{-3.75} = 0.0235$], leaving only $+96(0.00055 + 0.0235) = +2.31\ \mathrm{Pa}$ of residual positive tension in mode 1—its dashpot has already slipped almost all the way to $\gamma = +0.16$. Applying $\Delta\gamma_3 = -0.16$ at $t = 3.0\ \mathrm{s}$ compresses spring 1 instantaneously by $-0.16 \times 1200 = -192.00\ \mathrm{Pa}$, leaving mode-1 stress $\tau_1(3.0^+) = +2.31 - 192.00 = -189.69\ \mathrm{Pa}$.
+2. **Slow mode (**$g_2 = 400\ \mathrm{Pa}, \tau_2 = 4.0\ \mathrm{s}$**):** By $t = 3.0^-\ \mathrm{s}$, the two $+0.08$ steps have aged only $0.75\tau_2$ [$e^{-0.75} = 0.4724$] and $0.375\tau_2$ [$e^{-0.375} = 0.6873$], retaining $+32(0.4724 + 0.6873) = +37.11\ \mathrm{Pa}$ of positive stress. Applying $\Delta\gamma_3 = -0.16$ subtracts $0.16 \times 400 = 64.00\ \mathrm{Pa}$, giving $\tau_2(3.0^+) = +37.11 - 64.00 = -26.89\ \mathrm{Pa}$.
+3. **Total net stress at** $\gamma = 0$ **(**$t = 3.0^+\ \mathrm{s}$**):** Summing both arms gives $\tau(3.0^+\ \mathrm{s}) = -189.69 - 26.89 = -216.58\ \mathrm{Pa}$ [relaxing rapidly past $-216\ \mathrm{Pa}$ toward zero as fast mode 1 discharges over $0.4\ \mathrm{s}$ and slow mode 2 discharges over $4.0\ \mathrm{s}$]. Physically, because the internal dashpots slipped forward during $0 < t < 3\ \mathrm{s}$, forcing the outer plates back to $\gamma = 0$ puts every internal Maxwell spring into **compression**.
 """
     ),
     code(
@@ -132,29 +169,53 @@ max_diff_boltz = float(np.max(np.abs(tau_exact_steps[away] - tau_lib_fine[away])
 rel_l2_boltz = float(np.linalg.norm(tau_exact_steps[away] - tau_lib_fine[away]) / np.linalg.norm(tau_exact_steps[away]))
 tau_just_after_unload = float(boltzmann_steps_exact(G_two_fn, step_t, step_dg, np.array([3.001]))[0])
 
-fig, (ax1, ax2) = figure(1, 2, width=7.2, height=3.0)
+fig, (ax1, ax2) = figure(1, 2, width=7.6, height=3.3)
 
 ax1.loglog(dt_list, err_l2_arr, "o-", mfc="none", color=COLORS["cobalt"], label=r"relative $L_2$ error")
 ax1.loglog(dt_list, err_inf_arr, "s--", mfc="none", color=COLORS["crimson"], label=r"relative $L_{\infty}$ error")
-slope_triangle(ax1, 0.02, 2.5e-6, slope=2.0, width_decades=0.45, label="slope 2", above=False, color=COLORS["ink"])
-ax1.set(xlabel=r"Grid step $\Delta t$ (s)", ylabel="Relative Volterra error (-)")
+slope_triangle(ax1, 0.02, 4.0e-7, slope=2.0, width_decades=0.45, label="slope 2", above=False, color=COLORS["ink"])
+ax1.set(
+    xlabel=r"Grid step $\Delta t$ (s)",
+    ylabel="Relative Volterra error (-)",
+    ylim=(1.2e-7, 2.5e-3),
+)
 ax1.legend(loc="upper left", fontsize=7.8)
-panel_label(ax1, "(a)", x=0.88, y=0.22)
+panel_label(ax1, "(a)", "Hopkins-Hamming grid convergence")
 
 ax2.axhline(0.0, color=COLORS["muted"], ls=":", lw=0.9)
-ax2.plot(t_fine, tau_exact_steps, "-", color=COLORS["cobalt"], lw=1.7, label="exact step Boltzmann")
-ax2.plot(t_fine[::250], tau_lib_fine[::250], "o", mfc="none", mec=COLORS["crimson"], ms=4.5, label="ve.boltzmann_stress")
-ax2.set(xlabel="Time $t$ (s)", ylabel=r"Shear stress $\tau(t)$ (Pa)")
-ax2.legend(loc="upper right", fontsize=7.6)
-panel_label(ax2, "(b)", x=0.04, y=0.20)
+ax2.plot(t_fine, tau_exact_steps, "-", color=COLORS["cobalt"], lw=1.7, label="Exact step Boltzmann")
+ax2.plot(
+    t_fine[::250],
+    tau_lib_fine[::250],
+    "o",
+    mfc="none",
+    mec=COLORS["crimson"],
+    ms=4.5,
+    label="Numerical Boltzmann quadrature",
+)
+ax2.set(xlabel="Time $t$ (s)", ylabel=r"Shear stress $\tau(t)$ (Pa)", ylim=(-245.0, 235.0))
+ax2.legend(loc="upper right", fontsize=7.4)
+panel_label(ax2, "(b)", "Multi-step Boltzmann stress reversal")
 
 show_figure(fig, "sol07_fig1")
 
-print(f"Discrepancy vs. ve.boltzmann_stress (dt = 1 ms): max = {max_diff_boltz:.3e} Pa, rel L2 = {rel_l2_boltz:.3e}")
+print(f"Discrepancy vs. numerical Boltzmann quadrature (dt = 1 ms): max = {max_diff_boltz:.3e} Pa, rel L2 = {rel_l2_boltz:.3e}")
 print(f"Stress immediately after returning strain to zero at t = 3.001 s: {tau_just_after_unload:.2f} Pa (compressive reversal)")
 
 assert max_diff_boltz < 0.30 and rel_l2_boltz < 1.0e-3
 assert tau_just_after_unload < -140.0
+"""
+    ),
+    md(
+        r"""
+### Engineering Interpretation — Exercise 3
+
+- **Hereditary memory & polymer processing warpage:** At $t = 3.001\ \mathrm{s}$, returning macroscopic strain cleanly to $\gamma = 0$ generates $\tau(3.001\ \mathrm{s}) = -216.1\ \mathrm{Pa}$ of reverse shear stress [matching our $-216.6\ \mathrm{Pa}$ analytical limit at $t = 3.0^+$], and numerical Boltzmann Stieltjes quadrature matches exact analytical step superposition to $8.5\times 10^{-4}$ relative $L_2$ error across the entire $7\ \mathrm{s}$ history. This multi-mode memory reversal explains the classic **Bauschinger / viscoelastic memory effect** in thermoforming and polymer blow-molding: if a sheet is stretched forward slowly (allowing fast modes to slip while slow modes stay stretched) and then pushed rapidly back to its original dimensions before cooling, opposing signs of residual stress remain locked inside fast versus slow molecular modes, driving post-molding twist when reheated.
+
+### How to Read the Solution Figure (`sol07_fig1`)
+
+- **Panel (a) — Hopkins-Hamming grid convergence:** Both the full-domain relative $L_2$ error (open cobalt circles) and relative $L_{\infty}$ error (open crimson squares) follow straight parallel lines on log-log axes against $\Delta t$, matching the reference `slope 2` triangle cleanly across more than a decade of grid refinement without roundoff stall.
+- **Panel (b) — Multi-step Boltzmann stress reversal:** Open crimson circles from general-purpose numerical Boltzmann quadrature track the solid cobalt exact step-superposition trajectory seamlessly across all three loading discontinuities: an initial jump to $+128\ \mathrm{Pa}$ at $t = 0\ \mathrm{s}$ relaxing toward $+24\ \mathrm{Pa}$, a second jump to $+152\ \mathrm{Pa}$ at $t = 1.5\ \mathrm{s}$ relaxing toward $+39\ \mathrm{Pa}$, and a sharp plunge to $-216\ \mathrm{Pa}$ at $t = 3.0\ \mathrm{s}$ upon returning strain to zero before decaying smoothly back to the dotted zero-stress baseline.
 """
     ),
 ]

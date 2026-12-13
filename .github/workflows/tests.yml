@@ -20,7 +20,7 @@ jobs:
       - name: Verify zero matplotlib/pandas coupling from /tmp
         working-directory: /tmp
         run: |
-          python -c "import sys, engrheo; assert engrheo.__version__ == '1.0.0'; assert 'matplotlib' not in sys.modules; assert 'pandas' not in sys.modules; r = engrheo.flows.pipe_hb(600, 45, 1.0, 0.0625, Q=30/3600); assert r['dp_per_L'] > 0; print('Minimal wheel verified:', r)"
+          python -c "import sys, engrheo; assert engrheo.__version__ == '1.1.0'; assert 'matplotlib' not in sys.modules; assert 'pandas' not in sys.modules; r = engrheo.flows.pipe_hb(600, 45, 1.0, 0.0625, Q=30/3600); assert r['dp_per_L'] > 0; print('Minimal wheel verified:', r)"
 
   verify:
     name: Verify (${{ matrix.os }}, Python ${{ matrix.python-version }})

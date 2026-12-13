@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "engrheo"
-version = "1.0.0"
+version = "1.1.0"
 description = "Rheology for engineers: validated Python for rheometry corrections, flow curves, viscoelasticity, thixotropy, suspensions, extensional rheology, and non-Newtonian process design, with a 36-notebook industrial course."
 readme = "README.md"
 requires-python = ">=3.10"

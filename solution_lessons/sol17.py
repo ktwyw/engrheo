@@ -9,7 +9,11 @@ CELLS = [
         solution_header(17)
         + r"""
 
-This notebook provides self-verifying worked solutions for all three graded exercises in Chapter 17, quantifying low-rate transient bias on Herschel-Bulkley regression, computing all four steady and oscillatory yield-stress metrics programmatically for packaging/slump engineering decisions, and packaging a production-grade SI rheometer export loader.
+This self-study tutor guide presents step-by-step worked solutions for all three graded capstone exercises in Chapter 17, completing an end-to-end industrial rheology quality-assurance pipeline:
+
+1. **Exercise 1 (`[Verify]`)** quantifies how retaining two instrument-flagged non-steady-state startup points biases Herschel-Bulkley yield-stress regression, distorts $(K, n)$, and invalidates confidence intervals.
+2. **Exercise 2 (`[Diagnose]`)** computes all four oscillatory and steady-shear threshold stresses programmatically from raw blocks, maps each metric to its governing mechanical failure mode (squeeze initiation, tilted-plate slump retention, batch gel QC, and transit vibration), and builds a two-panel audit chart.
+3. **Exercise 3 (`[Extend]`)** packages block splitting, European-locale decimal conversion, strict SI column replacement, internal viscometric consistency verification, and exclusion logging into a reusable production loader `load_export(path)`.
 """
     ),
     setup_cell(
@@ -22,12 +26,14 @@ This notebook provides self-verifying worked solutions for all three graded exer
         r"""
 ## Exercise 1 — Quantifying Bias from Unfiltered Non-Steady-State Points
 
-**Engineering & Mathematical Strategy:**
-In a log-residual Herschel-Bulkley fit $\tau(\dot\gamma) = \tau_y + K\dot\gamma^n$, the lowest shear rates carry the highest leverage on the zero-rate asymptote $\tau_y$ because $K\dot\gamma^n \to 0$ as $\dot\gamma \to 0$. When points 1 and 2 [at $\dot\gamma = 0.010$ and $0.0178\ \mathrm{s^{-1}}$] terminate prior to steady state (`Status = "Steady state not reached"`), their unrelaxed start-up stress [around $25.5\ \mathrm{Pa}$ vs. the true $15\ \mathrm{Pa}$ plateau] pulls $\tau_y$ sharply upward, forces $K$ and $n$ to distort to compensate at intermediate rates, and inflates the residual standard deviation $\sigma$.
+### Engineering & Mathematical Strategy
+
+In a logarithmic-residual Herschel-Bulkley fit $\tau(\dot\gamma) = \tau_y + K\dot\gamma^n$ minimizing $\sum [\ln((\tau_y + K\dot\gamma_i^n)/\tau_i)]^2$, sensitivity to $\tau_y$ equals $1 / (\tau_y + K\dot\gamma_i^n)$, which peaks at the lowest shear rates where $K\dot\gamma_i^n \to 0$. In `ketchup_rheometer_export.csv`, points $1$ and $2$ of `Flow curve (up)` [at $\dot\gamma = 0.0100$ and $0.0178\ \mathrm{s^{-1}}$] carry `Status = "Steady state not reached"` because per-point dwell ended during startup stress overshoot [around $25.5\ \mathrm{Pa}$ vs. the equilibrated $15\ \mathrm{Pa}$ plateau]. Retaining those two rows pulls $\tau_y$ upward, forces $K$ downward and $n$ upward to compensate across mid-rates, and inflates residual scatter $\sigma$ and Wald covariance bounds.
 """
     ),
     code(
-        r"""raw_lines = open(datasets.path("ketchup_rheometer_export.csv"), encoding="utf-8").read().splitlines()
+        r"""with open(datasets.path("ketchup_rheometer_export.csv"), encoding="utf-8") as fh:
+    raw_lines = fh.read().splitlines()
 
 
 def parse_raw_blocks(lines: list[str]) -> dict[str, pd.DataFrame]:
@@ -84,18 +90,25 @@ assert width_unfilt > 3.0 * width_clean"""
     ),
     md(
         r"""
-Retaining the two non-steady-state points biases $\tau_y$ upward by $+3.70\ \mathrm{Pa}$ (to $18.65\ \mathrm{Pa}$, pulling the $95\%$ confidence interval $[16.18,\ 21.11]\ \mathrm{Pa}$ completely clear of the true $15.0\ \mathrm{Pa}$ value), widens the confidence interval by $3.5\times$, and inflates log-residual scatter by $6.6\times$. Excluding them is justified by an objective *instrument* diagnostic (`Steady state not reached`) rather than subjective cherry-picking, and recording the exclusion preserves full auditability.
+### Engineering Interpretation
+
+1. **Correlated three-parameter distortion:** Retaining the two non-steady points biases $\tau_y$ upward by $+3.70\ \mathrm{Pa}$ [+$24.7\%$, from $14.95$ to $18.65\ \mathrm{Pa}$, shifting the unfiltered $95\%$ CI $[16.18, 21.11]\ \mathrm{Pa}$ completely clear of the true $15.00\ \mathrm{Pa}$ generating value], depresses consistency $K$ by $60\%$ [from $4.67$ down to $1.85\ \mathrm{Pa\cdot s^n}$], and artificially steepens flow exponent $n$ from $0.341$ to $0.495$. Notice the vital statistical lesson: a $95\%$ confidence interval quantifies random-noise uncertainty *assuming the model is unbiased*; it offers zero protection against systematic non-steady-state experimental bias.
+2. **Objective quality gating with full auditability:** Log-residual scatter inflates by $6.63\times$ [from $1.96\%$ to $13.04\%$] and confidence-interval width widens by $3.51\times$ when the non-equilibrated rows are retained. Filtering on `Status == "ok"` relies on an objective, pre-registered instrument equilibration diagnostic rather than subjective visual cherry-picking, while printing the excluded rows in the audit report prompts the rheologist to lengthen per-point dwell times [$t_{\mathrm{dwell}} \gtrsim 100\ \mathrm{s}$ at $0.01\ \mathrm{s^{-1}}$] in future SOP revisions.
 
 ---
 
 ## Exercise 2 — Programmatic Yield-Stress Selection for Bottle Squeeze vs. Plate Retention
 
-**Engineering & Mathematical Strategy:**
-We compute all four threshold stresses directly from the parsed datasets without hardcoding any numerical results:
-1. **HB upward yield stress** $\tau_{y,\mathrm{up}}$: governs **initiating flow from a rested squeeze bottle**, where undisturbed network bonds must be broken across the bottle nozzle.
-2. **HB downward yield stress** $\tau_{y,\mathrm{down}}$: governs **post-dispensing shape retention on a plate**, because ketchup leaving the nozzle has just been sheared at high rates [around $\dot\gamma \sim 50 - 300\ \mathrm{s^{-1}}$] and must resist gravitational shear stress $\tau_{\mathrm{grav}} = \rho g h_{\mathrm{layer}} \sin\theta$ immediately before thixotropic recovery completes.
-3. **SAOS flow-point stress** $\tau_f = \lvert G^{\ast}(\gamma_f)\rvert\gamma_f$ at $G' = G''$: measures the oscillatory solid-to-liquid crossover amplitude, serving as a rapid, non-destructive **quality-control fingerprint** of gel network strength between production batches.
-4. **SAOS LVE elastic-limit stress** $\tau_{\mathrm{LVE}} = \lvert G^{\ast}(\gamma_{\mathrm{LVE}})\rvert\gamma_{\mathrm{LVE}}$: bounds strictly reversible linear deformation under low-amplitude transport vibration.
+### Engineering & Mathematical Strategy
+
+We compute all four physical threshold stresses programmatically from `blocks_raw` and map each to its governing mechanical balance:
+1. **HB upward yield stress** [denoted $\tau_{y,\mathrm{up}}$]: governs **bottle-squeeze initiation** from an undisturbed rest state.
+2. **HB downward yield stress** [denoted $\tau_{y,\mathrm{down}}$]: governs **post-dispensing plate-slump retention** right after high-rate nozzle shear. For a mound of thickness $h_{\mathrm{layer}} = 6.0\ \mathrm{mm}$ and density $\rho = 1140\ \mathrm{kg\cdot m^{-3}}$ on a plate tilted by $\theta = 5.0^{\circ}$, basal gravitational shear stress is
+
+   $$\tau_{\mathrm{grav}}(\theta) = \rho g h_{\mathrm{layer}} \sin\theta, \qquad \mathrm{SF}_{\mathrm{slump}} = \frac{\tau_{y,\mathrm{down}}}{\tau_{\mathrm{grav}}(\theta)}, \qquad \theta_{\mathrm{crit}} = \arcsin\left(\frac{\tau_{y,\mathrm{down}}}{\rho g h_{\mathrm{layer}}}\right)$$
+
+3. **SAOS flow-point stress** [where $\tau_f = \lvert G^{\ast}(\gamma_f)\rvert\gamma_f$ at $G' = G''$]: rapid non-destructive **batch-to-batch gel QC fingerprint**.
+4. **SAOS five-percent LVE elastic-limit stress** [where $\tau_{\mathrm{LVE}} = \lvert G^{\ast}(\gamma_{\mathrm{LVE}})\rvert\gamma_{\mathrm{LVE}}$ at $5\%$ modulus drop]: bounds strictly reversible elastic deformation under **transit vibration and shelf storage**, requiring `Strain (%)` to be converted to dimensionless fraction $\gamma = \gamma_{\%} / 100$ before multiplying by $\lvert G^{\ast}\rvert$ in $\mathrm{Pa}$.
 """
     ),
     code(
@@ -160,11 +173,11 @@ assert tau_lve_val < tau_fp_val < fit_down.params["tau_y"] < fit_clean.params["t
 assert ci_clean[0] <= tau_true <= ci_clean[1]
 assert safety_factor_slump > 1.5
 
-# Diagnostic Figure S17.1: (a) Filtered vs unfiltered HB fit bias; (b) 4-metric programmatic comparison
+# Diagnostic Figure S17.1: (a) Filtered vs unfiltered HB fit bias; (b) 5-bar programmatic comparison
 import matplotlib.ticker as mticker
 
 r_plot = np.logspace(-2.1, 2.55, 200)
-fig, (ax1, ax2) = figure(1, 2, width=7.2, height=3.0)
+fig, (ax1, ax2) = figure(1, 2, width=7.6, height=3.3)
 
 ax1.loglog(up_ok["Shear rate (1/s)"], up_ok["Shear stress (Pa)"], "o", color=COLORS["cobalt"], mfc="none", ms=4.5, label="Valid upward pts")
 bad_up = up_all[up_all["Status"] != "ok"]
@@ -176,15 +189,15 @@ ax1.set(
     xlabel=r"Shear rate $\dot{\gamma}$ ($\mathrm{s^{-1}}$)",
     ylabel=r"Shear stress $\tau$ (Pa)",
     xlim=(7.0e-3, 400.0),
-    ylim=(12.0, 58.0),
+    ylim=(11.5, 65.0),
 )
-ax1.set_yticks([12, 15, 20, 30, 40, 55])
+ax1.set_yticks([12, 15, 20, 30, 40, 60])
 ax1.yaxis.set_major_formatter(mticker.FuncFormatter(lambda v, _: f"{v:g}"))
 ax1.yaxis.set_minor_formatter(mticker.NullFormatter())
-ax1.legend(loc="upper left", fontsize=6.7)
-panel_label(ax1, "(a)", x=0.96, y=0.14, ha="right")
+ax1.legend(loc="upper left", fontsize=6.6)
+panel_label(ax1, "(a)", "Non-steady artifact fit bias")
 
-labels_short = ["LVE limit", "SAOS G'=G''", "HB down", "HB up", "Unfiltered\nHB up"]
+labels_short = ["LVE limit", "SAOS $G' = G''$", "HB down", "HB up", "Unfiltered\nHB up"]
 vals_all = np.array([tau_lve_val, tau_fp_val, fit_down.params["tau_y"], fit_clean.params["tau_y"], fit_unfiltered.params["tau_y"]])
 ci_lows = np.array([0.0, 0.0, fit_down.params["tau_y"] - ci_down[0], fit_clean.params["tau_y"] - ci_clean[0], fit_unfiltered.params["tau_y"] - ci_unfilt[0]])
 ci_highs = np.array([0.0, 0.0, ci_down[1] - fit_down.params["tau_y"], ci_clean[1] - fit_clean.params["tau_y"], ci_unfilt[1] - fit_unfiltered.params["tau_y"]])
@@ -192,31 +205,54 @@ y_idx = np.arange(len(labels_short))
 
 ax2.axvline(tau_true, color=COLORS["carmine"], ls="--", lw=1.3, label="True 15.0 Pa")
 ax2.barh(y_idx, vals_all, height=0.50, color=palette(5), alpha=0.82)
-ax2.errorbar(vals_all[2:], y_idx[2:], xerr=[ci_lows[2:], ci_highs[2:]], fmt="none", ecolor=COLORS["ink"], elinewidth=1.2, capsize=3.0)
+ax2.errorbar(
+    vals_all[2:],
+    y_idx[2:],
+    xerr=[ci_lows[2:], ci_highs[2:]],
+    fmt="none",
+    ecolor=COLORS["ink"],
+    elinewidth=1.2,
+    capsize=3.0,
+    label="95% Wald CI",
+)
 ax2.set_yticks(y_idx, labels_short)
 ax2.set(
     xlabel="Programmatically computed stress (Pa)",
-    ylabel="Protocol / filtering choice",
     xlim=(0.0, 28.0),
 )
-ax2.legend(loc="lower right", fontsize=7.2)
-panel_label(ax2, "(b)", x=0.96, y=0.95, ha="right")
+ax2.legend(loc="lower right", fontsize=6.8)
+panel_label(ax2, "(b)", "Multi-protocol stress audit")
 
 show_figure(fig, "sol17_fig1")"""
     ),
     md(
         r"""
+### Engineering Interpretation
+
+1. **Why protocol matching matters quantitatively:** On a $5.0^{\circ}$ sloped plate rim, a $6.0\ \mathrm{mm}$ ketchup mound experiences basal gravitational shear $\tau_{\mathrm{grav}} = 5.85\ \mathrm{Pa}$. Had a packaging or formulation engineer mistakenly inserted the oscillatory crossover stress $\tau_f = 5.20\ \mathrm{Pa}$ into the slump criterion, they would have falsely concluded that the mound slides down the rim [since $5.20 < 5.85\ \mathrm{Pa}$], overlooking that $\tau_f$ only marks $2.93\%$ first-harmonic modulus crossover rather than continuous gravitational flow. Using the physically governing post-shear dynamic yield stress $\tau_{y,\mathrm{down}} = 13.51\ \mathrm{Pa}$ confirms a $2.31\times$ anti-slump safety factor, holding firm up to a critical plate tilt of $\theta_{\mathrm{crit}} = 11.6^{\circ}$.
+2. **Built-in threshold ordering check:** Across structured colloidal and fibrous gels, the monotonic hierarchy $\tau_{\mathrm{LVE}} < \tau_f < \tau_{y,\mathrm{down}} \le \tau_{y,\mathrm{up}}$ [$0.41 < 5.20 < 13.51 < 14.95\ \mathrm{Pa}$] provides an automatic cross-protocol sanity check that immediately exposes $100\times$ percent-strain bugs or corrupted low-rate regressions.
+
+### How to Read the Solution Figure (`Figure S17.1`)
+
+- **Panel (a) — Visual Diagnosis of Startup Timeout Bias:** Plotted across clean logarithmic stress ticks $[12, 15, 20, 30, 40, 60]\ \mathrm{Pa}$, the unfiltered Herschel-Bulkley fit (dashed crimson curve) is pulled upward by the two carmine `x` startup transients near $25.5\ \mathrm{Pa}$ at $0.010 - 0.018\ \mathrm{s^{-1}}$, causing it to overshoot accurate equilibrated points across $0.03 - 0.5\ \mathrm{s^{-1}}$ and plateau artificially at $18.6\ \mathrm{Pa}$ well above the dotted $15.0\ \mathrm{Pa}$ ground-truth line. Filtering on `Status == "ok"` (solid cobalt curve) tracks every valid observation smoothly onto the $15.0\ \mathrm{Pa}$ plateau.
+- **Panel (b) — Multi-Protocol and Data-Hygiene Bar Audit:** Horizontal bars compare all four clean physical thresholds (`LVE limit`, `SAOS G' = G''`, `HB down`, `HB up`) alongside the biased `Unfiltered HB up` estimate against the vertical dashed carmine $15.0\ \mathrm{Pa}$ reference. `HB up` [at $14.95\ \mathrm{Pa}$] lands directly on the benchmark with tight symmetric error bars, `HB down` [at $13.51\ \mathrm{Pa}$] quantifies $9.6\%$ post-shear thixotropic softening, and `Unfiltered HB up` [at $18.65\ \mathrm{Pa}$] sits completely to the right of the true value with wide error bars that fail to cover $15.0\ \mathrm{Pa}$.
+
 ---
 
 ## Exercise 3 — Reusable Production Loader `load_export(path)`
 
-**Engineering & Mathematical Strategy:**
-A production batch-release script should accept a filesystem `path`, split every `Test;` block, convert non-SI engineering columns [`Viscosity (mPa·s)` $\to$ `Viscosity (Pa·s)`, `Strain (%)` $\to$ `Strain (-)`], verify internal viscosity consistency $\eta = \tau / \dot\gamma$ automatically whenever steady-shear columns are present, drop non-`ok` or incomplete rows into an explicit human-readable exclusion audit list, and return clean zero-indexed SI DataFrames.
+### Engineering & Mathematical Strategy
+
+A production LIMS ingestion function `load_export(path)` enforces four invariants at the data boundary:
+1. **In-place SI column replacement:** Pop raw `Viscosity (mPa·s)` and `Strain (%)` columns and replace them with `Viscosity (Pa·s)` [divided by $1000$] and `Strain (-)` [divided by $100$] so unscaled columns cannot leak downstream.
+2. **Explicit exclusion audit list:** Strip rows where `Status != "ok"` or any entry is `NaN`, resetting clean indices to `0..N-1` and recording `"<Test>, point <N>: <Status>"` in `excluded_log`.
+3. **Fail-fast viscometric consistency check:** Assert Eq. (17.6) to relative tolerance $10^{-3}$ automatically on every steady-shear table.
 """
     ),
     code(
         r"""def load_export(path: str) -> tuple[dict[str, pd.DataFrame], list[str]]:
-    lines = open(path, encoding="utf-8").read().splitlines()
+    with open(path, encoding="utf-8") as fh:
+        lines = fh.read().splitlines()
     raw_map = parse_raw_blocks(lines)
     clean_tables: dict[str, pd.DataFrame] = {}
     excluded_log: list[str] = []
@@ -263,9 +299,10 @@ assert len(audit_items) == 3"""
     ),
     md(
         r"""
-### Key Takeaway from Figure S17.1 and `load_export`
+### Engineering Interpretation
 
-Figure S17.1 demonstrates both halves of defensible industrial rheometry: **data hygiene** [panel a, where two instrument-flagged non-steady points distort $\tau_y$ from $14.95\ \mathrm{Pa}$ to $18.65\ \mathrm{Pa}$] and **protocol specificity** [panel b, where four physically distinct thresholds on the same sample span $0.41$ to $14.95\ \mathrm{Pa}$]. Wrapping unit normalization, internal consistency assertions, and exclusion logging inside `load_export(path)` ensures that every future batch report is reproducible from raw export to engineering decision.
+1. **Eliminating silent unit bugs at ingestion:** Popping `Strain (%)` and `Viscosity (mPa·s)` while asserting $\eta_{\mathrm{SI}} = \tau / \dot\gamma$ across both `Flow curve (up)` [$17$ clean points] and `Flow curve (down)` [$18$ clean points] guarantees strict SI inputs for every downstream fitter. By removing the unscaled columns completely rather than retaining parallel percent and fraction columns, `load_export` makes downstream unit-mixup bugs structurally impossible even when new analysts write custom plotting or regression scripts against the cleaned dictionary.
+2. **End-to-end auditability across the product lifecycle:** Returning `(clean_tables, excluded_log)` as an atomic tuple ensures that all three exclusions (`Flow curve (up)` points $1$ and $2$ for non-steady timeout, plus `Flow curve (down)` point $7$ for failed torque measurement) remain permanently attached to batch QC certificates, LIMS database records, and customer specification reports. Whenever exclusion counts drift upward across successive production campaigns, QA engineers receive an immediate early warning of sample loading issues, edge drying, or insufficient low-rate dwell times before biased regressions ever reach release specifications.
 """
     ),
 ]
