@@ -34,7 +34,7 @@ def _normalize_sources(cells) -> list[tuple[str, str]]:
         src = c["source"] if isinstance(c, dict) else c.source
         if isinstance(src, list):
             src = "".join(src)
-        out.append((str(ctype), str(src).strip()))
+        out.append((str(ctype), str(src).replace("\r\n", "\n").strip()))
     return out
 
 

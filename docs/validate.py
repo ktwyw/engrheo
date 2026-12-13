@@ -22,7 +22,7 @@ rng = np.random.default_rng(2026)
 
 def check(section, name, reference, value, expected, rtol=0.0, atol=0.0):
     ok = bool(np.isclose(value, expected, rtol=rtol, atol=atol))
-    RESULTS.append((section, name, reference, float(value), float(expected), ok))
+    RESULTS.append((section, name, reference, float(value), float(expected), ok, float(rtol), float(atol)))
     if not ok:
         print(f"FAIL: {section} | {name}: computed {value!r}, expected {expected!r}", file=sys.stderr)
 
@@ -659,7 +659,7 @@ def render_markdown() -> str:
         "",
     ]
     section = None
-    for sec, name, ref, val, exp, ok in RESULTS:
+    for sec, name, ref, val, exp, ok, _, _ in RESULTS:
         if sec != section:
             lines += ["", f"## {sec}", "", "| Check | Reference | engrheo | Expected | Result |", "|---|---|---|---|:-:|"]
             section = sec
@@ -667,9 +667,52 @@ def render_markdown() -> str:
     return "\n".join(lines) + "\n"
 
 
+def _parse_validation_markdown(text: str) -> tuple[str | None, list[tuple[str, str, str, float, float, str]]]:
+    summary_line: str | None = None
+    rows: list[tuple[str, str, str, float, float, str]] = []
+    section = ""
+    for raw in text.replace("\r\n", "\n").splitlines():
+        line = raw.strip()
+        if line.startswith("**") and "checks pass.**" in line:
+            summary_line = line
+        elif line.startswith("## "):
+            section = line[3:].strip()
+        elif line.startswith("|") and line.endswith("|"):
+            parts = [p.strip() for p in line.strip("|").split("|")]
+            if len(parts) != 5 or parts[0] in ("Check", "---"):
+                continue
+            rows.append((section, parts[0], parts[1], float(parts[2]), float(parts[3]), parts[4]))
+    return summary_line, rows
+
+
+def verify_markdown_in_sync(text: str) -> tuple[bool, str]:
+    passed = sum(r[5] for r in RESULTS)
+    total = len(RESULTS)
+    expected_summary = f"**{passed} / {total} checks pass.**"
+    summary_line, rows = _parse_validation_markdown(text)
+    if summary_line != expected_summary:
+        return False, f"summary header {summary_line!r} != {expected_summary!r}"
+    if len(rows) != total:
+        return False, f"row count {len(rows)} != {total}"
+    for idx, (parsed, live) in enumerate(zip(rows, RESULTS), start=1):
+        p_sec, p_name, p_ref, p_val, p_exp, p_status = parsed
+        sec, name, ref, val, exp, ok, rtol, atol = live
+        if (p_sec, p_name, p_ref) != (sec, name, ref):
+            return False, f"row {idx} metadata {(p_sec, p_name, p_ref)!r} != {(sec, name, ref)!r}"
+        if p_status != ("pass" if ok else "**FAIL**"):
+            return False, f"row {idx} ({name}) status {p_status!r} != {'pass' if ok else '**FAIL**'!r}"
+        if not np.isclose(p_exp, exp, rtol=max(rtol, 1e-6), atol=max(atol, 1e-10)):
+            return False, f"row {idx} ({name}) stored expected {p_exp} != {exp}"
+        if not np.isclose(p_val, exp, rtol=max(rtol, 1e-6), atol=max(atol, 1e-10)):
+            return False, f"row {idx} ({name}) stored value {p_val} outside tolerance of {exp}"
+        if not np.isclose(p_val, val, rtol=max(2.0 * rtol, 5e-2), atol=max(2.0 * atol, 1e-5)):
+            return False, f"row {idx} ({name}) stored value {p_val} drifted from live {val}"
+    return True, "ok"
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run engrheo analytical and numerical validation suite.")
-    parser.add_argument("--check", action="store_true", help="Do not write docs/VALIDATION.md; fail if it differs.")
+    parser.add_argument("--check", action="store_true", help="Do not write docs/VALIDATION.md; fail if out of sync.")
     parser.add_argument("--no-write", action="store_true", help="Run checks without writing docs/VALIDATION.md.")
     args = parser.parse_args()
 
@@ -678,16 +721,24 @@ def main() -> int:
     md = render_markdown()
     out_path = Path(__file__).with_name("VALIDATION.md")
 
+    if passed != total:
+        print(f"ERROR: only {passed}/{total} validation checks passed.", file=sys.stderr)
+        return 1
+
     if args.check:
         current = out_path.read_text(encoding="utf-8") if out_path.is_file() else ""
-        if current != md:
-            print("ERROR: docs/VALIDATION.md is out of date; run `python docs/validate.py`.", file=sys.stderr)
+        in_sync, reason = verify_markdown_in_sync(current)
+        if not in_sync:
+            print(
+                f"ERROR: docs/VALIDATION.md is out of date ({reason}); run `python docs/validate.py`.",
+                file=sys.stderr,
+            )
             return 1
     elif not args.no_write:
-        out_path.write_text(md, encoding="utf-8")
+        out_path.write_text(md, encoding="utf-8", newline="\n")
 
     print(f"{passed}/{total} checks pass")
-    return 0 if passed == total else 1
+    return 0
 
 
 if __name__ == "__main__":
