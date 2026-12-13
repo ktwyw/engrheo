@@ -313,6 +313,25 @@ check(S, "API power-law index n = 3.32 log10(theta600/theta300) for n = 0.6", "e
 tau_cp, rate_cp = geometry.cone_plate(1e-3, 2.0, R, 0.0349)
 M_back = 2 * np.pi * integrate.quad(lambda r: tau_cp * r**2, 0, R)[0]
 check(S, "cone-plate: uniform stress integrates back to the torque", "numerical integration", M_back, 1e-3, rtol=1e-12)
+D_vane, H_vane, ty_vane = 0.020, 0.040, 85.0
+M_vane_side = 2.0 * np.pi * ((0.5 * D_vane) ** 2) * H_vane * ty_vane
+M_vane_ends = 2.0 * integrate.quad(lambda r: 2.0 * np.pi * (r**2) * ty_vane, 0.0, 0.5 * D_vane, epsrel=1e-13)[0]
+check(
+    S,
+    "Dzuy-Boger cylindrical vane (end_effects=True): side + end-cap surface torque integral",
+    "surface quadrature",
+    geometry.vane(M_vane_side + M_vane_ends, D_vane, H_vane, end_effects=True),
+    ty_vane,
+    rtol=1e-12,
+)
+check(
+    S,
+    "Dzuy-Boger cylindrical vane (end_effects=False): side-surface torque balance",
+    "exact 2 M / (pi D^2 H)",
+    geometry.vane(M_vane_side, D_vane, H_vane, end_effects=False),
+    ty_vane,
+    rtol=1e-12,
+)
 
 # ------------------------------------------------------------------ 4. pipe flow
 S = "Pipe flow"
@@ -504,6 +523,10 @@ Ea = 45e3
 Ta = np.array([293.15, 313.15, 333.15, 353.15])
 fa = tts.fit_arrhenius(Ta, tts.arrhenius(Ta, Ea, 313.15), 313.15)
 check(S, "Arrhenius activation energy from exact shift factors", "45 kJ/mol", fa["Ea"], Ea, rtol=1e-12)
+T_vft = np.linspace(273.15, 393.15, 13)
+fvft = tts.fit_vft(T_vft, tts.vft(T_vft, 6.0e-5, 1100.0, 160.0))
+check(S, "Vogel-Fulcher-Tammann (VFT) fit to synthetic viscosity sweep: B", "exact 1100 K", fvft["B"], 1100.0, rtol=1e-8)
+check(S, "... recovered Vogel singularity temperature T0", "exact 160 K", fvft["T0"], 160.0, rtol=1e-8)
 
 # ------------------------------------------------------------------ 8. nonlinear viscoelasticity
 from engrheo import constitutive as cm  # noqa: E402
@@ -519,6 +542,16 @@ r_su = cm.startup_shear(ucm, 2.0, t_su)
 check(S, "UCM start-up shear stress (max rel. error)", "exact eta rate (1 - exp(-t/lam))", np.max(np.abs(r_su["stress"][1:] / (eta_p * 2.0 * (1 - np.exp(-t_su[1:] / lam))) - 1)), 0, atol=1e-7)
 N1_exact = 2 * eta_p * lam * 4.0 * (1 - np.exp(-t_su / lam) * (1 + t_su / lam))
 check(S, "UCM start-up first normal-stress difference (max rel. error)", "exact", np.max(np.abs(r_su["N1"][5:] / N1_exact[5:] - 1)), 0, atol=1e-6)
+t_pos_log = np.logspace(-2, 1, 24)
+r_pos_log = cm.startup_shear(ucm, 2.0, t_pos_log)
+check(
+    S,
+    "UCM start-up shear on positive-only log time grid (t[0] > 0): integrates from rest at t = 0",
+    "exact eta rate (1 - exp(-t/lam))",
+    np.max(np.abs(r_pos_log["stress"] / (eta_p * 2.0 * (1.0 - np.exp(-t_pos_log / lam))) - 1.0)),
+    0.0,
+    atol=1e-7,
+)
 for Wi in (0.1, 0.3, 0.45):
     ext = cm.startup_extension(ucm, Wi / lam, np.array([0.0, 400 * lam]))
     check(S, f"UCM steady extensional viscosity at Wi = {Wi} (diverges at 0.5)", "exact 3 eta/((1 - 2Wi)(1 + Wi))", ext["eta_E_plus"][-1], 3 * eta_p / ((1 - 2 * Wi) * (1 + Wi)), rtol=1e-6)
@@ -579,6 +612,17 @@ for a_amp in (0.05, 0.1):
     cyc = cm.laos_shear(gm, a_amp, 4.0, n_cycles=20)
     I3.append(laos.harmonics(cyc["t"][:-1], cyc["strain"][:-1], cyc["stress"][:-1], omega=4.0)["I3_I1"])
 check(S, "Giesekus: I3/I1 grows as strain amplitude^2 at moderate amplitude (ratio for doubled amplitude)", "theory: 4", I3[1] / I3[0], 4.0, rtol=0.05)
+cyc_ep = cm.laos_shear(gm, 1.5, 4.0, n_cycles=20, points_per_cycle=256)
+che_full = laos.chebyshev(cyc_ep["t"], cyc_ep["strain"], cyc_ep["stress"], omega=4.0)
+che_trim = laos.chebyshev(cyc_ep["t"][:-1], cyc_ep["strain"][:-1], cyc_ep["stress"][:-1], omega=4.0)
+check(
+    S,
+    "periodic duplicate-endpoint deduplication: laos_shear with vs without [:-1] (abs. diff in S)",
+    "exact discrete Fourier orthogonality",
+    abs(che_full["S"] - che_trim["S"]),
+    0.0,
+    atol=1e-13,
+)
 
 # ------------------------------------------------------------------ 10. thixotropy, suspensions, extension, polymers, processing
 S = "Thixotropy, suspensions, extensional flow, polymers, processing"
@@ -645,7 +689,26 @@ sl = flows.slit_power_law(2.0, 0.4, 0.3, 2e-3, dp_per_L=5e4)
 check(S, "slit flow, power law: flow rate round trip (Q -> pressure gradient)", "inverse", flows.slit_power_law(2.0, 0.4, 0.3, 2e-3, Q=sl["Q"])["dp_per_L"], 5e4, rtol=1e-10)
 check(S, "Tanner swell of an inelastic Newtonian jet (N1 = 0)", "Nickell-Tanner-Caswell (1.13)", flows.tanner_swell(0.0, 1e4), 1.13, rtol=1e-12)
 dc_cav = flows.cavern_diameter(power=250.0, N=3.0, D=0.25, tau_y=20.0)
-check(S, "Solomon-Elson-Nienow mixing cavern torque balance (pi^2 N tau_y D_c^3 / 4 = P)", "exact", (np.pi**2) * 3.0 * 20.0 * (dc_cav**3) / 4.0, 250.0, rtol=1e-12)
+Rc_cav = 0.5 * dc_cav
+P_cav_quad = (
+    2.0
+    * np.pi
+    * 3.0
+    * integrate.quad(
+        lambda th: 2.0 * np.pi * (Rc_cav * np.sin(th)) * 20.0 * (Rc_cav**2 * np.sin(th)),
+        0.0,
+        np.pi,
+        epsrel=1e-13,
+    )[0]
+)
+check(
+    S,
+    "Solomon-Elson-Nienow-Pace spherical cavern: polar surface torque integral (pi^3 N tau_y D_c^3 / 4 = P)",
+    "polar surface quadrature",
+    P_cav_quad,
+    250.0,
+    rtol=1e-12,
+)
 
 
 def render_markdown() -> str:

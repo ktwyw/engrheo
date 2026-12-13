@@ -20,7 +20,13 @@ jobs:
       - name: Verify zero matplotlib/pandas coupling from /tmp
         working-directory: /tmp
         run: |
-          python -c "import sys, engrheo; assert engrheo.__version__ == '1.1.0'; assert 'matplotlib' not in sys.modules; assert 'pandas' not in sys.modules; r = engrheo.flows.pipe_hb(600, 45, 1.0, 0.0625, Q=30/3600); assert r['dp_per_L'] > 0; print('Minimal wheel verified:', r)"
+          python -c "import sys, engrheo; assert engrheo.__version__ == '1.2.0'; assert 'matplotlib' not in sys.modules; assert 'pandas' not in sys.modules; r = engrheo.flows.pipe_hb(600, 45, 1.0, 0.0625, Q=30/3600); assert r['dp_per_L'] > 0; print('Minimal wheel verified:', r)"
+          python -c "import engrheo; ok = False
+          try:
+              _ = engrheo.plotting
+          except ModuleNotFoundError:
+              ok = True
+          assert ok, 'Expected ModuleNotFoundError (not RecursionError) when matplotlib is absent'"
 
   verify:
     name: Verify (${{ matrix.os }}, Python ${{ matrix.python-version }})
@@ -43,7 +49,7 @@ jobs:
         env:
           MPLBACKEND: Agg
         run: pytest -q
-      - name: Verify 124-check validation report is 100% passing and in sync
+      - name: Verify 130-check validation report is 100% passing and in sync
         run: python docs/validate.py --check
       - name: Verify all 36 notebooks match canonical lesson generators
         run: python tools/build_all_notebooks.py --check

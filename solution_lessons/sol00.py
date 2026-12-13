@@ -9,7 +9,7 @@ CELLS = [
     setup_cell(["from engrheo import datasets, geometry, models"]),
     md(
         r"""
-## Exercise 1 — Transducer Low-Torque Audit
+## Exercise 1 — [Verify] Transducer Low-Torque Audit
 
 ### Engineering & Mathematical Strategy
 Every rotational transducer has a minimum reliable torque threshold $M_{\mathrm{min}}$ dictated by air-bearing residual drag, mechanical bearing friction, or motor-current resolution. For a cone-and-plate fixture of outer radius $R$ and cone angle $\beta$, substituting $M = M_{\mathrm{min}}$ into Eq. (0.2) establishes a fixed minimum measurable shear stress $\tau_{\mathrm{min}}(R)$ and a shear-rate-dependent apparent viscosity floor $\eta_{\mathrm{min}}(\dot\gamma; R)$:
@@ -55,7 +55,7 @@ In routine QC practice on a $1.0\ \mathrm{\mu N\cdot m}$ benchtop viscometer, po
 
 ---
 
-## Exercise 2 — Unit-Prefix & Column-Order Corruption Audit
+## Exercise 2 — [Diagnose] Unit-Prefix & Column-Order Corruption Audit
 
 ### Engineering & Mathematical Strategy
 When legacy scripts read CSV files using `np.loadtxt(..., delimiter=",", skiprows=3)`, all header metadata and column names are discarded, leaving an anonymous $N \times 4$ floating-point matrix. Suppose a vendor firmware update changes the four exported columns to rotational speed $N_{\mathrm{rpm}}$ — in $\mathrm{rev\cdot min^{-1}}$ — shear stress $\tau_{\mathrm{Pa}}$ — in $\mathrm{Pa}$ — apparent viscosity $\eta_{\mathrm{raw}}$ — in $\mathrm{mPa\cdot s} = \mathrm{cP}$ — and shaft torque $M_{\mathrm{raw}}$ — in $\mathrm{\mu N\cdot m}$.
@@ -102,11 +102,11 @@ assert np.isclose(torque_unit_factor, 1.0e6, rtol=1e-4)"""
     md(
         r"""
 ### Engineering Interpretation
-The automated audit recovers `eta_unit_factor = 1000.0` — identifying $\mathrm{mPa\cdot s}$ or $\mathrm{cP}$ relative to $\mathrm{Pa\cdot s}$ — and `torque_unit_factor = 1000000.0` — identifying $\mathrm{\mu N\cdot m}$ relative to $\mathrm{N\cdot m}$ — to better than $10^{-4}$ without relying on fragile string labels. Notice also why the median ratio (`np.median`) is strictly preferable to an arithmetic mean (`np.mean`) in automated data-ingestion pipelines: if two or three lowest-rate rows in a $30$-point sweep contain corrupted zero-clipped or negative noisy torques near $M_{\mathrm{min}}$, `np.mean` shifts away from an exact power of ten, whereas `np.median` locks onto the clean $10^3$ and $10^6$ prefix factors across the remaining $27$ interior points. Embedding these mechanical-identity assertions at the entry point of a plant LIMS or automated batch-release pipeline catches silent firmware export changes immediately, preventing $10^3$-fold viscosity misreporting.
+The automated audit recovers `eta_unit_factor = 1000.0` — identifying $\mathrm{mPa\cdot s}$ or $\mathrm{cP}$ relative to $\mathrm{Pa\cdot s}$ — and `torque_unit_factor = 1000000.6` [differing from exact $10^6$ by $6 \times 10^{-7}$ solely due to $5$-digit CSV rounding of the torque column] — identifying $\mathrm{\mu N\cdot m}$ relative to $\mathrm{N\cdot m}$ — to better than $10^{-6}$ without relying on fragile string labels. Notice also why the median ratio (`np.median`) is strictly preferable to an arithmetic mean (`np.mean`) in automated data-ingestion pipelines: if two or three lowest-rate rows in a $30$-point sweep contain corrupted zero-clipped or negative noisy torques near $M_{\mathrm{min}}$, `np.mean` shifts away from an exact power of ten, whereas `np.median` locks onto the clean $10^3$ and $10^6$ prefix factors across the remaining $27$ interior points. Embedding these mechanical-identity assertions at the entry point of a plant LIMS or automated batch-release pipeline catches silent firmware export changes immediately, preventing $10^3$-fold viscosity misreporting.
 
 ---
 
-## Exercise 3 — Piecewise Log-Log Interpolator & Grid-Refinement Convergence Study
+## Exercise 3 — [Extend] Piecewise Log-Log Interpolator & Grid-Refinement Convergence Study
 
 ### Engineering & Mathematical Strategy
 Let $X = \ln\dot\gamma$ and $Y(X) = \ln\eta(e^X)$. On a uniform logarithmic grid spanning five decades $([10^{-2}, 10^3]\ \mathrm{s^{-1}})$ with $N_{\mathrm{dec}}$ intervals per decade, the logarithmic step size is $h = \Delta(\ln\dot\gamma) = \ln(10) / N_{\mathrm{dec}}$. Piecewise linear interpolation of a twice-differentiable function $Y(X)$ across step width $h$ obeys the classical Taylor remainder bound:

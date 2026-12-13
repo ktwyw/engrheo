@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from ._common import as_1d
+from ._common import as_1d, check_finite
 
 X_NEWTONIAN = 0.7127        # Papageorgiou (1995) / McKinley & Tripathi (2000) viscocapillary similarity factor
 X_ELASTOCAPILLARY = 1.0     # Anna & McKinley (2001) uniform cylindrical elasto-capillary filament factor
@@ -27,16 +27,19 @@ C_NEWTONIAN = 0.1418        # D(t) = C_NEWTONIAN * (sigma / eta) * (t_c - t) = (
 
 def trouton_ratio(eta_E, eta):
     """Extensional viscosity divided by shear viscosity (``Tr = 3`` for Newtonian uniaxial extension, ``4`` planar)."""
+    check_finite(eta_E=eta_E, eta=eta)
+    e_e = np.asarray(eta_E, float)
     e_s = np.asarray(eta, float)
-    if np.any(e_s <= 0):
-        raise ValueError("Shear viscosity eta must be positive.")
-    out = np.asarray(eta_E, float) / e_s
+    if np.any(e_s <= 0) or np.any(e_e < 0):
+        raise ValueError("Require eta > 0 and non-negative extensional viscosity eta_E.")
+    out = e_e / e_s
     return float(out) if (np.ndim(eta_E) == 0 and np.ndim(eta) == 0) else out
 
 
 def newtonian_thinning(t, D0: float, sigma: float, eta: float):
     """Mid-filament diameter of a viscocapillary Newtonian filament (Papageorgiou 1995):
     ``D(t) = max(D0 - 0.1418 * (sigma / eta) * t, 0)``."""
+    check_finite(t=t, D0=D0, sigma=sigma, eta=eta)
     if D0 <= 0 or sigma <= 0 or eta <= 0:
         raise ValueError("Require positive D0, sigma, and eta.")
     t_arr = np.asarray(t, float)
@@ -59,6 +62,7 @@ def apparent_extensional_viscosity(
     Pass ``regime="newtonian"`` (default when ``X is None``, ``X = 0.7127``) for viscocapillary Newtonian necks
     or ``regime="elastocapillary"`` (``X = 1.0``, Anna & McKinley 2001) for cylindrical viscoelastic threads,
     or supply an explicit ``X > 0.5``."""
+    check_finite(sigma=sigma, X=X)
     if sigma <= 0:
         raise ValueError("Surface tension sigma must be positive.")
     if X is None:

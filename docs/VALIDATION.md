@@ -2,7 +2,7 @@
 
 Generated deterministically by `python docs/validate.py`; rerun in CI on every push with `--check`.
 
-**124 / 124 checks pass.**
+**130 / 130 checks pass.**
 
 
 ## Steady-shear models
@@ -60,6 +60,8 @@ Generated deterministically by `python docs/validate.py`; rerun in CI on every p
 | Couette simulation, Bingham fluid incl. partially sheared gap (max rel. error) | Reiner-Riwlin equation | 4.666267372e-13 | 0 | pass |
 | API power-law index n = 3.32 log10(theta600/theta300) for n = 0.6 | exact value | 0.5996517514 | 0.6 | pass |
 | cone-plate: uniform stress integrates back to the torque | numerical integration | 0.001 | 0.001 | pass |
+| Dzuy-Boger cylindrical vane (end_effects=True): side + end-cap surface torque integral | surface quadrature | 85 | 85 | pass |
+| Dzuy-Boger cylindrical vane (end_effects=False): side-surface torque balance | exact 2 M / (pi D^2 H) | 85 | 85 | pass |
 
 ## Pipe flow
 
@@ -92,10 +94,10 @@ Generated deterministically by `python docs/validate.py`; rerun in CI on every p
 | zero-shear viscosity = integral of G(t) | numerical integration | 1850 | 1850 | pass |
 | steady-state compliance = integral of t G(t) / eta0^2 | numerical integration | 0.0003103140979 | 0.0003103140979 | pass |
 | Maxwell element at omega tau = 1: G' = G'' = G/2 | exact | 5000 | 5000 | pass |
-| creep from relaxation (interconversion), Maxwell: max rel. error | exact J(t) = 1/G + t/eta | 2.749302253e-07 | 0 | pass |
-| creep from relaxation, standard linear solid: max rel. error | exact (retardation time) | 3.649251712e-06 | 0 | pass |
+| creep from relaxation (interconversion), Maxwell: max rel. error | exact J(t) = 1/G + t/eta | 1.261893728e-07 | 0 | pass |
+| creep from relaxation, standard linear solid: max rel. error | exact (retardation time) | 3.625082608e-06 | 0 | pass |
 | creep of a wide 7-mode spectrum (9 decades of relaxation times) at long times | exact Je0 + t/eta0 | 0.0006278532196 | 0.0006278535143 | pass |
-| ... same with a generic G(t) function (numerical cumulative integral) | exact Je0 + t/eta0 | 0.0006278529825 | 0.0006278535143 | pass |
+| ... same with a generic G(t) function (numerical cumulative integral) | exact Je0 + t/eta0 | 0.0006278531188 | 0.0006278535143 | pass |
 | Boltzmann superposition, start-up at constant rate (Maxwell): max rel. error | exact eta rate (1 - exp(-t/tau)) | 2.604166347e-07 | 0 | pass |
 | spectrum fit on the true relaxation times: recovered moduli g_i (max rel. error) | exact | 5.551115123e-16 | 0 | pass |
 | spectrum fit to 2 % noisy data (free grid): rms relative misfit reaches the noise level | noise level 0.02 | 0.02084787645 | 0.02 | pass |
@@ -124,13 +126,16 @@ Generated deterministically by `python docs/validate.py`; rerun in CI on every p
 | WLF fit to the recovered shift factors (5 points/decade): C1 | 8.86 | 8.846352748 | 8.86 | pass |
 | ... C2 | 101.6 K | 101.4793524 | 101.6 | pass |
 | Arrhenius activation energy from exact shift factors | 45 kJ/mol | 45000 | 45000 | pass |
+| Vogel-Fulcher-Tammann (VFT) fit to synthetic viscosity sweep: B | exact 1100 K | 1100 | 1100 | pass |
+| ... recovered Vogel singularity temperature T0 | exact 160 K | 160 | 160 | pass |
 
 ## Nonlinear viscoelastic models
 
 | Check | Reference | engrheo | Expected | Result |
 |---|---|---|---|:-:|
-| UCM start-up shear stress (max rel. error) | exact eta rate (1 - exp(-t/lam)) | 8.278489005e-12 | 0 | pass |
-| UCM start-up first normal-stress difference (max rel. error) | exact | 3.564082363e-11 | 0 | pass |
+| UCM start-up shear stress (max rel. error) | exact eta rate (1 - exp(-t/lam)) | 1.125499693e-11 | 0 | pass |
+| UCM start-up first normal-stress difference (max rel. error) | exact | 5.381139978e-11 | 0 | pass |
+| UCM start-up shear on positive-only log time grid (t[0] > 0): integrates from rest at t = 0 | exact eta rate (1 - exp(-t/lam)) | 2.957878387e-11 | 0 | pass |
 | UCM steady extensional viscosity at Wi = 0.1 (diverges at 0.5) | exact 3 eta/((1 - 2Wi)(1 + Wi)) | 340.9090909 | 340.9090909 | pass |
 | UCM steady extensional viscosity at Wi = 0.3 (diverges at 0.5) | exact 3 eta/((1 - 2Wi)(1 + Wi)) | 576.9230769 | 576.9230769 | pass |
 | UCM steady extensional viscosity at Wi = 0.45 (diverges at 0.5) | exact 3 eta/((1 - 2Wi)(1 + Wi)) | 2068.965517 | 2068.965517 | pass |
@@ -140,8 +145,8 @@ Generated deterministically by `python docs/validate.py`; rerun in CI on every p
 | PTT (linear, xi = 0) steady shear viscosity: f^3 - f^2 = 2 eps Wi^2, eta = eta_p/f | exact cubic | 60.37885186 | 60.37885186 | pass |
 | PTT (exponential, xi = 0) steady shear viscosity: f^2 ln(f) = 2 eps Wi^2, eta = eta_p/f | exact transcendental | 56.40337134 | 56.40337134 | pass |
 | Giesekus at small strain amplitude: G' = Maxwell G' (linear limit) | linear viscoelasticity | 159.999969 | 160 | pass |
-| ... G'' | linear viscoelasticity | 80.00000195 | 80 | pass |
-| High-De LAOS (De = 100, auto n_cycles): G'' matches exact Maxwell limit | linear viscoelasticity | 0.1999799759 | 0.199980002 | pass |
+| ... G'' | linear viscoelasticity | 80.00000194 | 80 | pass |
+| High-De LAOS (De = 100, auto n_cycles): G'' matches exact Maxwell limit | linear viscoelasticity | 0.1999799722 | 0.199980002 | pass |
 
 ## Large-amplitude oscillatory shear
 
@@ -153,7 +158,8 @@ Generated deterministically by `python docs/validate.py`; rerun in CI on every p
 | phase-shifted strain (phi_0 = 0.63 rad): invariant stiffening ratio S | exact | 0.4897959184 | 0.4897959184 | pass |
 | harmonic moduli from a synthetic stress: G_3' | exact (-4 Pa) | -4 | -4 | pass |
 | ... G_3'' | exact (1.5 Pa) | 1.5 | 1.5 | pass |
-| Giesekus: I3/I1 grows as strain amplitude^2 at moderate amplitude (ratio for doubled amplitude) | theory: 4 | 3.995199844 | 4 | pass |
+| Giesekus: I3/I1 grows as strain amplitude^2 at moderate amplitude (ratio for doubled amplitude) | theory: 4 | 3.995199824 | 4 | pass |
+| periodic duplicate-endpoint deduplication: laos_shear with vs without [:-1] (abs. diff in S) | exact discrete Fourier orthogonality | 0 | 0 | pass |
 
 ## Thixotropy, suspensions, extensional flow, polymers, processing
 
@@ -177,4 +183,4 @@ Generated deterministically by `python docs/validate.py`; rerun in CI on every p
 | slit flow, n = 1: Q = W H^3 (dP/L) / (12 mu) | exact | 2e-05 | 2e-05 | pass |
 | slit flow, power law: flow rate round trip (Q -> pressure gradient) | inverse | 50000 | 50000 | pass |
 | Tanner swell of an inelastic Newtonian jet (N1 = 0) | Nickell-Tanner-Caswell (1.13) | 1.13 | 1.13 | pass |
-| Solomon-Elson-Nienow mixing cavern torque balance (pi^2 N tau_y D_c^3 / 4 = P) | exact | 250 | 250 | pass |
+| Solomon-Elson-Nienow-Pace spherical cavern: polar surface torque integral (pi^3 N tau_y D_c^3 / 4 = P) | polar surface quadrature | 250 | 250 | pass |

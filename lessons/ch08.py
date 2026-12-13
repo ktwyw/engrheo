@@ -13,7 +13,7 @@ CELLS = [
 
 Small-amplitude oscillatory shear (SAOS) is the workhorse nondestructive probe of modern industrial rheology laboratories. Why do formulators and polymer engineers run oscillatory sweeps far more often than steady rotational flow curves? In steady unidirectional shear, accumulated strain $\gamma(t) = \dot\gamma t$ grows without bound: fragile emulsion networks tear apart within seconds, and entangled polymer melts suffer **edge fracture** (free-surface meniscus roll-in driven by second normal stress differences) at shear rates as low as $1$ to $5\ \mathrm{s^{-1}}$ in cone-and-plate fixtures. By contrast, oscillating the upper plate sinusoidally at a tiny strain amplitude $\gamma(t) = \gamma_0 \sin(\omega t)$ [typically $\gamma_0 \sim 0.05\%$ to $1\%$] wiggles molecules and colloidal bonds gently around equilibrium without rupturing the microstructure.
 
-Decomposing the resulting periodic shear stress into an **elastic storage modulus** $G'(\omega)$ (in phase with strain $\gamma$ units) and a **viscous loss modulus** $G''(\omega)$ (in phase with strain rate $\dot\gamma$ units) powers four essential plant and R&D workflows:
+Decomposing the resulting periodic shear stress into an **elastic storage modulus** $G'(\omega)$ [in phase with strain $\gamma$] and a **viscous loss modulus** $G''(\omega)$ [in phase with strain rate $\dot\gamma$] powers four essential plant and R&D workflows:
 
 1. **Formulation stability & dispensing yield via amplitude sweeps:** Sweeping strain amplitude $\gamma_0$ at fixed angular frequency $\omega$ on a cosmetic skin cream, solder paste, or ceramic ink identifies both the nondestructive **linear viscoelastic plateau limit** $\gamma_{\mathrm{LVE}}$ [certifying shelf-storage network stiffness $G_0'$] and the **oscillatory yield / flow crossover** [$G' = G''$, quantifying the strain and stress needed to fluidize the product through a pump nozzle].
 2. **Incoming resin lot qualification via frequency-sweep crossovers:** Inside the safe LVE strain limit [$\gamma_0 < \gamma_{\mathrm{LVE}}$], sweeping $\omega$ across an incoming batch of polyethylene or polystyrene locates the terminal-to-rubbery crossover point $(\omega_c, G_c)$: horizontal shifts in $\omega_c$ immediately flag lot-to-lot drift in weight-average molar mass $M_w$, while vertical shifts in $G_c$ flag changes in polydispersity [$M_w / M_n$].
@@ -33,9 +33,9 @@ By the end of this chapter, you will be able to:
 
 ### 2.1 Harmonic Stress Decomposition, Energy Dissipation, and Terminal Scaling
 
-Impose a sinusoidal shear strain $\gamma(t) = \gamma_0 \sin(\omega t)$ at angular frequency $\omega = 2\pi f$ (in $\mathrm{rad/s}$, where $f$ is cyclic frequency in $\mathrm{Hz}$ units), so the instantaneous shear rate is $\dot\gamma(t) = d\gamma/dt = \gamma_0 \omega \cos(\omega t)$. Inside the linear viscoelastic regime, time-translation invariance guarantees that once initial startup transients decay, the steady-periodic shear stress oscillates purely at the *same* fundamental frequency $\omega$, shifted ahead in phase by angle $\delta(\omega) \in [0, \pi/2]$ (Ferry 1980, Ch. 2; Mezger 2020, Ch. 8). Expanding $\sin(\omega t + \delta) = \cos\delta \sin(\omega t) + \sin\delta \cos(\omega t)$ splits stress uniquely into an in-phase elastic wave and a quadrature [$90^{\circ}$-leading] viscous wave:
+Impose a sinusoidal shear strain $\gamma(t) = \gamma_0 \sin(\omega t)$ at angular frequency $\omega = 2\pi f$ [in $\mathrm{rad/s}$, where $f$ is cyclic frequency in $\mathrm{Hz}$], so the instantaneous shear rate is $\dot\gamma(t) = d\gamma/dt = \gamma_0 \omega \cos(\omega t)$. Inside the linear viscoelastic regime, time-translation invariance guarantees that once initial startup transients decay, the steady-periodic shear stress oscillates purely at the *same* fundamental frequency $\omega$, shifted ahead in phase by angle $\delta(\omega) \in [0, \pi/2]$ (Ferry 1980, Ch. 2; Mezger 2020, Ch. 8). Expanding $\sin(\omega t + \delta) = \cos\delta \sin(\omega t) + \sin\delta \cos(\omega t)$ splits stress uniquely into an in-phase elastic wave and a quadrature [$90^{\circ}$-leading] viscous wave:
 
-$$\tau(t) = \tau_0 \sin(\omega t + \delta) = \gamma_0 \left[G'(\omega)\sin(\omega t) + G''(\omega)\cos(\omega t)\right], \qquad \tan\delta(\omega) = \frac{G''(\omega)}{G'(\omega)} \tag{8.1}$$
+$$\tau(t) = \tau_0 \sin(\omega t + \delta) = \gamma_0 \left[G'(\omega)\sin(\omega t) + G''(\omega)\cos(\omega t)\right], \qquad \tan\delta(\omega) = \frac{G''(\omega)}{G'(\omega)} \tag{8.1a}$$
 
 where $G'(\omega) \equiv (\tau_0 / \gamma_0)\cos\delta$ is the **storage modulus** and $G''(\omega) \equiv (\tau_0 / \gamma_0)\sin\delta$ is the **loss modulus**. Two canonical benchmarks bound $\delta$:
 - **Ideal Hookean solid (**$\tau = G\gamma$**):** Stress peaks simultaneously with peak strain [$\delta = 0^{\circ}$, $G' = G$, $G'' = 0$, $\tan\delta = 0$].
@@ -49,7 +49,7 @@ The $G'$ contribution stores elastic energy during quarter-cycles $1$ and $3$ an
 
 Pythagorean combination of $G'$ and $G''$ defines the **complex shear modulus magnitude** $\lvert G^{\ast}(\omega)\rvert$ [from $G^{\ast} = G' + i G''$] and **complex dynamic viscosity magnitude** $\lvert \eta^{\ast}(\omega)\rvert$ [from $\eta^{\ast} = G^{\ast} / (i\omega) = \eta' - i\eta''$ with $\eta' = G''/\omega$ and $\eta'' = G'/\omega$]:
 
-$$\lvert G^{\ast}(\omega)\rvert = \sqrt{G'(\omega)^2 + G''(\omega)^2} = \frac{\tau_0}{\gamma_0}, \qquad \lvert \eta^{\ast}(\omega)\rvert = \frac{\lvert G^{\ast}(\omega)\rvert}{\omega} = \sqrt{\eta'(\omega)^2 + \eta''(\omega)^2} \tag{8.2}$$
+$$\lvert G^{\ast}(\omega)\rvert = \sqrt{G'(\omega)^2 + G''(\omega)^2} = \frac{\tau_0}{\gamma_0}, \qquad \lvert \eta^{\ast}(\omega)\rvert = \frac{\lvert G^{\ast}(\omega)\rvert}{\omega} = \sqrt{\eta'(\omega)^2 + \eta''(\omega)^2} \tag{8.2a}$$
 
 Substituting the Prony relaxation kernel Eq. (7.2) with $G_e = 0$ into Boltzmann's integral Eq. (7.1) for $\dot\gamma(t') = \gamma_0\omega\cos(\omega t')$ yields the exact multi-mode dynamic moduli:
 
@@ -67,7 +67,7 @@ Most modern industrial benchtop rheometers are single-head **combined motor-tran
 
 $$G_{\mathrm{uncorr}}'(\omega) = G_{\mathrm{sample}}'(\omega) - I k_g \omega^2, \qquad \delta_{\mathrm{raw}}(\omega) = \operatorname{atan2}\left(G_{\mathrm{sample}}''(\omega),\ G_{\mathrm{sample}}'(\omega) - I k_g \omega^2\right) \tag{8.3}$$
 
-where $I$ (in $\mathrm{kg\cdot m^2}$ units) is the combined motor-plus-tool moment of inertia and $k_g = F_{\gamma} / F_{\tau}$ (in $\mathrm{m^{-3}}$, e.g., $2 / (\pi R^3 h)$ for parallel plates or $3\alpha / (2\pi R^3)$ depending on tool factor convention; specifically $\tau / \gamma = k_g M / \theta$ units) converts rotational stiffness $M/\theta$ into shear modulus. Notice what happens when testing low-viscosity solutions, precursors, or soft gels at high $\omega$: once $I k_g \omega^2 > G_{\mathrm{sample}}'$, the net in-phase stiffness turns negative and the **raw uncorrected phase angle** $\delta_{\mathrm{raw}}$ crosses past $90^{\circ}$ toward $180^{\circ}$. Even though instrument firmware subtracts a pre-calibrated $I_{\mathrm{cal}} k_g \omega^2$, air-bearing temperature drift or sample clamping leaves a tiny residual error $\Delta(I k_g)$ of $0.2\%$ to $2\%$. Once $\delta_{\mathrm{raw}} > 175^{\circ}$, inertial torque exceeds viscous sample torque by more than $\cot(5^{\circ}) \approx 11.4\times$ and swamps $G_{\mathrm{sample}}'$ by orders of magnitude, causing firmware-corrected $G'$ to veer upward falsely as $\omega^2$ or plunge negative and vanish from log-log plots. Always audit $\delta_{\mathrm{raw}}$ and discard high-frequency points above $175^{\circ}$ (or $170^{\circ}$ for conservative QA).
+where $I$ [in $\mathrm{kg\cdot m^2}$] is the combined motor-plus-tool moment of inertia and $k_g = F_{\tau} / F_{\gamma}$ [in $\mathrm{m^{-3}}$; specifically $2h / (\pi R^4)$ for parallel plates of gap $h$ or $3\beta / (2\pi R^3)$ for a cone-and-plate of cone angle $\beta$, so $\tau / \gamma = k_g M / \theta$] converts rotational stiffness $M/\theta$ into shear modulus. Notice what happens when testing low-viscosity solutions, precursors, or soft gels at high $\omega$: once $I k_g \omega^2 > G_{\mathrm{sample}}'$, the net in-phase stiffness turns negative and the **raw uncorrected phase angle** $\delta_{\mathrm{raw}}$ crosses past $90^{\circ}$ toward $180^{\circ}$. Even though instrument firmware subtracts a pre-calibrated $I_{\mathrm{cal}} k_g \omega^2$, air-bearing temperature drift or sample clamping leaves a tiny residual error $\Delta(I k_g)$ of $0.2\%$ to $2\%$. Once $\delta_{\mathrm{raw}} > 175^{\circ}$, inertial torque exceeds viscous sample torque by more than $\cot(5^{\circ}) \approx 11.4\times$ and swamps $G_{\mathrm{sample}}'$ by orders of magnitude, causing firmware-corrected $G'$ to veer upward falsely as $\omega^2$ or plunge negative and vanish from log-log plots. Always audit $\delta_{\mathrm{raw}}$ and discard high-frequency points above $175^{\circ}$ (or $170^{\circ}$ for conservative QA).
 
 ### 2.3 Winter-Chambon Critical Gelation Scaling
 
@@ -77,7 +77,7 @@ Consider a liquid thermoset resin, silicone sealant, or globular protein solutio
 
 $$G(t_{\mathrm{age}}; t_{\mathrm{gel}}) = S t_{\mathrm{age}}^{-n}, \qquad 0 < n < 1 \tag{8.4}$$
 
-where $t_{\mathrm{age}}$ is relaxation lag time, $n \in (0, 1)$ is the **critical relaxation exponent** reflecting fractal cluster stiffness, and $S$ (in fractional SI units $\mathrm{Pa\cdot s^n}$ units) is the **critical gel strength**. Evaluating the Fourier integral of Eq. (8.4) via Euler's Gamma function $\Gamma(1 - n) = \int_0^{\infty} u^{-n} e^{-u} du$ yields exact power-law storage and loss moduli across all low-to-moderate frequencies at $t = t_{\mathrm{gel}}$:
+where $t_{\mathrm{age}}$ is relaxation lag time, $n \in (0, 1)$ is the **critical relaxation exponent** reflecting fractal cluster stiffness, and $S$ [in fractional SI units $\mathrm{Pa\cdot s^n}$] is the **critical gel strength**. Evaluating the Fourier integral of Eq. (8.4) via Euler's Gamma function $\Gamma(1 - n) = \int_0^{\infty} u^{-n} e^{-u} du$ yields exact power-law storage and loss moduli across all low-to-moderate frequencies at $t = t_{\mathrm{gel}}$:
 
 $$G'(\omega, t_{\mathrm{gel}}) = \Gamma(1 - n)\cos\left(\frac{n\pi}{2}\right) S \omega^n, \qquad G''(\omega, t_{\mathrm{gel}}) = \Gamma(1 - n)\sin\left(\frac{n\pi}{2}\right) S \omega^n, \qquad \tan\delta(\omega, t_{\mathrm{gel}}) = \tan\left(\frac{n\pi}{2}\right) \tag{8.5}$$
 
@@ -87,7 +87,7 @@ Inspect the third equation in Eq. (8.5) carefully—it is one of the most action
 
 ### 2.4 The Empirical Cox-Merz Rule: Success Domain vs. Failure Modes
 
-For homogeneous linear and moderately branched polymer melts and concentrated polymer solutions, **Cox & Merz (1958)** established a remarkably useful empirical correspondence between linear SAOS complex viscosity magnitude $\lvert \eta^{\ast}(\omega)\rvert$ (in $\mathrm{Pa\cdot s}$, measured at $\omega$ in $\mathrm{rad/s}$ units) and nonlinear steady-shear viscosity $\eta(\dot\gamma)$ (in $\mathrm{Pa\cdot s}$, measured at $\dot\gamma$ in $\mathrm{s^{-1}}$ units):
+For homogeneous linear and moderately branched polymer melts and concentrated polymer solutions, **Cox & Merz (1958)** established a remarkably useful empirical correspondence between linear SAOS complex viscosity magnitude $\lvert \eta^{\ast}(\omega)\rvert$ [in $\mathrm{Pa\cdot s}$, measured at $\omega$ in $\mathrm{rad/s}$] and nonlinear steady-shear viscosity $\eta(\dot\gamma)$ [in $\mathrm{Pa\cdot s}$, measured at $\dot\gamma$ in $\mathrm{s^{-1}}$]:
 
 $$\eta(\dot\gamma) \approx \left.\lvert \eta^{\ast}(\omega)\rvert\right|_{\omega = \dot\gamma} \tag{8.6}$$
 
@@ -253,11 +253,11 @@ ax1.plot(
     ms=3.5,
     mfc="none",
     mec=COLORS["ink"],
-    label="observations",
+    label="Observations",
 )
-ax1.plot(t_fine, tau_total_clean, "-", color=COLORS["cobalt"], lw=1.7, label=r"fundamental $\tau - c_{\tau}$")
-ax1.plot(t_fine, tau_elastic, "--", color=COLORS["cerulean"], lw=1.3, label=r"elastic $\gamma_0 G'$")
-ax1.plot(t_fine, tau_viscous, ":", color=COLORS["crimson"], lw=1.4, label=r"viscous $\gamma_0 G''$")
+ax1.plot(t_fine, tau_total_clean, "-", color=COLORS["cobalt"], lw=1.7, label=r"Fundamental $\tau - c_{\tau}$")
+ax1.plot(t_fine, tau_elastic, "--", color=COLORS["cerulean"], lw=1.3, label=r"Elastic $\gamma_0 G'$")
+ax1.plot(t_fine, tau_viscous, ":", color=COLORS["crimson"], lw=1.4, label=r"Viscous $\gamma_0 G''$")
 ax1.set(
     xlabel="Time $t$ (s)",
     ylabel=r"Centered shear stress $\tau - c_{\tau}$ (Pa)",
@@ -267,10 +267,10 @@ ax1.set(
 ax1.legend(loc="upper center", ncol=2, fontsize=6.9, columnspacing=1.0, handletextpad=0.4)
 panel_label(ax1, "(a)", "Harmonic stress decomposition")
 
-ax2.loglog(gamma_amp * 100.0, Gp_cream, "o-", mfc="none", color=COLORS["cobalt"], ms=4.0, label=r"storage $G'$")
-ax2.loglog(gamma_amp * 100.0, Gpp_cream, "s-", mfc="none", color=COLORS["crimson"], ms=4.0, label=r"loss $G''$")
+ax2.loglog(gamma_amp * 100.0, Gp_cream, "o-", mfc="none", color=COLORS["cobalt"], ms=4.0, label=r"Storage $G'$")
+ax2.loglog(gamma_amp * 100.0, Gpp_cream, "s-", mfc="none", color=COLORS["crimson"], ms=4.0, label=r"Loss $G''$")
 ax2.axvline(gamma_lve * 100.0, color=COLORS["ink"], ls=":", lw=1.2, label=f"LVE ({gamma_lve*100:.2f} %)")
-ax2.axvline(flow_pt[0] * 100.0, color=COLORS["carmine"], ls="--", lw=1.2, label=f"flow ({flow_pt[0]*100:.1f} %)")
+ax2.axvline(flow_pt[0] * 100.0, color=COLORS["carmine"], ls="--", lw=1.2, label=f"Flow ({flow_pt[0]*100:.1f} %)")
 ax2.set(
     xlabel=r"Strain amplitude $\gamma_0$ (%)",
     ylabel=r"Dynamic moduli $G',\ G''$ (Pa)",
@@ -339,17 +339,17 @@ ax1.axvline(cx_10[0], color=COLORS["crimson"], ls=":", lw=1.2, label=f"$G'=G''$:
 ax1.axhline(1.0, color=COLORS["muted"], ls=":", lw=0.8)
 ax1.set(
     xlabel="Curing time $t$ (min)",
-    ylabel=r"Loss tangent $\tan\delta = G''/G'$ (-)",
+    ylabel=r"Loss tangent $\tan\delta = G''/G'$ ($-$)",
     xlim=(-2.0, 62.0),
     ylim=(1.5e-2, 35.0),
 )
 ax1.legend(loc="lower left", fontsize=6.6, handlelength=1.4, handletextpad=0.35)
 panel_label(ax1, "(a)", "Multi-frequency loss tangent")
 
-ax2.loglog(omegas_gel, Gp_at_tgel, "o", mfc="none", mec=COLORS["cobalt"], mew=1.3, ms=5.5, label=r"interpolated $G'(t_{\mathrm{gel}})$")
-ax2.loglog(omegas_gel, Gpp_at_tgel, "s", mfc="none", mec=COLORS["crimson"], mew=1.3, ms=5.5, label=r"interpolated $G''(t_{\mathrm{gel}})$")
-ax2.loglog(w_dense, Gp_wc_curve, "-", color=COLORS["cobalt"], lw=1.5, label=r"Winter-Chambon $G' \propto \omega^n$")
-ax2.loglog(w_dense, Gpp_wc_curve, "--", color=COLORS["crimson"], lw=1.5, label=r"Winter-Chambon $G'' \propto \omega^n$")
+ax2.loglog(omegas_gel, Gp_at_tgel, "o", mfc="none", mec=COLORS["cobalt"], mew=1.3, ms=5.5, label=r"Interpolated $G'(t_{\mathrm{gel}})$")
+ax2.loglog(omegas_gel, Gpp_at_tgel, "s", mfc="none", mec=COLORS["crimson"], mew=1.3, ms=5.5, label=r"Interpolated $G''(t_{\mathrm{gel}})$")
+ax2.loglog(w_dense, Gp_wc_curve, "-", color=COLORS["cobalt"], lw=1.5, label=r"Winter–Chambon $G' \propto \omega^n$")
+ax2.loglog(w_dense, Gpp_wc_curve, "--", color=COLORS["crimson"], lw=1.5, label=r"Winter–Chambon $G'' \propto \omega^n$")
 slope_triangle(ax2, 3.0, 1.15, slope=wc["n"], width_decades=0.5, label=f"$n = {wc['n']:.2f}$", above=False, color=COLORS["ink"])
 ax2.set(
     xlabel=r"Angular frequency $\omega$ (rad/s)",
@@ -417,11 +417,11 @@ valid_cm = cm_ratio[np.isfinite(cm_ratio)]
 
 fig, (ax1, ax2) = figure(1, 2, width=7.6, height=3.3)
 
-ax1.loglog(wr_ps, Gp_ps, "o", mfc="none", mec=COLORS["cobalt"], ms=3.5, label=r"master $G'$")
-ax1.loglog(wr_ps, Gpp_ps, "s", mfc="none", mec=COLORS["crimson"], ms=3.5, label=r"master $G''$")
-ax1.loglog([cx_ps[0]], [cx_ps[1]], "*", color=COLORS["ink"], ms=10.0, label=f"crossover ({cx_ps[0]:.2f} rad/s)")
-slope_triangle(ax1, 2.0e-4, 8.0e3, slope=1.0, width_decades=0.55, label="slope 1", above=True, color=COLORS["crimson"])
-slope_triangle(ax1, 1.2e-3, 4.0, slope=2.0, width_decades=0.55, label="slope 2", above=False, color=COLORS["cobalt"])
+ax1.loglog(wr_ps, Gp_ps, "o", mfc="none", mec=COLORS["cobalt"], ms=3.5, label=r"Master $G'$")
+ax1.loglog(wr_ps, Gpp_ps, "s", mfc="none", mec=COLORS["crimson"], ms=3.5, label=r"Master $G''$")
+ax1.loglog([cx_ps[0]], [cx_ps[1]], "*", color=COLORS["ink"], ms=10.0, label=f"Crossover ({cx_ps[0]:.2f} rad/s)")
+slope_triangle(ax1, 2.0e-4, 8.0e3, slope=1.0, width_decades=0.55, label="Slope 1", above=True, color=COLORS["crimson"])
+slope_triangle(ax1, 1.2e-3, 4.0, slope=2.0, width_decades=0.55, label="Slope 2", above=False, color=COLORS["cobalt"])
 ax1.set(
     xlabel=r"Reduced frequency $a_T \omega$ (rad/s) at $170\ ^{\circ}\mathrm{C}$",
     ylabel=r"Dynamic moduli $G',\ G''$ (Pa)",
@@ -448,18 +448,18 @@ ax2.loglog(
     mec=COLORS["crimson"],
     mew=1.2,
     ms=5.0,
-    label=r"steady shear $\eta(\dot{\gamma})$",
+    label=r"Steady shear $\eta(\dot{\gamma})$",
 )
 ax2.set(
     xlabel=r"Frequency $\omega$ (rad/s) or shear rate $\dot{\gamma}$ ($\mathrm{s^{-1}}$)",
-    ylabel=r"Viscosity $\eta,\ |\eta^{\ast}|$ (Pa$\cdot$s)",
+    ylabel=r"Viscosity $\eta,\ |\eta^{\ast}|$ ($\mathrm{Pa\cdot s}$)",
     ylim=(0.08, 6.8),
 )
 ax2.set_yticks([0.1, 0.2, 0.5, 1, 2, 5])
 ax2.yaxis.set_major_formatter(FormatStrFormatter("%g"))
 ax2.yaxis.set_minor_formatter(NullFormatter())
 ax2.legend(loc="lower left", fontsize=7.5)
-panel_label(ax2, "(b)", "Cox-Merz viscosity overlay")
+panel_label(ax2, "(b)", "Cox–Merz viscosity overlay")
 
 show_figure(fig, "ch08_master_cox_merz")
 
@@ -507,18 +507,21 @@ Consolidate two high-leverage diagnostic rules linking SAOS curves directly to m
 <summary><b>Self-Check Question 1:</b> Why would applying the Cox-Merz rule Eq. (8.6) to the cosmetic cream of Figure 8.1(b) at $f = 1.0\ \mathrm{Hz}$ [$\omega = 6.28\ \mathrm{rad/s}$, $\gamma_0 = 0.1\% < \gamma_{\mathrm{LVE}}$] grossly mispredict its steady pipe-pumping viscosity at wall shear rate $\dot\gamma = 6.28\ \mathrm{s^{-1}}$?</summary>
 
 **Answer:** At $\gamma_0 = 0.1\%$ inside the LVE plateau, SAOS probes the *unbroken* solid-like emulsion network where $G' \approx 2000\ \mathrm{Pa}$ and $G'' \approx 405\ \mathrm{Pa}$ [$\lvert G^{\ast}\rvert \approx 2041\ \mathrm{Pa}$], yielding complex viscosity $\lvert \eta^{\ast}(6.28\ \mathrm{rad/s})\rvert = 2041 / 6.28 \approx 325\ \mathrm{Pa\cdot s}$. Inside a pipe flowing steadily at $\dot\gamma = 6.28\ \mathrm{s^{-1}}$, shear strain exceeds the $5.2\%$ flow point within $8\ \mathrm{ms}$ and continuously shears apart droplet flocs; steady apparent viscosity $\tau(\dot\gamma)/\dot\gamma$ is typically $5\times$ to $20\times$ lower than $\lvert \eta^{\ast}\rvert$. Sizing a transfer line from $\lvert \eta^{\ast}\rvert$ on a yield-stress emulsion severely overestimates friction loss.
+
 </details>
 
 <details>
 <summary><b>Self-Check Question 2:</b> During a frequency sweep on a low-viscosity $30\ \mathrm{mPa\cdot s}$ hydrogel precursor in a stress-controlled CMT rheometer, $G'(\omega)$ follows clean terminal slope $2$ up to $25\ \mathrm{rad/s}$ and then abruptly drops negative and disappears from the log-log plot at $40\ \mathrm{rad/s}$, where exported $\delta_{\mathrm{raw}} = 177.8^{\circ}$. Did the precursor chemically degrade during the sweep?</summary>
 
 **Answer:** **No.** By Eq. (8.3), $G_{\mathrm{uncorr}}'(\omega) = G_{\mathrm{sample}}'(\omega) - I k_g \omega^2$. At $\delta_{\mathrm{raw}} = 177.8^{\circ}$ [$2.2^{\circ}$ shy of $180^{\circ}$], spindle inertial stiffness $I k_g \omega^2$ is more than $\cot(2.2^{\circ}) \approx 26$ times larger than viscous loss $G''$ and hundreds of times larger than the tiny elastic modulus $G_{\mathrm{sample}}'$. Even a sub-percent positive residual error in the instrument's air-bearing inertia calibration $\Delta(I k_g)\omega^2$ exceeds $G_{\mathrm{sample}}'$ above $30\ \mathrm{rad/s}$, driving firmware-reported $G'$ negative so Matplotlib omits those points on logarithmic axes. Truncate data where $\delta_{\mathrm{raw}} > 175^{\circ}$, switch to a lighter small-diameter acrylic/titanium tool, or run high-frequency sweeps on a separate-motor-transducer (SMT) rheometer where the lower torque transducer does not accelerate.
+
 </details>
 
 <details>
 <summary><b>Self-Check Question 3:</b> Quality control compares $190\ ^{\circ}\mathrm{C}$ LVE frequency sweeps on two incoming lots of linear polypropylene homopolymer. Lot A exhibits crossover $(\omega_c = 12.0\ \mathrm{rad/s},\ G_c = 3.8\times 10^4\ \mathrm{Pa})$, whereas Lot B exhibits crossover $(\omega_c = 4.2\ \mathrm{rad/s},\ G_c = 2.4\times 10^4\ \mathrm{Pa})$. How does Lot B differ molecularly from Lot A, and how will Lot B behave differently on a film extrusion line?</summary>
 
 **Answer:** Lot B shifted **left** to a $2.86\times$ lower crossover frequency [$\tau_c = 1/\omega_c$ increased from $0.083\ \mathrm{s}$ to $0.238\ \mathrm{s}$] *and* shifted **downward** in crossover modulus $G_c$ by $37\%$ [$24\ \mathrm{kPa}$ vs. $38\ \mathrm{kPa}$]. Because $\omega_c \propto M_w^{-3.4}$, the lower $\omega_c$ indicates that Lot B has a higher weight-average molar mass $M_w$ (by roughly $2.86^{1/3.4} \approx 1.36\times$, or $+36\%$ higher $M_w$ and $\sim 2.9\times$ higher zero-shear viscosity), while the depressed $G_c$ indicates a **broader molar-mass distribution** (higher polydispersity $M_w / M_n$, typically caused by a high-molar-mass tail). On the film extruder, Lot B will generate higher die head pressure at low rates, shear-thin earlier [at lower shear rates near $4\ \mathrm{s^{-1}}$], and exhibit substantially larger extrudate die swell and melt elasticity [$J_e^0 \propto 1/G_c$].
+
 </details>
 """
     ),

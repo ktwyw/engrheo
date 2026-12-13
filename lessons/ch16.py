@@ -38,11 +38,11 @@ $$\dot\gamma_{\mathrm{avg}} = k_s N, \qquad Re_{\mathrm{MO}} = \frac{\rho N D^2}
 
 where $k_s \approx 10 - 13$ for turbines. Inside a power-law thinning region where $\eta(k_s N) = K(k_s N)^{n - 1}$, shaft power scales as $P \propto N^{n + 1}$, torque scales as $M \propto N^n$, and $Re_{\mathrm{MO}} \propto N^{2 - n}$ grows nearly twice as fast with $N$ as in a constant-viscosity liquid.
 
-### 2.2 Solomon-Elson-Nienow Yield-Stress Mixing Caverns
+### 2.2 Solomon–Elson–Nienow–Pace Yield-Stress Mixing Caverns
 
-When agitating a yield-stress paste with $\tau_y > 0$ in a cylindrical vessel of inner diameter $T$, **Solomon, Elson & Nienow (1981)** modeled the yielded zone surrounding the impeller as a sphere of diameter $D_c$ [bounded below by $D$] on whose projected boundary fluid stress equals $\tau_y$. Equating shaft torque $M = P / (2\pi N)$ to the resisting yield torque $(\pi / 8)\tau_y D_c^3$ and clamping radial growth physically at the solid vessel wall $T$ gives
+When agitating a yield-stress paste with $\tau_y > 0$ in a cylindrical vessel of inner diameter $T$, **Solomon, Elson, Nienow & Pace (1981)** modeled the yielded zone surrounding the impeller as a sphere of diameter $D_c = 2 R_c$ [bounded below by $D$] on whose boundary azimuthal shear stress equals $\tau_y$. Integrating $\tau_y$ with moment arm $R_c\sin\theta$ over the spherical surface gives resisting torque $M = \int_0^{2\pi}\mathrm{d}\phi\int_0^{\pi} (R_c\sin\theta)\tau_y R_c^2\sin\theta\ \mathrm{d}\theta = \frac{\pi^2}{8}\tau_y D_c^3$; equating to shaft torque $M = P / (2\pi N)$ and clamping radial growth physically at the solid vessel wall $T$ gives
 
-$$M = \frac{P}{2\pi N} = \frac{\pi}{8}\tau_y D_c^3 \quad \Longrightarrow \quad D_c = \max\left(D,\ \left[\frac{4 P}{\pi^2 N \tau_y}\right]^{1/3}\right), \qquad \frac{D_{c,\mathrm{radial}}}{T} = \min\left(1,\ \frac{D_c}{T}\right) \tag{16.2}$$
+$$M = \frac{P}{2\pi N} = \frac{\pi^2}{8}\tau_y D_c^3 \quad \Longrightarrow \quad D_c = \max\left(D,\ \left[\frac{4 P}{\pi^3 N \tau_y}\right]^{1/3}\right), \qquad \frac{D_{c,\mathrm{radial}}}{T} = \min\left(1,\ \frac{D_c}{T}\right) \tag{16.2}$$
 
 Because $P / N = 2\pi M$, cavern size depends directly on torque-to-yield ratio $D_c \propto (M / \tau_y)^{1/3}$. Whenever $D_c / T < 1$, material outside radius $D_c / 2$ experiences $\tau < \tau_y$ and remains completely stagnant; once $D_c$ reaches $T$, radial expansion halts against the tank wall while vertical cavern height continues rising up the vessel sidewall.
 
@@ -77,7 +77,7 @@ Let us verify these equipment formulas by pocket calculator in strict SI units b
 1. **Mixer power & cavern check:** A turbine with $D = 0.20\ \mathrm{m}$, $k_s = 11.0$, laminar $K_p = 75.0$, and baffled turbulent floor $Po_t = 2.0$ stirs a paste [with $\rho = 1350\ \mathrm{kg\cdot m^{-3}}$, $\tau_y = 45.0\ \mathrm{Pa}$, $K = 4.0\ \mathrm{Pa\cdot s^{0.45}}$, and $n = 0.45$] in a $T = 0.60\ \mathrm{m}$ tank at $N = 2.00\ \mathrm{rev\cdot s^{-1}}$ [$120\ \mathrm{rpm}$].
    - Tank shear rate $\dot\gamma_{\mathrm{avg}} = 11.0 \times 2.00 = 22.0\ \mathrm{s^{-1}}$ gives $\eta_{\mathrm{app}} = (45.0 + 4.0 \times 22.0^{0.45}) / 22.0 = 2.776\ \mathrm{Pa\cdot s}$ and $Re_{\mathrm{MO}} = 1350 \times 2.00 \times 0.04 / 2.776 = 38.9$.
    - Effective power number $Po_{\mathrm{eff}} = 75.0 / 38.9 + 2.0 = 3.928$ gives shaft power $P = 3.928 \times 1350 \times 8.00 \times 3.20 \times 10^{-4} = 13.58\ \mathrm{W}$ [torque $M = 1.080\ \mathrm{N\cdot m}$].
-   - Equation (16.2) gives $D_c = [4 \times 13.58 / (\pi^2 \times 2.00 \times 45.0)]^{1/3} = 0.394\ \mathrm{m}$, so $D_c / T = 0.394 / 0.60 = 0.657 < 1$ (leaving a stagnant outer wall ring).
+   - Equation (16.2) gives $D_c = [4 \times 13.58 / (\pi^3 \times 2.00 \times 45.0)]^{1/3} = 0.269\ \mathrm{m}$, so $D_c / T = 0.269 / 0.60 = 0.448 < 1$ (leaving a stagnant outer wall ring).
 
 2. **Sheet-die & Tanner swell check:** Extruding $\dot{m} = 100\ \mathrm{kg\cdot h^{-1}}$ [volumetric rate $Q = 3.704 \times 10^{-5}\ \mathrm{m^3\cdot s^{-1}}$ at $\rho_m = 750\ \mathrm{kg\cdot m^{-3}}$] of a Carreau melt [with $\eta_0 = 3000\ \mathrm{Pa\cdot s}$, $\lambda = 0.30\ \mathrm{s}$, and $n = 0.30$] through $W = 1.0\ \mathrm{m}$, $H = 1.0\ \mathrm{mm}$, and $L_{\mathrm{die}} = 50\ \mathrm{mm}$ gives nominal Newtonian wall rate $6Q / (W H^2) = 222.2\ \mathrm{s^{-1}}$ and Rabinowitsch wall rate $\dot\gamma_w \approx [(0.60 + 1)/0.90] \times 222.2 = 395.0\ \mathrm{s^{-1}}$. Evaluating Carreau viscosity $\eta(395.0) = 106.0\ \mathrm{Pa\cdot s}$ yields $\tau_w = 0.0419\ \mathrm{MPa} < 0.12\ \mathrm{MPa}$ (sharkskin-free) and $\Delta P = 2\tau_w L_{\mathrm{die}} / H = 41.9\ \mathrm{bar}$. Meanwhile, at wall normal-stress ratio $N_{1,w} / \tau_w = 4.0$ [so $S_R = 2.0$], Eq. (16.6) predicts $D_{\mathrm{ext}} / D_{\mathrm{die}} = 0.13 + (1 + 2.0)^{1/6} = 1.331$.
 
@@ -190,14 +190,14 @@ assert rel_dp_approx < 0.01
 mp = flows.mixing_power_laminar(N=2.0, D=0.10, K=15.0, n=0.30, ks=11.0, Kp=70.0)
 assert np.isclose(mp["power"], 70.0 * (15.0 * (22.0 ** (0.30 - 1.0))) * (2.0**2) * (0.10**3), rtol=1e-13)
 dc_chk = flows.cavern_diameter(power=120.0, N=3.0, D=0.20, tau_y=40.0)
-assert np.isclose(dc_chk, max(0.20, (4.0 * 120.0 / ((np.pi**2) * 3.0 * 40.0)) ** (1.0 / 3.0)), rtol=1e-13)
+assert np.isclose(dc_chk, max(0.20, (4.0 * 120.0 / ((np.pi**3) * 3.0 * 40.0)) ** (1.0 / 3.0)), rtol=1e-13)
 assert np.isclose(flows.tanner_swell(0.0, 1.0e4), 1.13, rtol=1e-13)"""
     ),
     md(
         r"""
 ## 4. Analysis, Visualization & Benchmark Verification
 
-### 4.1 Laminar Mixer Shaft Power and Solomon-Elson-Nienow Yield-Stress Caverns
+### 4.1 Laminar Mixer Shaft Power and Solomon–Elson–Nienow–Pace Yield-Stress Caverns
 
 Figure 16.1(a) evaluates Metzner-Otto laminar shaft power $P(N)$ for the Carreau xanthan dispersion of Chapter 03 [with $\eta_0 = 35.0\ \mathrm{Pa\cdot s}$, $\eta_{\infty} = 0.002\ \mathrm{Pa\cdot s}$, $\lambda = 12.0\ \mathrm{s}$, and $n = 0.25$] stirred by a $D = 0.10\ \mathrm{m}$ turbine [$k_s = 11.0$, $K_p = 70.0$, $\rho = 1000\ \mathrm{kg\cdot m^{-3}}$] across $N \in [0.15,\ 4.0]\ \mathrm{rev\cdot s^{-1}}$, compared against a Newtonian fluid matched to xanthan's low-speed apparent viscosity at $N = 0.15\ \mathrm{rev\cdot s^{-1}}$.
 
@@ -217,10 +217,10 @@ Re_xan = rho_xan * N_mix * (D_imp**2) / eta_xan
 eta_ref_low = float(eta_xan[0])
 P_newt_matched = Kp_imp * eta_ref_low * (N_mix**2) * (D_imp**3)
 
-# Panel (b) data: Solomon-Elson-Nienow cavern ratio D_c / T in a T = 0.60 m paste vessel (clamped at tank wall 1.0)
+# Panel (b) data: Solomon-Elson-Nienow-Pace cavern ratio D_c / T in a T = 0.60 m paste vessel (clamped at tank wall 1.0)
 T_tank, D_paste, rho_paste = 0.60, 0.20, 1350.0
 K_paste, n_paste, ks_p, Kp_p, Po_turb = 4.0, 0.45, 11.0, 75.0, 2.0
-N_cav = np.linspace(0.3, 6.0, 140)
+N_cav = np.linspace(0.4, 9.5, 160)
 yield_levels = (15.0, 45.0, 140.0)
 cav_curves = {}
 
@@ -257,7 +257,7 @@ ax1.set_xticks([0.2, 0.5, 1.0, 2.0, 4.0])
 ax1.xaxis.set_major_formatter(mticker.FuncFormatter(lambda v, _: f"{v:g}"))
 ax1.xaxis.set_minor_formatter(mticker.NullFormatter())
 ax1.legend(loc="upper left", fontsize=6.8)
-panel_label(ax1, "(a)", "Metzner-Otto laminar mixer power")
+panel_label(ax1, "(a)", "Metzner–Otto laminar mixer power")
 
 # Panel (b): Yield-stress cavern growth D_c / T vs impeller speed N (clamped physically at wall D_c / T = 1.0)
 ax2.axhspan(D_paste / T_tank, 1.0, color=COLORS["ice"], alpha=0.60, label=r"Dead zone ($D_c < T$)")
@@ -268,7 +268,7 @@ for (ty_p, dc_ratio), col in zip(cav_curves.items(), cols3):
 ax2.set(
     xlabel=r"Impeller speed $N$ ($\mathrm{rev\cdot s^{-1}}$)",
     ylabel=r"Cavern-to-tank ratio $D_c / T$ ($-$)",
-    xlim=(0.3, 6.0),
+    xlim=(0.4, 9.5),
     ylim=(0.30, 1.12),
 )
 ax2.legend(loc="lower right", fontsize=6.9)
@@ -293,7 +293,7 @@ assert cav_curves[140.0][-1] < 0.90"""
 ### How to Read Figure 16.1
 
 - **Panel (a) — Shear-Thinning Power Relief vs. Early Transitional Crossover:** Anchored together at $N = 0.15\ \mathrm{rev\cdot s^{-1}}$ [where $\eta = 3.70\ \mathrm{Pa\cdot s}$], Newtonian power climbs along log-log slope $2.0$ (dashed indigo curve) whereas Carreau xanthan climbs along $n + 1 = 1.25$ (solid crimson curve), reducing laminar power draw by $6.88\times$ at $N = 2.0\ \mathrm{rev\cdot s^{-1}}$. Above $N = 1.42\ \mathrm{rev\cdot s^{-1}}$ (shaded pale-peach zone), $Re_{\mathrm{MO}}$ exceeds $20$ and baffled inertial losses begin augmenting laminar Metzner-Otto scaling.
-- **Panel (b) — Mobilizing Stagnant Paste Caverns:** Inside the shaded pale-ice band $D_c / T < 1.0$, an unmixed peripheral ring clings to the tank wall. The $\tau_y = 15\ \mathrm{Pa}$ and $45\ \mathrm{Pa}$ pastes reach full radial mobilization at the tank wall [$D_c / T = 1.0$, dashed black line] at $N = 2.68$ and $4.85\ \mathrm{rev\cdot s^{-1}}$, respectively, after which radial expansion clamps physically against the steel wall. By contrast, the stiff $\tau_y = 140\ \mathrm{Pa}$ paste reaches only $D_c / T = 0.81$ even at $6.0\ \mathrm{rev\cdot s^{-1}}$, signaling the need for a larger-$D/T$ close-clearance helical ribbon or anchor impeller.
+- **Panel (b) — Mobilizing Stagnant Paste Caverns:** Inside the shaded pale-ice band $D_c / T < 1.0$, an unmixed peripheral ring clings to the tank wall. The $\tau_y = 15\ \mathrm{Pa}$ and $45\ \mathrm{Pa}$ pastes reach full radial mobilization at the tank wall [$D_c / T = 1.0$, dashed black line] at $N = 5.21$ and $9.10\ \mathrm{rev\cdot s^{-1}}$, respectively, after which radial expansion clamps physically against the steel wall. By contrast, the stiff $\tau_y = 140\ \mathrm{Pa}$ paste reaches only $D_c / T = 0.72$ even at $9.5\ \mathrm{rev\cdot s^{-1}}$ [$570\ \mathrm{rpm}$], signaling the need for a larger-$D/T$ close-clearance helical ribbon or anchor impeller.
 
 ---
 
@@ -392,7 +392,7 @@ assert abs(swell_gies[0] - 1.13) < 5e-3 and swell_gies[-1] > 1.75"""
 
 Non-Newtonian rheology alters fundamental equipment scaling laws rather than merely shifting constants:
 - **Shear thinning** changes laminar mixer power from $P \propto N^2$ to $P \propto N^{n + 1}$, torque from $M \propto N$ to $M \propto N^n$, and slit-die gap sensitivity from $\Delta P \propto H^{-3}$ to $\Delta P \propto H^{-(2n + 1)}$.
-- **Yield stress** creates a finite spatial boundary $D_c = [4P / (\pi^2 N \tau_y)]^{1/3}$ outside which convective mixing time is infinite.
+- **Yield stress** creates a finite spatial boundary $D_c = [4P / (\pi^3 N \tau_y)]^{1/3}$ outside which convective mixing time is infinite.
 - **Elastic normal stress** decouples extrudate dimensions from die-orifice dimensions even in steady isothermal flow.
 
 ### Key Takeaways for Industrial Practice
@@ -405,19 +405,22 @@ Non-Newtonian rheology alters fundamental equipment scaling laws rather than mer
 <details>
 <summary><b>Self-Check Question 1:</b> A plant engineer attempts to eliminate stagnant wall caverns in a yield-stress paste vessel [currently at $D_c / T = 0.70$] by doubling batch mixing time from $30\ \mathrm{min}$ to $60\ \mathrm{min}$ at fixed impeller speed $N$. Will this homogenize the batch?</summary>
 
-No. A yield-stress cavern boundary is a **static mechanical yield surface** where $\tau = \tau_y$. Outside $D_c$, convective velocity is identically zero, so mixing time is infinite regardless of batch duration. Eliminating the dead zone requires raising shaft torque $M = P / (2\pi N)$ above $(\pi / 8)\tau_y T^3$ [via higher $N$ or a larger-$D/T$ close-clearance impeller] or lowering $\tau_y$.
+No. A yield-stress cavern boundary is a **static mechanical yield surface** where $\tau = \tau_y$. Outside $D_c$, convective velocity is identically zero, so mixing time is infinite regardless of batch duration. Eliminating the dead zone requires raising shaft torque $M = P / (2\pi N)$ above $(\pi^2 / 8)\tau_y T^3$ [via higher $N$ or a larger-$D/T$ close-clearance impeller] or lowering $\tau_y$.
+
 </details>
 
 <details>
 <summary><b>Self-Check Question 2:</b> When a polyolefin sheet line encounters sharkskin roughness at $\tau_w = 0.14\ \mathrm{MPa}$, why do processors add trace fluoropolymer PPAs or raise die-lip temperature rather than increasing screw back-pressure?</summary>
 
 Sharkskin originates from tensile stress concentration as the no-slip surface melt layer accelerates off the die exit lip. Fluoropolymer PPAs coat the die wall and induce controlled **wall slip**, dropping $\tau_w$ below $\tau_{w,\mathrm{crit}} \approx 0.12\ \mathrm{MPa}$ at unchanged mass throughput $\dot{m}$; heating die lips likewise lowers wall viscosity and $\tau_w$, whereas adding restriction fails to reduce exit-lip $\tau_w$.
+
 </details>
 
 <details>
 <summary><b>Self-Check Question 3:</b> At fixed throughput $Q$ in a wide planar sheet die, an operator widens the lip gap by $25\%$ [from $H_1 = 1.00\ \mathrm{mm}$ to $H_2 = 1.25\ \mathrm{mm}$] for a power-law melt with $n = 0.30$. By what factors do $\Delta P$ and $\tau_w$ decrease compared with a Newtonian liquid?</summary>
 
 From Eq. (16.3), $\Delta P \propto H^{-(2n + 1)}$ and $\tau_w \propto H^{-2n}$. For $n = 0.30$ and $H_2 / H_1 = 1.25$, $\Delta P$ decreases by $1.25^{1.60} = 1.429\times$ [$30.0\%$ reduction] and $\tau_w$ decreases by $1.25^{0.60} = 1.143\times$ [$12.5\%$ reduction], compared with Newtonian reductions of $1.25^3 = 1.953\times$ on $\Delta P$ and $1.25^2 = 1.563\times$ on $\tau_w$.
+
 </details>
 """
     ),

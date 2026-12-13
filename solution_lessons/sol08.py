@@ -9,7 +9,7 @@ CELLS = [
         solution_header(8)
         + r"""
 
-## Exercise 1 — Two-Frequency Winter-Chambon Robustness vs. Single-Frequency Crossover Bias (`Verify`)
+## Exercise 1 — [Verify] Two-Frequency Winter-Chambon Robustness vs. Single-Frequency Crossover Bias
 
 **Engineering & Mathematical Strategy:**  
 During fast thermoset curing, cycling sequentially through five or six frequencies can take longer than the chemical reaction timescale unless multiwave superposition or rapid two-frequency probing is used. Let us examine mathematically why **two widely separated frequencies** [$\omega_{\mathrm{low}} = 1.0\ \mathrm{rad/s}$ and $\omega_{\mathrm{high}} = 31.62\ \mathrm{rad/s}$, spanning $1.5$ decades] suffice to lock down $(t_{\mathrm{gel}}, n, S)$ accurately, whereas a single-frequency $G' = G''$ rule fails systematically:
@@ -71,7 +71,7 @@ assert (cx_times_arr.max() - cx_times_arr.min()) > 5.0
 
 ---
 
-## Exercise 2 — Combined-Motor-Transducer Rotor-Inertia Artifact (`Diagnose`)
+## Exercise 2 — [Diagnose] Combined-Motor-Transducer Rotor-Inertia Artifact
 
 **Engineering & Mathematical Strategy:**  
 To diagnose high-frequency artifacts on a single-head stress-controlled CMT rheometer quantitatively, consider a soft Maxwell liquid with modulus $G = 5.0\ \mathrm{Pa}$ and relaxation time $\tau = 0.080\ \mathrm{s}$ [$\eta_0 = G\tau = 0.40\ \mathrm{Pa\cdot s}$]:
@@ -116,7 +116,7 @@ assert np.any(Gp_corr[~safe_mask] < 0.0)
 
 ---
 
-## Exercise 3 — Order-Invariant Log-Log Crossover & Unshifted Terminal Slope Audit (`Extend`)
+## Exercise 3 — [Extend] Order-Invariant Log-Log Crossover & Unshifted Terminal Slope Audit
 
 **Engineering & Mathematical Strategy:**  
 Industrial rheometers are frequently programmed to sweep from **high frequency down to low frequency** [$100 \to 0.1\ \mathrm{rad/s}$] because fast points execute first and detect sample overload immediately. Any crossover algorithm must therefore return identical $(\omega_c, G_c)$ coordinates regardless of whether the input arrays are ordered ascending or descending:
@@ -169,9 +169,9 @@ for T_C in (150, 220):
 
 fig, (ax1, ax2) = figure(1, 2, width=7.6, height=3.3)
 
-ax1.semilogx(cx_w_arr, cx_times_arr, "s--", mfc="none", color=COLORS["crimson"], ms=5.5, label=r"naive $G' = G''$ crossover")
-ax1.axhline(wc_4["t_gel"], color=COLORS["cobalt"], lw=1.7, label=f"Winter-Chambon $t_{{\\mathrm{{gel}}}} = {wc_4['t_gel']:.2f}$ min")
-ax1.axhline(wc_2["t_gel"], color=COLORS["cerulean"], ls=":", lw=1.5, label=f"2-freq estimate ({wc_2['t_gel']:.2f} min)")
+ax1.semilogx(cx_w_arr, cx_times_arr, "s--", mfc="none", color=COLORS["crimson"], ms=5.5, label=r"Naive $G' = G''$ crossover")
+ax1.axhline(wc_4["t_gel"], color=COLORS["cobalt"], lw=1.7, label=f"Winter–Chambon $t_{{\\mathrm{{gel}}}} = {wc_4['t_gel']:.2f}$ min")
+ax1.axhline(wc_2["t_gel"], color=COLORS["cerulean"], ls=":", lw=1.5, label=f"2-freq. estimate ({wc_2['t_gel']:.2f} min)")
 ax1.set(
     xlabel=r"Probe frequency $\omega$ (rad/s)",
     ylabel="Apparent gel time (min)",
@@ -182,9 +182,9 @@ ax1.legend(loc="upper right", fontsize=7.2)
 panel_label(ax1, "(a)", "Gel-time crossover frequency drift")
 
 pos_corr = np.nonzero(Gp_corr > 0.0)[0][::6]
-ax2.axvspan(w_175, w_cmt.max(), color=COLORS["peach"], alpha=0.75, label=r"$\delta_{\mathrm{raw}} > 175^{\circ}$ inertia zone")
-ax2.loglog(w_cmt, Gp_true, "-", color=COLORS["ink"], lw=1.6, label=r"true sample $G'(\omega)$")
-ax2.loglog(w_cmt, Gpp_true, "--", color=COLORS["cerulean"], lw=1.3, label=r"true sample $G''(\omega)$")
+ax2.axvspan(w_175, w_cmt.max(), color=COLORS["peach"], alpha=0.75, label=r"Inertia zone ($\delta_{\mathrm{raw}} > 175^{\circ}$)")
+ax2.loglog(w_cmt, Gp_true, "-", color=COLORS["ink"], lw=1.6, label=r"True sample $G'(\omega)$")
+ax2.loglog(w_cmt, Gpp_true, "--", color=COLORS["cerulean"], lw=1.3, label=r"True sample $G''(\omega)$")
 ax2.loglog(w_cmt[pos_corr], Gp_corr[pos_corr], "o", mfc="none", mec=COLORS["crimson"], ms=4.0, label=r"CMT residual $G'_{\mathrm{corr}}$")
 ax2.axvline(w_175, color=COLORS["carmine"], ls=":", lw=1.2)
 ax2.set(

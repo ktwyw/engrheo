@@ -22,7 +22,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from ._common import as_1d
+from ._common import as_1d, check_finite
 
 
 @dataclass
@@ -34,6 +34,13 @@ class Params:
     k_break: float      # breakdown constant (dimensionless: per unit strain)
 
     def __post_init__(self):
+        check_finite(
+            tau_y=self.tau_y,
+            eta_inf=self.eta_inf,
+            d_eta=self.d_eta,
+            k_build=self.k_build,
+            k_break=self.k_break,
+        )
         if self.tau_y < 0 or self.eta_inf < 0 or self.d_eta < 0 or self.k_build < 0 or self.k_break < 0:
             raise ValueError("Thixotropy parameters tau_y, eta_inf, d_eta, k_build, k_break must be non-negative.")
         if self.k_build == 0 and self.k_break == 0:
@@ -42,20 +49,30 @@ class Params:
 
 def equilibrium_structure(p: Params, rate):
     """Steady-state structure ``lam_eq(|rate|) = k_build / (k_build + k_break * |rate|)``."""
+    check_finite(rate=rate)
     r = np.abs(np.asarray(rate, float))
     out = np.where((p.k_build == 0) & (r == 0), 0.0, p.k_build / np.maximum(p.k_build + p.k_break * r, 1.0e-300))
     return float(out) if np.ndim(rate) == 0 else out
 
 
+def _check_lam(lam) -> np.ndarray:
+    check_finite(lam=lam)
+    lam_arr = np.asarray(lam, float)
+    if np.any(lam_arr < -1.0e-12) or np.any(lam_arr > 1.0 + 1.0e-12):
+        raise ValueError("Structure parameter lam must lie in [0, 1].")
+    return np.clip(lam_arr, 0.0, 1.0)
+
+
 def yield_stress(p: Params, lam):
     """Instantaneous structural yield strength ``tau_y_eff = lam * tau_y`` (Pa), defined even at rest."""
-    out = np.asarray(lam, float) * p.tau_y
+    out = _check_lam(lam) * p.tau_y
     return float(out) if np.ndim(lam) == 0 else out
 
 
 def stress(p: Params, lam, rate):
     """Active shear stress for structure ``lam`` at signed shear rate ``rate`` (zero at rest ``rate == 0``)."""
-    lam_arr = np.asarray(lam, float)
+    lam_arr = _check_lam(lam)
+    check_finite(rate=rate)
     r_arr = np.asarray(rate, float)
     out = np.where(r_arr == 0.0, 0.0, np.sign(r_arr) * lam_arr * p.tau_y + (p.eta_inf + p.d_eta * lam_arr) * r_arr)
     return float(out) if (np.ndim(lam) == 0 and np.ndim(rate) == 0) else out
@@ -82,6 +99,7 @@ def equilibrium_flow_curve(p: Params, rate):
 def simulate(p: Params, t, rate, lam0: float = 1.0) -> dict:
     """Structure, static yield strength, and active shear stress for a piecewise-constant shear-rate history
     sampled at times ``t`` (``rate[i]`` applies on ``[t[i], t[i + 1])``), integrated analytically per step."""
+    check_finite(lam0=lam0)
     if not (0.0 <= lam0 <= 1.0):
         raise ValueError("Initial structure parameter lam0 must lie in [0, 1].")
     t, r = as_1d(t, "t", 2), as_1d(rate, "rate", 2)
@@ -110,6 +128,7 @@ def hysteresis_loop(p: Params, rate_max: float, t_ramp: float, lam0: float = 1.0
     returns flowing-branch stresses along the up and down ramps and enclosed thixotropic loop area (Pa/s)."""
     from scipy import integrate
 
+    check_finite(rate_max=rate_max, t_ramp=t_ramp, lam0=lam0)
     if rate_max <= 0 or t_ramp <= 0 or not (0.0 <= lam0 <= 1.0) or n < 4:
         raise ValueError("Require rate_max > 0, t_ramp > 0, lam0 in [0, 1], and n >= 4.")
 

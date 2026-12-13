@@ -6,11 +6,11 @@ Modules
 models        steady-shear models (Newtonian, power law, Cross, Carreau(-Yasuda), Sisko, Bingham, HB, Casson)
 fitting       flow-curve fitting in log space with uncertainties; model comparison by AIC / AICc
 geometry      rheometer conversions, operating windows, and corrections (cone-plate, parallel plates, Couette,
-              capillary; Weissenberg-Rabinowitsch, Krieger-Elrod, Bagley, Mooney, Fann 35 / API)
+              capillary, vane; Weissenberg-Rabinowitsch, Krieger-Elrod, Bagley, Mooney, Fann 35 / API)
 flows         non-Newtonian pipe, slit, and mixing flows: profiles, Metzner-Reed, Dodge-Metzner, caverns, swell
 viscoelastic  linear viscoelastic models, discrete spectra, Boltzmann superposition, interconversion, NNLS/Tikhonov
 oscillatory   complex modulus, crossover, LVE limit, Winter-Chambon gel point, moduli from waveforms, Cox-Merz
-tts           time-temperature superposition: horizontal & vertical shift factors, master curves, WLF and Arrhenius
+tts           time-temperature superposition: horizontal & vertical shift factors, master curves, WLF, Arrhenius, VFT
 constitutive  UCM/Oldroyd-B, Giesekus, linear & exponential PTT: start-up, steady shear, extension, LAOS
 laos          phase-aligned Fourier harmonics and Ewoldt-Hosoi-McKinley Chebyshev decomposition
 thixotropy    structural-kinetics model: build-up, breakdown, rest recovery, hysteresis loops
@@ -23,7 +23,7 @@ plotting      lazy-loaded publication figure style (Josey et al., Nature 636, 63
 
 from __future__ import annotations
 
-__version__ = "1.1.0"
+__version__ = "1.2.0"
 
 from . import (
     constitutive,
@@ -78,11 +78,15 @@ __all__ = [
 
 def __getattr__(name: str):
     if name == "plotting":
-        from . import plotting as _plotting
+        import importlib
 
+        _plotting = importlib.import_module(".plotting", __name__)
+        globals()["plotting"] = _plotting
         return _plotting
     if name in _PLOTTING_EXPORTS:
-        from . import plotting as _plotting
+        import importlib
 
+        _plotting = importlib.import_module(".plotting", __name__)
+        globals()["plotting"] = _plotting
         return getattr(_plotting, name)
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

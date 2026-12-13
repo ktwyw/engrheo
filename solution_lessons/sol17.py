@@ -24,7 +24,7 @@ This self-study tutor guide presents step-by-step worked solutions for all three
     ),
     md(
         r"""
-## Exercise 1 — Quantifying Bias from Unfiltered Non-Steady-State Points
+## Exercise 1 — [Verify] Quantifying Bias from Unfiltered Non-Steady-State Points
 
 ### Engineering & Mathematical Strategy
 
@@ -97,7 +97,7 @@ assert width_unfilt > 3.0 * width_clean"""
 
 ---
 
-## Exercise 2 — Programmatic Yield-Stress Selection for Bottle Squeeze vs. Plate Retention
+## Exercise 2 — [Diagnose] Programmatic Yield-Stress Selection for Bottle Squeeze vs. Plate Retention
 
 ### Engineering & Mathematical Strategy
 
@@ -239,7 +239,7 @@ show_figure(fig, "sol17_fig1")"""
 
 ---
 
-## Exercise 3 — Reusable Production Loader `load_export(path)`
+## Exercise 3 — [Extend] Reusable Production Loader `load_export(path)`
 
 ### Engineering & Mathematical Strategy
 

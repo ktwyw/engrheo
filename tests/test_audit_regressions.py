@@ -167,8 +167,94 @@ def test_a10_descending_frequency_and_domain_guards():
 
 
 def test_lazy_plotting_does_not_import_matplotlib_on_engrheo_import():
-    code = "import sys, engrheo; assert 'matplotlib' not in sys.modules; assert engrheo.__version__ == '1.1.0'"
+    code = (
+        "import sys, engrheo; "
+        "assert 'matplotlib' not in sys.modules; "
+        "assert engrheo.__version__ == '1.2.0'; "
+        "assert callable(engrheo.use_style); "
+        "assert hasattr(engrheo.plotting, 'panel_label')"
+    )
     subprocess.check_call([sys.executable, "-c", code])
+
+
+def test_v120_second_pass_audit_regressions():
+    from scipy import integrate as sp_integrate
+
+    from engrheo import fitting
+    from engrheo._common import log_slope
+
+    # 1. Exact pi^3 Solomon-Elson-Nienow-Pace spherical cavern torque integral + (Po, rho) mode
+    dc = flows.cavern_diameter(power=250.0, N=3.0, D=0.20, tau_y=20.0)
+    rc = 0.5 * dc
+    torque_sphere = sp_integrate.quad(
+        lambda th: 2.0 * np.pi * (rc * np.sin(th)) * 20.0 * (rc**2 * np.sin(th)), 0.0, np.pi, epsrel=1e-13
+    )[0]
+    assert 2.0 * np.pi * 3.0 * torque_sphere == pytest.approx(250.0, rel=1e-12)
+    dc_po = flows.cavern_diameter(None, N=3.0, D=0.20, tau_y=20.0, Po=2.0, rho=1200.0)
+    p_po = 2.0 * 1200.0 * (3.0**3) * (0.20**5)
+    assert dc_po == pytest.approx(flows.cavern_diameter(p_po, N=3.0, D=0.20, tau_y=20.0), rel=1e-14)
+    with pytest.raises(ValueError):
+        flows.cavern_diameter(100.0, N=3.0, D=0.20, tau_y=20.0, Po=2.0, rho=1200.0)
+
+    # 2. constitutive.startup_shear & startup_extension with t[0] > 0 integrate from rest at t = 0
+    m_ucm = [constitutive.Mode(80.0, 0.5, "ucm")]
+    t_log = np.logspace(-2, 1, 20)
+    s_pos = constitutive.startup_shear(m_ucm, 1.0e-7, t_log, eta_s=2.0)
+    s_zero = constitutive.startup_shear(m_ucm, 0.0, t_log, eta_s=2.0)
+    assert np.allclose(s_pos["eta_plus"], s_zero["eta_plus"], rtol=1e-6)
+    e_pos = constitutive.startup_extension(m_ucm, 1.0e-7, t_log, eta_s=2.0)
+    e_zero = constitutive.startup_extension(m_ucm, 0.0, t_log, eta_s=2.0)
+    assert np.allclose(e_pos["eta_E_plus"], e_zero["eta_E_plus"], rtol=1e-6)
+    st_1d = constitutive.steady_shear(m_ucm, 1.5)
+    assert st_1d["rate"].shape == (1,) and st_1d["eta"].shape == (1,)
+
+    # 3. Periodic duplicate-endpoint deduplication & rank guard in LAOS / waveform moduli
+    m_gies = [constitutive.Mode(100.0, 0.4, "giesekus", alpha=0.3)]
+    cyc = constitutive.laos_shear(m_gies, 1.2, 3.0, n_cycles=16, points_per_cycle=128)
+    c_with_ep = laos.chebyshev(cyc["t"], cyc["strain"], cyc["stress"], omega=3.0)
+    c_no_ep = laos.chebyshev(cyc["t"][:-1], cyc["strain"][:-1], cyc["stress"][:-1], omega=3.0)
+    assert c_with_ep["S"] == pytest.approx(c_no_ep["S"], abs=1e-13)
+    assert c_with_ep["G_L"] == pytest.approx(c_no_ep["G_L"], rel=1e-13)
+    m_with_ep = oscillatory.moduli_from_waveforms(cyc["t"], cyc["strain"], cyc["stress"], omega=3.0)
+    m_no_ep = oscillatory.moduli_from_waveforms(cyc["t"][:-1], cyc["strain"][:-1], cyc["stress"][:-1], omega=3.0)
+    assert m_with_ep["Gp"] == pytest.approx(m_no_ep["Gp"], rel=1e-13)
+    with pytest.raises(ValueError, match="samples"):
+        t_short = np.linspace(0.0, 2.0 * np.pi, 10, endpoint=False)
+        laos.harmonics(t_short, np.sin(t_short), np.sin(t_short), omega=1.0, n_max=9)
+
+    # 4. log_slope negative/zero/mismatched rejection (no silent NaN)
+    with pytest.raises(ValueError):
+        log_slope([1.0, 2.0, 3.0], [1.0, -2.0, 3.0])
+    with pytest.raises(ValueError):
+        log_slope([1.0, 2.0, 3.0], [1.0, 2.0, 3.0, 4.0])
+
+    # 5. Descending flow-curve fit seeding & AICc model comparison
+    r_desc = np.logspace(2, -2, 25)
+    tau_desc = models.stress("carreau", r_desc, 25.0, 0.01, 3.0, 0.35)
+    fit_desc = fitting.fit_flow_curve(r_desc, tau_desc, "carreau")
+    assert fit_desc.params["eta0"] == pytest.approx(25.0, rel=1e-6)
+    assert "AICc" in str(fit_desc)
+    fits_aicc, tbl_aicc = fitting.compare_models(r_desc, tau_desc, ("power_law", "carreau"), criterion="aicc")
+    assert fits_aicc[0].model == "carreau" and "delta AICc" in tbl_aicc
+
+    # 6. Dzuy-Boger cylindrical vane & VFT viscosity fitting + strict TTS density keys
+    assert geometry.vane(0.5 * np.pi * (0.02**3) * (2.0 + 1.0 / 3.0) * 50.0, 0.02, 0.04) == pytest.approx(50.0)
+    T_k = np.linspace(273.15, 393.15, 10)
+    vft_fit = tts.fit_vft(T_k, tts.vft(T_k, 6e-5, 1100.0, 160.0))
+    assert vft_fit["B"] == pytest.approx(1100.0, rel=1e-8) and vft_fit["T0"] == pytest.approx(160.0, rel=1e-8)
+    with pytest.raises(ValueError, match="missing"):
+        tts.master_curve(
+            {300.0: ([1.0, 10.0], [100.0, 200.0]), 320.0: ([1.0, 10.0], [80.0, 160.0])},
+            300.0,
+            vertical=True,
+            densities={300.0: 950.0},
+        )
+
+    # 7. NaN / Inf rejection and Cross stress-asymptote guard
+    with pytest.raises(ValueError, match="finite"):
+        models.carreau(np.nan, 10.0, 0.0, 1.0, 0.5)
+    with pytest.raises(ValueError, match="tau_max"):
+        models.rate_from_stress("cross", 15.0, 10.0, 0.0, 1.0, 1.0)
 
 
 def test_extra_modules_domain_checks():

@@ -339,7 +339,7 @@ ax1.set(
     ylim=(1.5e-3, 0.15),
 )
 ax1.legend(loc="upper right", fontsize=7.0)
-panel_label(ax1, "(a)", "Dodge-Metzner friction chart")
+panel_label(ax1, "(a)", "Dodge–Metzner friction chart")
 
 # Panel (b): Drill-string pressure loss per 1000 m vs pump rate + static restart floor
 Re_crit_mud = flows.critical_reynolds_power_law(pl_mud["n"])
@@ -400,18 +400,21 @@ Confining shear gradients to a narrow peripheral wall annulus while carrying an 
 <summary><b>Self-Check Question 1:</b> If a pipeline operator doubles the axial length $L$ of a horizontal gelled slurry pipeline at fixed diameter $D$, how do the critical wall shear stress at restart and the minimum pump restart pressure $\Delta P_{\mathrm{start}}$ change?</summary>
 
 The critical wall shear stress required to yield the peripheral fluid layer remains unchanged at $\tau_w = \tau_{y,\mathrm{stat}}$, an intrinsic material property. Because Eq. (15.1) gives $\tau_w = \Delta P\ D / (4L)$, achieving $\tau_w = \tau_{y,\mathrm{stat}}$ over twice the pipe wall area $2\pi D L$ requires **doubling** the pump restart pressure: $\Delta P_{\mathrm{start}} = 4\tau_{y,\mathrm{stat}} L / D \propto L$.
+
 </details>
 
 <details>
 <summary><b>Self-Check Question 2:</b> Why is fitting a power law solely to the high-speed Fann 35 readings [$100 - 600\ \mathrm{rpm}$] appropriate for turbulent drill-pipe friction loss, whereas the low-speed readings [$3$ and $6\ \mathrm{rpm}$] are indispensable for gelled-line restart and barite sag?</summary>
 
 At $300 - 500\ \mathrm{gpm}$ in a $D = 0.1086\ \mathrm{m}$ drill pipe, nominal wall shear rates $8V / D \sim 150 - 250\ \mathrm{s^{-1}}$ [Rabinowitsch wall rates $200 - 330\ \mathrm{s^{-1}}$] lie squarely inside the $100 - 600\ \mathrm{rpm}$ [$170 - 1022\ \mathrm{s^{-1}}$] viscometer window governing $Re_{\mathrm{MR}}$ and Dodge-Metzner turbulence. Conversely, restart as $\dot\gamma \to 0^+$ and particle suspension in slow annular zones [at $\dot\gamma \sim 1 - 10\ \mathrm{s^{-1}}$] are governed by $\tau_y$; extrapolating a high-rate power law where $\tau(0) = 0$ predicts $\Delta P_{\mathrm{start}} = 0$ and misses static line blockage completely.
+
 </details>
 
 <details>
 <summary><b>Self-Check Question 3:</b> During laminar Bingham flow of a paste with $\tau_y = 120\ \mathrm{Pa}$ through a $D = 0.10\ \mathrm{m}$, $L = 50\ \mathrm{m}$ pipe, pressure drop is $\Delta P = 4.00\ \mathrm{bar}$. What is $\tau_w$, and what fraction of the pipe's cross-sectional **area** moves as a rigid plug?</summary>
 
 With $\Delta P = 4.00 \times 10^5\ \mathrm{Pa}$, Eq. (15.1) gives $\tau_w = \Delta P\ D / (4L) = (4.00 \times 10^5)(0.10) / 200 = 200\ \mathrm{Pa}$. From Eq. (15.3), the dimensionless plug radius is $\xi = r_p / R = \tau_y / \tau_w = 120 / 200 = 0.60$, so the fraction of circular cross-sectional **area** moving as an unsheared rigid plug is $(\pi r_p^2)/(\pi R^2) = \xi^2 = 0.36$ [$36\%$ of the pipe cross section].
+
 </details>
 """
     ),

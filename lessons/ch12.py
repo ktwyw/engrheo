@@ -333,18 +333,21 @@ show_figure(fig, "ch12_mfi_blindspot")"""
 <summary><b>Self-Check Question 1:</b> Why is the critical molar mass for viscosity scaling, $M_c \approx 2 - 3\ M_e$, systematically larger than the entanglement molar mass $M_e$ deduced from the rubbery plateau modulus $G_N^0$?</summary>
 
 A single entanglement strand of molar mass $M_e$ (about $Z \approx 1$ tube segment) is enough for an instantaneous high-frequency network junction to store entropic elastic energy of order $k_{\mathrm{B}}T$ before chain ends can diffuse, contributing to $G_N^0$. However, for topological tube confinement to govern *steady terminal flow* where $\eta_0 \propto M_w^{3.4}$, a chain requires roughly two to three entanglements along its contour (where $Z = M_w / M_e \gtrsim 2 - 3$ segments) so rapid contour-length fluctuations of the two free chain ends do not release the entire tube constraint right away.
+
 </details>
 
 <details>
 <summary><b>Self-Check Question 2:</b> If two lots of the *same* narrow-MWD linear polymer grade (identical catalyst, polydispersity, and branching) show $I_{\mathrm{lot\ 2}} = 2.8\ \mathrm{g/(10\ min)}$ versus $I_{\mathrm{lot\ 1}} = 2.0\ \mathrm{g/(10\ min)}$ inside the near-Newtonian regime, did $M_w$ increase or decrease, and by roughly what percentage?</summary>
 
 Higher MFI at identical wall stress $\tau_w = 19.36\ \mathrm{kPa}$ means lower viscosity: $\eta_{0,2}/\eta_{0,1} = 2.0 / 2.8 = 0.7143$. Inverting $\eta_0 \propto M_w^{3.4}$ gives $M_{w,2} / M_{w,1} \approx (0.7143)^{1/3.4} = 0.906$—only a **9.4 percent decrease in weight-average molar mass**. Within *one fixed catalyst and MWD architecture*, MFI acts as a sensitive $3.4$-power magnifier of small batch-to-batch $M_w$ drift; its blind spot occurs when comparing *different MWD breadths or branching architectures*.
+
 </details>
 
 <details>
 <summary><b>Self-Check Question 3:</b> Quality control receives undried recycled PET pellets containing roughly $400\ \mathrm{ppm}$ moisture and runs an ISO 1133 test at $280\ ^{\circ}\mathrm{C}$ with a $5\ \mathrm{min}$ barrel preheat, recording $\mathrm{MFI} = 48\ \mathrm{g/(10\ min)}$ versus the dry virgin specification of $22\ \mathrm{g/(10\ min)}$. Does the incoming lot necessarily have lower initial $M_w$ than specification?</summary>
 
 **No.** At $280\ ^{\circ}\mathrm{C}$, $400\ \mathrm{ppm}$ of retained water reacts rapidly with ester linkages inside the heated MFI barrel during the $5\ \mathrm{min}$ preheat (**hydrolytic chain scission**). Increasing MFI by $48 / 22 = 2.18\times$ corresponds to a viscosity drop of $0.458\times$, which requires only a $1 - (0.458)^{1/3.4} \approx 20\%$ scission reduction in $M_w$ inside the barrel. Re-testing after vacuum drying at $160\ ^{\circ}\mathrm{C}$ to $< 50\ \mathrm{ppm}$ moisture (and tracking MFI at $3\ \mathrm{min}$ versus $8\ \mathrm{min}$ preheat dwell time to check thermal stability) distinguishes wet pellets from degraded incoming resin.
+
 </details>
 
 ---

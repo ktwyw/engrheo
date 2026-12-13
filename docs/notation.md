@@ -26,7 +26,7 @@ All equations and functions in `engrheo` use **coherent SI units** (`Pa`, `Pa·s
 | $g_i, \tau_i, G_e$ | Discrete Prony mode modulus, relaxation time, and equilibrium modulus | $\mathrm{Pa}, \mathrm{s}, \mathrm{Pa}$ | $G(t) = G_e + \sum_i g_i e^{-t/\tau_i}$ with $g_i \ge 0, \tau_i > 0$ |
 | $J_e^0$ | Steady-state recoverable compliance | $\mathrm{Pa^{-1}}$ | $\sum_i g_i\tau_i^2 / (\sum_i g_i\tau_i)^2$ for viscoelastic liquids where $G_e = 0$ |
 | $G'(\omega), G''(\omega)$ | Storage and loss moduli | $\mathrm{Pa}$ | Real and imaginary parts of $G^{\ast}(\omega) = G' + \mathrm{i} G''$ |
-| $\lvert G^{\ast}\rvert, \delta, \lvert\eta^{\ast}\rvert$ | Complex modulus magnitude, phase angle, complex viscosity | $\mathrm{Pa}, \mathrm{rad}, \mathrm{Pa\cdot s}$ | $\lvert G^{\ast}\rvert = \sqrt{(G')^2 + (G'')^2}$, $\tan\delta = G''/G'$, $\lvert\eta^{\ast}\rvert = \lvert G^{\ast}\rvert/\omega$ |
+| $\lvert G^{\ast}\rvert, \delta, \lvert\eta^{\ast}\rvert$ | Complex modulus magnitude, phase angle, complex viscosity | $\mathrm{Pa}, \mathrm{rad}$ or $\mathrm{deg}, \mathrm{Pa\cdot s}$ | $\lvert G^{\ast}\rvert = \sqrt{(G')^2 + (G'')^2}$, $\tan\delta = G''/G'$ (`delta_deg` in degrees), $\lvert\eta^{\ast}\rvert = \lvert G^{\ast}\rvert/\omega$ |
 | $G_M', G_L', S, T$ | LAOS minimum-strain & large-strain moduli, stiffening & thickening ratios | $\mathrm{Pa}, \mathrm{Pa}, -, -$ | Ewoldt–Hosoi–McKinley Chebyshev measures; $S = (G_L' - G_M')/G_L'$ |
 | $a_T, b_T$ | Horizontal time–temperature and vertical modulus shift factors | $-, -$ | $\omega_{\mathrm{red}} = a_T \omega$; $b_T = (\rho T)/(\rho_{\mathrm{ref}} T_{\mathrm{ref}})$ |
 | $\lambda(t)$ | Dimensionless structural state parameter in thixotropy | $-$ | $\lambda \in [0, 1]$ from broken-down $0$ to intact $1$ |

@@ -19,7 +19,7 @@ This self-study tutor guide presents step-by-step worked solutions for all three
     setup_cell(["from engrheo import flows, models"]),
     md(
         r"""
-## Exercise 1 — Metzner-Otto Shaft-Power and Torque Scaling Exponents
+## Exercise 1 — [Verify] Metzner-Otto Shaft-Power and Torque Scaling Exponents
 
 ### Engineering & Mathematical Strategy
 
@@ -66,7 +66,7 @@ assert 1.24 < power_exp < 1.27"""
 
 ---
 
-## Exercise 2 — Sheet-Die Lip Opening and Commercial Sharkskin Clearance
+## Exercise 2 — [Diagnose] Sheet-Die Lip Opening and Commercial Sharkskin Clearance
 
 ### Engineering & Mathematical Strategy
 
@@ -122,7 +122,7 @@ assert s_1000_0p5mm["tau_w"] > 0.12e6 and s_1000_1mm["tau_w"] < 0.12e6"""
 
 ---
 
-## Exercise 3 — Exact Tanner Swell Inversion and Die/Swell Design Chart
+## Exercise 3 — [Extend] Exact Tanner Swell Inversion and Die/Swell Design Chart
 
 ### Engineering & Mathematical Strategy
 

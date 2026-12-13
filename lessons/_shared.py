@@ -62,7 +62,7 @@ CHAPTERS: tuple[ChapterMeta, ...] = (
         "Part I — Rheometry, Experimental Windows & Steady Flow Curves",
         "Chapters 02–03",
         "60–75 min",
-        "Herschel & Bulkley (1926); Casson (1959); API RP 13B-1 / 13D; Bonn et al. (2017)",
+        "Herschel & Bulkley (1926a, 1926b); Casson (1959); Dzuy & Boger (1983); API RP 13B-1 / 13D; Bonn et al. (2017)",
     ),
     ChapterMeta(
         5,
@@ -71,7 +71,7 @@ CHAPTERS: tuple[ChapterMeta, ...] = (
         "Part II — Temperature, Thixotropy & Linear Viscoelasticity",
         "Chapters 00, 03",
         "60 min",
-        "Williams, Landel & Ferry (1955); Ferry (1980) Ch. 11",
+        "Williams, Landel & Ferry (1955); van Gurp & Palmen (1998); Ferry (1980) Ch. 11",
     ),
     ChapterMeta(
         6,
@@ -170,7 +170,7 @@ CHAPTERS: tuple[ChapterMeta, ...] = (
         "Part IV — Process Equipment Design & Industrial Reporting",
         "Chapters 03–04, 10, 15",
         "60–75 min",
-        "Metzner & Otto (1957); Solomon, Elson & Nienow (1981); Tadmor & Gogos (2006); Tanner (2000)",
+        "Metzner & Otto (1957); Solomon, Elson, Nienow & Pace (1981); Tadmor & Gogos (2006); Tanner (2000)",
     ),
     ChapterMeta(
         17,

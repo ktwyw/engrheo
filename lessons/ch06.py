@@ -53,15 +53,15 @@ To connect microstructure $\lambda(t)$ to measurable mechanical stress without p
 
 $$\tau_{y,\mathrm{eff}}(\lambda) = \lambda \tau_y, \qquad \tau(\lambda, \dot\gamma) = \begin{cases} \operatorname{sgn}(\dot\gamma) \lambda \tau_y + (\eta_{\infty} + \Delta\eta \lambda)\dot\gamma, & \dot\gamma \ne 0, \\ 0, & \dot\gamma = 0 \end{cases} \tag{6.2}$$
 
-Here $\tau_y$ (in $\mathrm{Pa}$ units) is the fully structured yield stress at $\lambda = 1$, $\eta_{\infty}$ (in $\mathrm{Pa\cdot s}$ units) is the high-shear hydrodynamic viscosity of completely broken primary particles at $\lambda = 0$, and $\Delta\eta$ (in $\mathrm{Pa\cdot s}$ units) is the extra structural plastic viscosity contributed by intact flocs [$\eta_{\mathrm{str}}(\lambda) = \eta_{\infty} + \Delta\eta \lambda$]. Why must active shear stress equal zero when a controlled-rate rheometer holds $\dot\gamma = 0$ during a rest stage? Just like dry Coulomb friction on a horizontal table with zero pushing force, a yield threshold $\lvert\tau\rvert \le \tau_{y,\mathrm{eff}}$ is a *passive resistance ceiling*, not a motor: when zero deformation rate is imposed following stress relaxation, active traction vanishes [$\tau = 0\ \mathrm{Pa}$] while $\tau_{y,\mathrm{eff}}(t) = \lambda(t)\tau_y$ climbs unseen in the background, revealing itself as a sharp stress peak the instant a nonzero probe rate $\dot\gamma_{\mathrm{probe}} > 0$ starts.
+Here $\tau_y$ [in $\mathrm{Pa}$] is the fully structured yield stress at $\lambda = 1$, $\eta_{\infty}$ [in $\mathrm{Pa\cdot s}$] is the high-shear hydrodynamic viscosity of completely broken primary particles at $\lambda = 0$, and $\Delta\eta$ [in $\mathrm{Pa\cdot s}$] is the extra structural plastic viscosity contributed by intact flocs [$\eta_{\mathrm{str}}(\lambda) = \eta_{\infty} + \Delta\eta \lambda$]. Why must active shear stress equal zero when a controlled-rate rheometer holds $\dot\gamma = 0$ during a rest stage? Just like dry Coulomb friction on a horizontal table with zero pushing force, a yield threshold $\lvert\tau\rvert \le \tau_{y,\mathrm{eff}}$ is a *passive resistance ceiling*, not a motor: when zero deformation rate is imposed following stress relaxation, active traction vanishes [$\tau = 0\ \mathrm{Pa}$] while $\tau_{y,\mathrm{eff}}(t) = \lambda(t)\tau_y$ climbs unseen in the background, revealing itself as a sharp stress peak the instant a nonzero probe rate $\dot\gamma_{\mathrm{probe}} > 0$ starts.
 
 ### 2.2 Analytical Step Solution & Non-Monotonic Coussot-Type Equilibrium Flow Curves
 
 On any time interval $[t_0, t]$ where $\lvert\dot\gamma\rvert$ is held constant, Eq. (6.1) rearranges into the standard linear constant-coefficient form $d\lambda/dt + (k_b + k_d \lvert\dot\gamma\rvert)\lambda = k_b$, with exact analytical solution:
 
-$$\lambda_{\mathrm{eq}}(\lvert\dot\gamma\rvert) = \frac{k_b}{k_b + k_d \lvert\dot\gamma\rvert} = \frac{1}{1 + (k_d / k_b)\lvert\dot\gamma\rvert}, \qquad \lambda(t) = \lambda_{\mathrm{eq}} + \left(\lambda(t_0) - \lambda_{\mathrm{eq}}\right)\exp\left[-(k_b + k_d \lvert\dot\gamma\rvert)(t - t_0)\right] \tag{6.3}$$
+$$\lambda_{\mathrm{eq}}(\lvert\dot\gamma\rvert) = \frac{k_b}{k_b + k_d \lvert\dot\gamma\rvert} = \frac{1}{1 + (k_d / k_b)\lvert\dot\gamma\rvert}, \qquad \lambda(t) = \lambda_{\mathrm{eq}} + \left(\lambda(t_0) - \lambda_{\mathrm{eq}}\right)\exp\left[-(k_b + k_d \lvert\dot\gamma\rvert)(t - t_0)\right] \tag{6.3a}$$
 
-Notice the striking **kinetic asymmetry** built into Eq. (6.3):
+Notice the striking **kinetic asymmetry** built into Eq. (6.3a):
 - **Stepping up to high shear (**$k_d \lvert\dot\gamma\rvert \gg k_b$**):** The exponential relaxation rate is $k_{\mathrm{eff}} = k_b + k_d \lvert\dot\gamma\rvert \approx k_d \lvert\dot\gamma\rvert$, so breakdown occurs in fractions of a second.
 - **Stepping down to quiescent rest (**$\dot\gamma = 0$**):** Because $k_d \lvert\dot\gamma\rvert = 0$, the relaxation rate collapses to $k_{\mathrm{eff}} = k_b$ alone, giving $\lambda(t_{\mathrm{rest}}) = 1 - (1 - \lambda_0)\exp(-k_b t_{\mathrm{rest}})$. Breakdown is strain-driven and fast; quiescent rebuild is diffusion-driven and slow.
 
@@ -77,7 +77,7 @@ Whenever structural yield breakdown outpaces viscous drag at low shear rates—s
 
 ### 2.3 Self-Contained Derivation of Pipeline Static Restart Pressure
 
-Suppose a straight cylindrical pipeline of inner diameter $D$ and length $L$ circulates a thixotropic grout or waxy crude at wall shear rate $\dot\gamma_0$, maintaining steady broken structure $\lambda_0 = \lambda_{\mathrm{eq}}(\dot\gamma_0)$, until an emergency shutdown halts flow for duration $t_{\mathrm{rest}}$. During shutdown, Eq. (6.3) with $\dot\gamma = 0$ rebuilds structure uniformly across the quiescent column to $\lambda(t_{\mathrm{rest}}) = 1 - (1 - \lambda_0)\exp(-k_b t_{\mathrm{rest}})$, raising static yield strength to $\tau_{y,\mathrm{eff}}(t_{\mathrm{rest}}) = \lambda(t_{\mathrm{rest}})\tau_y$.
+Suppose a straight cylindrical pipeline of inner diameter $D$ and length $L$ circulates a thixotropic grout or waxy crude at wall shear rate $\dot\gamma_0$, maintaining steady broken structure $\lambda_0 = \lambda_{\mathrm{eq}}(\dot\gamma_0)$, until an emergency shutdown halts flow for duration $t_{\mathrm{rest}}$. During shutdown, Eq. (6.3a) with $\dot\gamma = 0$ rebuilds structure uniformly across the quiescent column to $\lambda(t_{\mathrm{rest}}) = 1 - (1 - \lambda_0)\exp(-k_b t_{\mathrm{rest}})$, raising static yield strength to $\tau_{y,\mathrm{eff}}(t_{\mathrm{rest}}) = \lambda(t_{\mathrm{rest}})\tau_y$.
 
 Draw a cylindrical free-body control volume occupying the entire fluid plug of radius $R = D/2$ and length $L$ at the instant just prior to incipient yielding [$\dot\gamma = 0$, zero acceleration, horizontal pipe]:
 - Upstream restart pump pressure acts across the circular cross-section $A_c = \pi D^2 / 4$, exerting axial driving force $F_{\mathrm{drive}} = \Delta P_{\mathrm{start}}(\pi D^2 / 4)$.
@@ -113,7 +113,7 @@ Because operators frequently confuse three distinct time-dependent signatures on
 
 Let us check a complete pipeline shutdown-and-restart scenario by hand for a $w/c = 0.45$ cementitious grout with parameters $\tau_y = 25.0\ \mathrm{Pa}$, $\eta_{\infty} = 0.10\ \mathrm{Pa\cdot s}$, $\Delta\eta = 1.50\ \mathrm{Pa\cdot s}$, $k_b = 0.010\ \mathrm{s^{-1}}$ [$\tau_{\mathrm{build}} = 100\ \mathrm{s}$], and $k_d = 0.020$, pumped through a grout line of inner diameter $D = 0.050\ \mathrm{m}$ and length $L = 200\ \mathrm{m}$:
 
-1. **Steady circulating state at** $\dot\gamma_0 = 100\ \mathrm{s^{-1}}$: From Eq. (6.3), the kinetic ratio is $(k_d / k_b)\dot\gamma_0 = (0.020 / 0.010)\times 100 = 200$, giving broken circulating structure
+1. **Steady circulating state at** $\dot\gamma_0 = 100\ \mathrm{s^{-1}}$: From Eq. (6.3a), the kinetic ratio is $(k_d / k_b)\dot\gamma_0 = (0.020 / 0.010)\times 100 = 200$, giving broken circulating structure
    $$\lambda_0 = \frac{0.010}{0.010 + 0.020 \times 100} = \frac{0.010}{2.010} = 0.004975$$
    While circulating at $100\ \mathrm{s^{-1}}$, active wall shear stress is $\tau = 0.004975(25.0) + [0.10 + 1.50(0.004975)]\times 100 = 0.124 + 10.746 = 10.87\ \mathrm{Pa}$, and latent yield strength is tiny [$\tau_{y,\mathrm{eff}} = 0.124\ \mathrm{Pa}$].
 2. **Silent rebuild during a** $5\ \mathrm{min}$ **(**$t_{\mathrm{rest}} = 300\ \mathrm{s}$**) shutdown:** With $\dot\gamma = 0$, active shear stress drops to $\tau = 0\ \mathrm{Pa}$, while $k_b t_{\mathrm{rest}} = 0.010 \times 300 = 3.00$ rebuild time constants elapse [$\exp(-3.00) = 0.04979$]:
@@ -128,7 +128,7 @@ Let us check a complete pipeline shutdown-and-restart scenario by hand for a $w/
         r"""
 ## 3. Inside the Algorithm
 
-How should we integrate Eq. (6.1) numerically across multi-stage step tests and continuous ramps? Consider a discrete schedule $(t_k, \dot\gamma_k)$ where shear rate is piecewise constant on each sampling interval $[t_k, t_{k+1})$ of width $\Delta t_k = t_{k+1} - t_k$. Applying the exact analytical exponential update Eq. (6.3) across each cell gives:
+How should we integrate Eq. (6.1) numerically across multi-stage step tests and continuous ramps? Consider a discrete schedule $(t_k, \dot\gamma_k)$ where shear rate is piecewise constant on each sampling interval $[t_k, t_{k+1})$ of width $\Delta t_k = t_{k+1} - t_k$. Applying the exact analytical exponential update Eq. (6.3a) across each cell gives:
 
 $$\lambda_{k+1} = \lambda_{\mathrm{eq},k} + (\lambda_k - \lambda_{\mathrm{eq},k})\exp\left[-k_{\mathrm{eff},k} \Delta t_k\right], \qquad k_{\mathrm{eff},k} = k_b + k_d \lvert\dot\gamma_k\rvert, \qquad \lambda_{\mathrm{eq},k} = \frac{k_b}{k_{\mathrm{eff},k}} \tag{6.5}$$
 
@@ -146,7 +146,7 @@ $$\lambda_{k+1} = \lambda_{\mathrm{eq},k} + (\lambda_k - \lambda_{\mathrm{eq},k}
 
 Our self-verifying computational study unfolds in three cells:
 1. **Cell 1 (`Inside the Algorithm`):** Codes `simulate_thixotropy_scratch` directly from Eqs. (6.2) and (6.5) and verifies machine-precision agreement [$10^{-13}$] against `engrheo.thixotropy.simulate` across positive shear, zero-rate rest [confirming $\tau = 0$ while $\tau_{y,\mathrm{eff}} > 0$], and reverse negative shear.
-2. **Cell 2 (`Case Study 1 — Paint Hysteresis Loop Artifact`):** Analyzes `paint_hysteresis_loop.csv`, zooming Figure 6.1(a) onto the low-to-moderate shear window where the upward yield overshoot peak, enclosed hysteresis loop, and non-monotonic Coussot-type equilibrium dip occur, while sweeping $t_{\mathrm{ramp}}$ over nearly six decades in Figure 6.1(b) to prove loop area varies by almost two orders of magnitude for one fixed fluid.
+2. **Cell 2 (`Case Study 1 — Paint Hysteresis Loop Artifact`):** Analyzes `paint_hysteresis_loop.csv`, zooming Figure 6.1(a) onto the low-to-moderate shear window where the upward yield overshoot peak, enclosed hysteresis loop, and non-monotonic Coussot-type equilibrium dip occur, while sweeping $t_{\mathrm{ramp}}$ over nearly seven decades in Figure 6.1(b) to prove loop area varies by almost two orders of magnitude for one fixed fluid.
 3. **Cell 3 (`Case Study 2 — Cement Paste Rest-Probe Design & Pipeline Restart`):** Contrasts covariance parameter uncertainties on `cement_paste_step_test.csv` with and without the quiescent rest-probe stages, computes pipeline restart pressures across $10\ \mathrm{s}$ to $1\ \mathrm{h}$ shutdowns, and visualizes active stress versus silent yield rebuild in Figure 6.2.
 """
     ),
@@ -235,7 +235,7 @@ ax1.plot(
     mfc="none",
     mec=COLORS["cobalt"],
     mew=1.1,
-    label="observations (up-ramp)",
+    label="Observations (up-ramp)",
 )
 ax1.plot(
     dn_df["shear_rate_1_s"],
@@ -245,13 +245,23 @@ ax1.plot(
     mfc="none",
     mec=COLORS["crimson"],
     mew=1.1,
-    label="observations (down-ramp)",
+    label="Observations (down-ramp)",
 )
 ax1.plot(loop_60["rate_up"], loop_60["stress_up"], "-", color=COLORS["cobalt"], lw=1.6)
 ax1.plot(loop_60["rate_down"], loop_60["stress_down"], "-", color=COLORS["crimson"], lw=1.6)
-ax1.plot(rates_eq, tau_eq, "--", color=COLORS["ink"], lw=1.3, label=r"equilibrium $\tau_{\mathrm{eq}}(\dot{\gamma})$")
+ax1.plot(rates_eq, tau_eq, "--", color=COLORS["ink"], lw=1.3, label=r"Equilibrium $\tau_{\mathrm{eq}}(\dot{\gamma})$")
+ax1.text(
+    0.97,
+    0.06,
+    r"Zoomed: $0$–$55$ of $0$–$200\ \mathrm{s^{-1}}$ sweep",
+    transform=ax1.transAxes,
+    ha="right",
+    va="bottom",
+    fontsize=7.0,
+    color=COLORS["muted"],
+)
 ax1.set(
-    xlabel=r"Shear rate $\dot{\gamma}$ ($\mathrm{s^{-1}}$) [zoomed 0-55 window]",
+    xlabel=r"Shear rate $\dot{\gamma}$ ($\mathrm{s^{-1}}$)",
     ylabel=r"Shear stress $\tau$ (Pa)",
     xlim=(-1.5, 55.0),
     ylim=(-0.25, 6.5),
@@ -259,7 +269,7 @@ ax1.set(
 ax1.legend(loc="upper left", fontsize=7.5)
 panel_label(ax1, "(a)", "Thixotropic hysteresis & yield peak")
 
-ax2.semilogx(ramp_grid, loop_areas, "-", color=COLORS["cobalt"], lw=1.8, label="model loop area")
+ax2.semilogx(ramp_grid, loop_areas, "-", color=COLORS["cobalt"], lw=1.8, label="Model loop area")
 ax2.semilogx([60.0], [area_obs], "o", mfc="none", mec=COLORS["crimson"], mew=1.4, ms=6.0, label="60 s protocol test")
 ax2.axvline(tau_break_top, color=COLORS["cerulean"], ls=":", lw=1.1, label=r"$\tau_{\mathrm{break}}(\dot{\gamma}_{\max})$")
 ax2.axvline(tau_build_paint, color=COLORS["carmine"], ls="--", lw=1.1, label=r"$\tau_{\mathrm{build}} = 1/k_b$")
@@ -290,7 +300,7 @@ assert loop_areas[0] < 0.25 * loop_areas.max() and loop_areas[-1] < 0.02 * loop_
 ### How to Read Figure 6.1
 
 - **Panel (a) — Thixotropic hysteresis & yield peak (zoomed onto** $0 \le \dot\gamma \le 55\ \mathrm{s^{-1}}$**):** Starting from intact rest structure [$\lambda(0) = 1$], the upward sweep (solid cobalt curve and open circles) jumps to $\tau_y = 3.0\ \mathrm{Pa}$ at onset and climbs transiently toward an apparent yield overshoot peak near $\dot\gamma \approx 3.4\ \mathrm{s^{-1}}$ before rapid floc scission collapses the stress down into a shallow post-yield trough near $\dot\gamma \approx 15\ \mathrm{s^{-1}}$. Above $\dot\gamma \approx 25\ \mathrm{s^{-1}}$, virtually all flocs are broken [$\lambda < 0.01$], so the upward curve merges onto the de-structured return trajectory [solid crimson curve and open squares, slope $\eta_{\infty} = 0.08\ \mathrm{Pa\cdot s}$], enclosing the shaded ice-blue clockwise hysteresis loop. Look closely at the dashed black **equilibrium flow curve** $\tau_{\mathrm{eq}}(\dot\gamma)$: because $(k_d / k_b)\tau_y = 12.0\ \mathrm{Pa\cdot s}$ vastly exceeds $\eta_{\infty} + \Delta\eta = 0.48\ \mathrm{Pa\cdot s}$ in Eq. (6.3c), $\tau_{\mathrm{eq}}(\dot\gamma)$ plunges steeply from $3.00\ \mathrm{Pa}$ at $\dot\gamma \to 0^+$ to a Coussot-type minimum of $0.562\ \mathrm{Pa}$ at $\dot\gamma_{\mathrm{crit}} = 2.76\ \mathrm{s^{-1}}$ before rising linearly at higher shear rates. Neither the upward ramp (which has not yet finished breaking flocs) nor the downward ramp (which has not had $50\ \mathrm{s}$ per point to rebuild flocs) coincides with $\tau_{\mathrm{eq}}(\dot\gamma)$ at low shear rates.
-- **Panel (b) — Protocol dependence of loop area:** Sweeping single-leg ramp duration $t_{\mathrm{ramp}}$ from $10^{-2}\ \mathrm{s}$ to $6300\ \mathrm{s}$ for the **exact same paint** proves that enclosed loop area $\Delta A$ is a protocol artifact rather than a material constant:
+- **Panel (b) — Protocol dependence of loop area:** Sweeping single-leg ramp duration $t_{\mathrm{ramp}}$ from $10^{-2}\ \mathrm{s}$ to $5.0\times 10^4\ \mathrm{s}$ for the **exact same paint** proves that enclosed loop area $\Delta A$ is a protocol artifact rather than a material constant:
   1. When $t_{\mathrm{ramp}} \ll \tau_{\mathrm{break}}(\dot\gamma_{\max}) = 0.0625\ \mathrm{s}$ (left of the dotted cerulean line), the entire up-and-down cycle finishes before total shear strain $\gamma_{\mathrm{tot}} = \dot\gamma_{\max} t_{\mathrm{ramp}}$ can break flocs, so both legs retrace the intact $\lambda \approx 1$ Bingham line and $\Delta A \to 0$.
   2. When $t_{\mathrm{ramp}} \gg \tau_{\mathrm{build}} = 50\ \mathrm{s}$ (far right of the dashed carmine line), microstructure equilibrates continuously on both legs along $\tau_{\mathrm{eq}}(\dot\gamma)$ and $\Delta A \to 0$.
   3. Between those timescales, $\Delta A$ peaks near $3592\ \mathrm{Pa\cdot s^{-1}}$ around $t_{\mathrm{ramp}} \approx 0.16\ \mathrm{s}$—nearly **90 times larger** than the $40.2\ \mathrm{Pa\cdot s^{-1}}$ model area [$44.1\ \mathrm{Pa\cdot s^{-1}}$ with noise] measured in the standard $60\ \mathrm{s}$ laboratory ramp. Never accept an unqualified "thixotropic loop area" on a supplier datasheet without constitutive kinetic parameters $(k_b, k_d)$.
@@ -365,7 +375,7 @@ fig, (ax1, ax2) = figure(1, 2, width=7.6, height=3.4)
 
 # Subsample dense 1 Hz markers every 12 s for clean visual legibility while plotting exact continuous curves
 sub = np.arange(0, t_cem.size, 12)
-ax1.axvspan(600.0, 900.0, color=COLORS["ice"], alpha=0.75, label=r"rest ($\dot{\gamma}=0,\ \tau=0$)")
+ax1.axvspan(600.0, 900.0, color=COLORS["ice"], alpha=0.75, label=r"Rest ($\dot{\gamma}=0,\ \tau=0$)")
 ax1.plot(
     t_cem[sub],
     tau_cem[sub],
@@ -373,23 +383,23 @@ ax1.plot(
     ms=3.6,
     mfc="none",
     mec=COLORS["ink"],
-    label="synthetic observations",
+    label="Synthetic observations",
 )
-ax1.plot(t_cem, sim_full["stress"], "-", color=COLORS["cobalt"], lw=1.6, label=r"active shear stress $\tau(t)$")
+ax1.plot(t_cem, sim_full["stress"], "-", color=COLORS["cobalt"], lw=1.6, label=r"Active shear stress $\tau(t)$")
 ax1.plot(
     t_cem,
     sim_full["yield_stress"],
     "--",
     color=COLORS["crimson"],
     lw=1.5,
-    label=r"latent yield strength $\tau_{y,\mathrm{eff}}(t)$",
+    label=r"Latent yield strength $\tau_{y,\mathrm{eff}}(t)$",
 )
 ax1.set(xlabel="Time $t$ (s)", ylabel="Stress / yield threshold (Pa)", ylim=(-1.5, 36.5))
 ax1.legend(loc="upper left", fontsize=7.0)
 panel_label(ax1, "(a)", "Active stress vs. latent yield")
 
-ax2.axvspan(600.0, 900.0, color=COLORS["ice"], alpha=0.75, label="quiescent rest window")
-ax2.plot(t_cem, sim_full["structure"], "-", color=COLORS["cobalt"], lw=1.8, label=r"structure $\lambda(t)$")
+ax2.axvspan(600.0, 900.0, color=COLORS["ice"], alpha=0.75, label="Quiescent rest window")
+ax2.plot(t_cem, sim_full["structure"], "-", color=COLORS["cobalt"], lw=1.8, label=r"Structure $\lambda(t)$")
 zone_labels = (
     (100.0, r"$10\ \mathrm{s^{-1}}$"),
     (300.0, r"$100\ \mathrm{s^{-1}}$"),
@@ -399,7 +409,7 @@ zone_labels = (
 )
 for t_stage, txt in zone_labels:
     ax2.text(t_stage, 1.01, txt, ha="center", va="bottom", fontsize=7.4, color=COLORS["muted"])
-ax2.set(xlabel="Time $t$ (s)", ylabel=r"Structure parameter $\lambda(t)$ (-)", ylim=(-0.03, 1.12))
+ax2.set(xlabel="Time $t$ (s)", ylabel=r"Structure parameter $\lambda(t)$ ($-$)", ylim=(-0.03, 1.12))
 ax2.legend(loc="upper left", bbox_to_anchor=(0.01, 0.88), fontsize=7.5)
 panel_label(ax2, "(b)", "Microstructural evolution")
 
@@ -424,7 +434,7 @@ assert sim_full["yield_stress"][899] > 2.5 * sim_full["yield_stress"][600]
         r"""
 ## 5. Conceptual Exploration & Self-Check Questions
 
-Examine two contrasting shutdown regimes of Eqs. (6.3)-(6.4) in pipeline operations:
+Examine two contrasting shutdown regimes of Eqs. (6.3a)–(6.4) in pipeline operations:
 1. **Short outage linear-growth regime (**$k_b t_{\mathrm{rest}} \ll 1$**):** Immediately after high-shear pumping where $\lambda_0 \ll 1$, expanding $1 - \exp(-k_b t_{\mathrm{rest}}) \approx k_b t_{\mathrm{rest}}$ gives $\tau_{y,\mathrm{eff}}(t_{\mathrm{rest}}) \approx (\tau_y k_b) t_{\mathrm{rest}}$ and $\Delta P_{\mathrm{start}} \approx 4 (\tau_y k_b) t_{\mathrm{rest}} (L / D)$. In this early window (such as the $10\ \mathrm{s}$ drill-pipe connection test in drilling-fluid API RP 13B-1 "10-second gel"), restart pressure grows *linearly* with pause duration, controlled strictly by the initial gelation rate $\tau_y k_b$ in $\mathrm{Pa/s}$.
 2. **Long outage asymptotic ceiling (**$k_b t_{\mathrm{rest}} \gg 1$**):** Once $t_{\mathrm{rest}} \gtrsim 4 / k_b$ (e.g., $400\ \mathrm{s}$ for our cement paste, or the API "10-minute / 30-minute gel"), reversible physical flocculation saturates at $\lambda \to 1$ and restart pressure plateaus at $\Delta P_{\max} = 4 \tau_y L / D$. If measured restart pressures instead continue climbing linearly over hours without plateauing ("progressive gel" vs. "flat gel" in drilling engineering), an additional slow colloidal rearrangement or irreversible chemical hydration reaction is active.
 
@@ -440,18 +450,21 @@ Examine two contrasting shutdown regimes of Eqs. (6.3)-(6.4) in pipeline operati
 <summary><b>Self-Check Question 1:</b> During the $600 \le t < 900\ \mathrm{s}$ rest window in Figure 6.2(a), why is the measured active shear stress zero even though the paste has rebuilt a $24\ \mathrm{Pa}$ yield strength, and what would happen if the operator instead commanded a constant sub-yield stress of $10\ \mathrm{Pa}$ on a stress-controlled rheometer during that window?</summary>
 
 **Answer:** Yield strength $\tau_{y,\mathrm{eff}}(t)$ is an upper threshold inequality [$\lvert\tau\rvert \le \tau_{y,\mathrm{eff}}$ when $\dot\gamma = 0$], not an active stress source. When a strain-rate-controlled rheometer commands $\dot\gamma = 0$ after viscous stresses dissipate, zero torque is needed to hold the motionless paste stationary, so $\tau = 0\ \mathrm{Pa}$. If a stress-controlled rheometer instead held $\tau = 10\ \mathrm{Pa}$ once $\tau_{y,\mathrm{eff}}$ grew past $10\ \mathrm{Pa}$, the unyielded floc network would balance the $10\ \mathrm{Pa}$ load elastically at $\dot\gamma = 0$; however, holding a sub-yield stress tells you only the lower bound $\tau_{y,\mathrm{eff}} \ge 10\ \mathrm{Pa}$ without revealing whether true strength has reached $12\ \mathrm{Pa}$ or $25\ \mathrm{Pa}$ until a post-rest probe yields the structure.
+
 </details>
 
 <details>
 <summary><b>Self-Check Question 2:</b> A laboratory technician runs a rapid $5\ \mathrm{s}$ triangular up-and-down shear-rate ramp on a particle-free concentrated polymer solution and observes the downward stress curve lying *above* the upward stress curve (a counter-clockwise loop). Should the polymer solution be reported as rheopectic (anti-thixotropic)?</summary>
 
 **Answer:** **No.** In a viscoelastic polymer solution whose longest relaxation time $\tau_{\mathrm{ve}}$ is comparable to $t_{\mathrm{ramp}} = 5\ \mathrm{s}$, elastic dumbbell stretch lags behind the rapidly rising shear rate during the upward sweep (depressing upward stress below steady state) and remains partially stored during the early downward sweep (elevating downward stress above steady state), producing a counter-clockwise viscoelastic lag artifact. Running a step-up shear test or lengthening $t_{\mathrm{ramp}} \gg \tau_{\mathrm{ve}}$ collapses the counter-clockwise loop in a viscoelastic liquid, whereas genuine colloidal rheopexy involves slow shear-induced orthokinetic aggregation confirmed by step-and-rest tests.
+
 </details>
 
 <details>
 <summary><b>Self-Check Question 3:</b> Returning to our architectural latex paint [$\tau_y = 3.0\ \mathrm{Pa}$, $k_b = 0.020\ \mathrm{s^{-1}}$, density $\rho = 1300\ \mathrm{kg/m^3}$], suppose spray atomization deposits a completely broken wet film [$\lambda_0 \approx 0$] onto a vertical wall where gravity imposes maximum wall shear stress $\tau_{\mathrm{wall}} = \rho g h$ at the substrate. How long must the paint rebuild after spraying before it can support a $h = 150\ \mathrm{\mu m}$ wet coat without yielding downward, and what is the thickest single coat that can *ever* hang without sagging even after infinite rest?</summary>
 
 **Answer:** At $h = 1.50\times 10^{-4}\ \mathrm{m}$ with $g = 9.81\ \mathrm{m/s^2}$, the gravitational wall shear stress is $\tau_{\mathrm{wall}} = 1300 \times 9.81 \times 1.50\times 10^{-4} = 1.913\ \mathrm{Pa}$. Preventing plastic yielding requires $\tau_{y,\mathrm{eff}}(t) = \lambda(t)\tau_y \ge 1.913\ \mathrm{Pa}$, or $\lambda(t) \ge 1.913 / 3.0 = 0.6377$. Solving $1 - \exp(-0.020 t) = 0.6377 \implies \exp(-0.020 t) = 0.3623 \implies t = -\ln(0.3623)/0.020 = 50.8\ \mathrm{s}$: during those first $51\ \mathrm{s}$, slow creep allows brush/spray texture to level while limiting total vertical slump. Even at full recovery [$\lambda \to 1$, $\tau_{y,\mathrm{eff}} = 3.0\ \mathrm{Pa}$], the absolute maximum non-sagging wet film thickness is $h_{\max} = \tau_y / (\rho g) = 3.0 / (1300 \times 9.81) = 2.35\times 10^{-4}\ \mathrm{m} = 235\ \mathrm{\mu m}$; applying a $300\ \mathrm{\mu m}$ single pass guarantees continuous sagging regardless of how fast $k_b$ rebuilds.
+
 </details>
 """
     ),

@@ -27,7 +27,7 @@ jobs:
           python-version: "3.12"
       - name: Install package and Jupyter Book 2
         run: python -m pip install --upgrade pip && python -m pip install ".[book,dev]"
-      - name: Run 124-gate validation and notebook hygiene audit
+      - name: Run 130-gate validation and notebook hygiene audit
         run: |
           python docs/validate.py --check
           python tools/build_all_notebooks.py --check

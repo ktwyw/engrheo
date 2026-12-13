@@ -2,7 +2,7 @@
 
 Follows the flagship visual design of the Computational Rheology trilogy, ``sheet-die-design``,
 and ``melt-printing``: boxed four-spine axes (1.0 pt), inward major and minor ticks on all four
-sides, frameless legends, constrained layout, bold in-axes ``(a)``, ``(b)`` panel labels, at most
+sides, frameless legends, constrained layout, bold above-spine ``(a)``, ``(b)`` panel headers, at most
 two panels per row, and the 14-stop diverging palette adapted from Josey, S. A. et al.,
 Nature 636, 635-639 (2024), https://doi.org/10.1038/s41586-024-08368-y.
 """
@@ -206,6 +206,8 @@ def slope_triangle(
     color: str = "#555555",
 ) -> None:
     """Draw a compact power-law slope triangle on log-log axes anchored at ``(x0, y0)``."""
+    if x0 <= 0 or y0 <= 0 or width_decades <= 0:
+        raise ValueError("Require x0 > 0, y0 > 0, and width_decades > 0 for log-log slope_triangle.")
     x1 = x0 * (10.0 ** width_decades)
     y1 = y0 * (10.0 ** (slope * width_decades))
     tx = float(np.sqrt(x0 * x1))

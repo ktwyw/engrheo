@@ -9,7 +9,7 @@ CELLS = [
         solution_header(5)
         + r"""
 
-## Exercise 1 — Reference-Temperature Invariance of WLF Constants (`Verify`)
+## Exercise 1 — [Verify] Reference-Temperature Invariance of WLF Constants
 
 **Engineering & Mathematical Strategy:**  
 Polymer handbooks and resin datasheets frequently tabulate Williams-Landel-Ferry (WLF) parameters $(C_1, C_2)$ referenced to the glass-transition temperature $T_g$, whereas process simulation packages require shift factors referenced to a melt processing temperature $T_{\mathrm{new}}$ such as $200\ ^{\circ}\mathrm{C}$. Re-fitting raw shift data is unnecessary when we transform $(C_1, C_2)$ analytically.
@@ -28,7 +28,7 @@ $$C_{2,\mathrm{new}} = C_2 + T_{\mathrm{new}} - T_{\mathrm{ref}}, \qquad C_{1,\m
 
 Two immediate physical checks guard our implementation:
 1. **Singularity guard:** Because $T_0 = T_{\mathrm{ref}} - C_2$, the condition $C_{2,\mathrm{new}} > 0$ is identical to $T_{\mathrm{new}} > T_0$; our function must raise `ValueError` if an analyst attempts to place $T_{\mathrm{new}}$ at or below the Vogel free-volume singularity.
-2. **Exact algebraic invariants:** Multiplying the transformed parameters yields $C_{1,\mathrm{new}} C_{2,\mathrm{new}} = C_1 C_2 = B / \ln 10$ (in $\mathrm{K}$ units), and subtracting $C_{2,\mathrm{new}}$ from $T_{\mathrm{new}}$ yields $T_{\mathrm{new}} - C_{2,\mathrm{new}} = T_{\mathrm{ref}} - C_2 = T_0$ (in $\mathrm{K}$ units).
+2. **Exact algebraic invariants:** Multiplying the transformed parameters yields $C_{1,\mathrm{new}} C_{2,\mathrm{new}} = C_1 C_2 = B / \ln 10$ [in $\mathrm{K}$], and subtracting $C_{2,\mathrm{new}}$ from $T_{\mathrm{new}}$ yields $T_{\mathrm{new}} - C_{2,\mathrm{new}} = T_{\mathrm{ref}} - C_2 = T_0$ [in $\mathrm{K}$].
 """
     ),
     setup_cell(["from scipy import optimize", "from engrheo import datasets, oscillatory, tts", "from engrheo import viscoelastic as ve"]),
@@ -76,7 +76,7 @@ assert np.allclose(la_via_new, la_via_lib, rtol=1e-14, atol=1e-14)
 
 ---
 
-## Exercise 2 — Hot-Range Arrhenius Extrapolation Bias & Mold-Cooling Sensitivity (`Diagnose`)
+## Exercise 2 — [Diagnose] Hot-Range Arrhenius Extrapolation Bias & Mold-Cooling Sensitivity
 
 **Engineering & Mathematical Strategy:**  
 This diagnostic exercise quantifies two high-consequence thermal non-idealities in industrial design:
@@ -138,7 +138,7 @@ assert skin_to_core_ratio > 5.0e4
 
 ---
 
-## Exercise 3 — Detecting Thermorheological Complexity on a van Gurp-Palmen Plot (`Extend`)
+## Exercise 3 — [Extend] Detecting Thermorheological Complexity on a van Gurp-Palmen Plot
 
 **Engineering & Mathematical Strategy:**  
 To design an automated quality-control gate that accepts or rejects time-temperature superposition *prior* to horizontal shifting, we synthesize a two-mode Maxwell liquid at reference temperature $T_{\mathrm{ref}} = 443.15\ \mathrm{K}$ [$170\ ^{\circ}\mathrm{C}$] with fast mode $(g_1 = 2.0\times 10^5\ \mathrm{Pa},\ \tau_{1,\mathrm{ref}} = 0.02\ \mathrm{s})$ and slow mode $(g_2 = 4.0\times 10^4\ \mathrm{Pa},\ \tau_{2,\mathrm{ref}} = 2.0\ \mathrm{s})$. At each temperature $T \in \{150, 165, 180, 195, 210\}\ ^{\circ}\mathrm{C}$, each mode shifts according to its own Arrhenius activation energy $E_{a,i}$:
@@ -182,19 +182,19 @@ fig, (ax1, ax2) = figure(1, 2, width=7.6, height=3.3)
 
 T_fine_C = np.linspace(0.0, 120.0, 200)
 T_fine_K = T_fine_C + 273.15
-ax1.semilogy(T_oil_K - 273.15, eta_oil, "o", mfc="none", mec=COLORS["ink"], mew=1.2, label="synthetic observations")
-ax1.semilogy(T_fine_C, np.exp(vft_p[0] + vft_p[1] / (T_fine_K - vft_p[2])), "-", color=COLORS["cobalt"], label="full VFT fit")
+ax1.semilogy(T_oil_K - 273.15, eta_oil, "o", mfc="none", mec=COLORS["ink"], mew=1.2, label="Synthetic observations")
+ax1.semilogy(T_fine_C, np.exp(vft_p[0] + vft_p[1] / (T_fine_K - vft_p[2])), "-", color=COLORS["cobalt"], label="Full VFT fit")
 ax1.semilogy(
     T_fine_C,
     np.exp(lnA_hot + b_hot / T_fine_K),
     "--",
     color=COLORS["crimson"],
-    label=r"hot Arrhenius (60-120 $^{\circ}\mathrm{C}$)",
+    label=r"Hot Arrhenius (60–120 $^{\circ}\mathrm{C}$)",
 )
-ax1.axvspan(60.0, 120.0, color=COLORS["ice"], alpha=0.65, label="calibration window")
+ax1.axvspan(60.0, 120.0, color=COLORS["ice"], alpha=0.65, label="Calibration window")
 ax1.set(
     xlabel=r"Temperature $T$ ($^{\circ}$C)",
-    ylabel=r"Dynamic viscosity $\eta$ (Pa$\cdot$s)",
+    ylabel=r"Dynamic viscosity $\eta$ ($\mathrm{Pa\cdot s}$)",
     ylim=(4.0e-3, 2.2),
 )
 ax1.legend(loc="lower left", fontsize=7.4)
@@ -209,9 +209,9 @@ for idx, ((Gs_s, dd_s), (Gs_c, dd_c)) in enumerate(zip(vgp_simple, vgp_complex))
         color=COLORS["ink"],
         lw=1.6 if idx == 0 else 0.7,
         alpha=0.85 if idx == 0 else 0.3,
-        label="simple (85, 85 kJ/mol)" if idx == 0 else None,
+        label="Simple (85, 85 kJ/mol)" if idx == 0 else None,
     )
-    ax2.semilogx(Gs_c, dd_c, "--", color=cols5[idx], lw=1.4, label=f"complex {T_set_C[idx]:.0f}" + r"$^{\circ}$C")
+    ax2.semilogx(Gs_c, dd_c, "--", color=cols5[idx], lw=1.4, label=f"Complex {T_set_C[idx]:.0f}" + r"$^{\circ}$C")
 ax2.axvline(G_probe, color=COLORS["muted"], ls=":", lw=1.0)
 ax2.set(
     xlabel=r"Complex modulus $|G^{\ast}|$ (Pa)",
@@ -220,7 +220,7 @@ ax2.set(
     ylim=(5.0, 94.0),
 )
 ax2.legend(loc="lower left", fontsize=7.1, ncol=1)
-panel_label(ax2, "(b)", "Van Gurp-Palmen complexity gate")
+panel_label(ax2, "(b)", "Van Gurp–Palmen complexity gate")
 
 show_figure(fig, "sol05_fig1")
 

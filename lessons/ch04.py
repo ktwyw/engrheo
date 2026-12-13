@@ -96,7 +96,7 @@ Because real pastes and slurries age thixotropically at rest (Chapter 06), the *
 
 Suppose a mud engineer records four Fann 35 dial readings on our drilling mud — `drilling_mud_fann.csv`, true Herschel–Bulkley $\tau_y = 4.80\ \mathrm{Pa}$: $\theta_{600} = 53.5^{\circ}$, $\theta_{300} = 39.5^{\circ}$, $\theta_6 = 13.0^{\circ}$, and $\theta_3 = 12.0^{\circ}$. Let us audit the API field formulas, the low-shear yield point $(\mathrm{LSYP})$, and Couette plug formation by hand.
 
-1. **API RP 13B-1 high-rate Bingham formulas** (Eq. 4.4, converting $\mathrm{YP}$ via $0.4788\ \mathrm{Pa / (lbf/100\ ft^2)}$ values):
+1. **API RP 13B-1 high-rate Bingham formulas** [Eq. 4.4, converting $\mathrm{YP}$ via $0.4788\ \mathrm{Pa / (lbf/100\ ft^2)}$]:
 
 $$\mathrm{PV} = 53.5 - 39.5 = 14.0\ \mathrm{cP} = 0.0140\ \mathrm{Pa\cdot s}$$
 
@@ -396,6 +396,7 @@ Perform a planar force balance on a stationary vertical chocolate slab of thickn
 $$h_{\mathrm{max}} = \frac{\tau_{y,\mathrm{stat}}}{\rho g} = \frac{14.0\ \mathrm{Pa}}{1280\ \mathrm{kg\cdot m^{-3}} \times 9.81\ \mathrm{m\cdot s^{-2}}} = 1.115 \times 10^{-3}\ \mathrm{m} = 1.12\ \mathrm{mm}$$
 
 If air-knife blowing leaves an initial $2.0\ \mathrm{mm}$ layer, the inner $0.88\ \mathrm{mm}$ adjacent to the biscuit wall $(\tau > 14\ \mathrm{Pa})$ shears downward while carrying the outer $1.12\ \mathrm{mm}$ as an unyielded solid crust until total thickness drains asymptotically down to $1.12\ \mathrm{mm}$.
+
 </details>
 
 <details>
@@ -404,13 +405,14 @@ If air-knife blowing leaves an initial $2.0\ \mathrm{mm}$ layer, the inner $0.88
 Two independent mechanical advantages make the vane tool the gold standard for $\tau_{y,\mathrm{stat}}$:
 1. **Minimal sample pre-shear during loading:** Lowering parallel plates down to a $1\ \mathrm{mm}$ gap squeezes the paste radially at high shear and extensional rates, breaking fragile thixotropic structure before the test even begins. Gently inserting thin radial vane blades into the original sample container (or wide cup) leaves the rested bulk network virtually undisturbed.
 2. **Elimination of smooth-wall depletion slip:** Between smooth metal plates, concentrated dispersions slip along a sub-micron solvent layer at stresses far below bulk $\tau_y$ (Chapter 02 Figure 2.3). A vane traps paste between its blades so rupture occurs along the cylindrical surface circumscribed by the blade tips — shearing **material against material** rather than material against polished steel.
+
 </details>
 
 <details>
 <summary><b>Self-Check Question 3:</b> You test a Bingham mortar — with $\tau_y = 200\ \mathrm{Pa}$, $\mu_p = 15\ \mathrm{Pa\cdot s}$ — in a wide-gap coaxial rheometer with inner radius $R_i = 40\ \mathrm{mm}$, outer radius $R_o = 60\ \mathrm{mm}$, and length $L = 100\ \mathrm{mm}$. What minimum shaft torque $M_{\mathrm{init}}$ initiates motion at the inner cylinder, and what torque $M_{\mathrm{full}}$ is required before $100\%$ of the gap yields?</summary>
 
 At any shaft torque $M$, stress decays radially from $\tau_b = M / (2\pi R_i^2 L)$ at the inner bob $(R_i = 0.040\ \mathrm{m})$ to $\tau_c = M / (2\pi R_o^2 L) = (R_i / R_o)^2 \tau_b$ at the outer cup $(R_o = 0.060\ \mathrm{m})$.
-1. **Motion initiation at the inner bob** (for $\tau_b = \tau_y = 200\ \mathrm{Pa}$, noting $2\pi R_i^2 L = 2\pi (0.040)^2 (0.100) = 1.0053 \times 10^{-3}\ \mathrm{m^3}$ values):
+1. **Motion initiation at the inner bob** [for $\tau_b = \tau_y = 200\ \mathrm{Pa}$, noting $2\pi R_i^2 L = 2\pi (0.040)^2 (0.100) = 1.0053 \times 10^{-3}\ \mathrm{m^3}$]:
 
 $$M_{\mathrm{init}} = 2\pi R_i^2 L \tau_y = (1.0053 \times 10^{-3}\ \mathrm{m^3})(200\ \mathrm{Pa}) = 0.201\ \mathrm{N\cdot m}$$
 
@@ -419,6 +421,7 @@ $$M_{\mathrm{init}} = 2\pi R_i^2 L \tau_y = (1.0053 \times 10^{-3}\ \mathrm{m^3}
 $$M_{\mathrm{full}} = 2\pi R_o^2 L \tau_y = (1.50)^2 M_{\mathrm{init}} = 2.25 \times 0.201 = 0.452\ \mathrm{N\cdot m}$$
 
 Across the entire $2.25\times$ torque interval $0.201 < M < 0.452\ \mathrm{N\cdot m}$, an unyielded mortar plug clings to the outer cup wall and $\Omega(M)$ follows the nonlinear partial-plug branch of Eq. (4.6).
+
 </details>
 """
     ),
@@ -426,9 +429,9 @@ Across the entire $2.25\times$ torque interval $0.201 < M < 0.452\ \mathrm{N\cdo
         r"""
 ## 6. Exercises
 
-1. **[Verify]** **Oilfield Low-Shear Yield Point** $\mathrm{LSYP}$ **versus API** $\mathrm{YP}$ **and Herschel–Bulkley:** To correct the severe high-rate bias of $\mathrm{YP} = 2\theta_{300} - \theta_{600}$, API RP 13D recommends the two-point **Low-Shear Yield Point** $\mathrm{LSYP} = 2\theta_3 - \theta_6$ (in $\mathrm{lbf / 100\ ft^2}$; multiply by $0.4788$ for $\mathrm{Pa}$, or evaluate $2\tau_{b,3} - \tau_{b,6}$ using the exact Fann stress factor $0.5113\ \mathrm{Pa/deg}$ directly). Compute both unit conventions for `drilling_mud_fann.csv`, compare their relative errors against API $\mathrm{YP}$, Newtonian-rate Herschel–Bulkley $\hat\tau_y$, exact Couette-inverted $\hat\tau_y$, and the true yield stress $(4.80\ \mathrm{Pa})$, and calculate the maximum barite/cuttings vertical film thickness $\tau_y / (\Delta\rho\ g)$ each estimate predicts.
-2. **[Diagnose]** **Rate-Window Truncation Hazard on Extrapolated Yield Stress:** Fit the Herschel–Bulkley model to `chocolate_casson.csv` using (a) all $10$ points $(\dot\gamma \ge 2\ \mathrm{s^{-1}})$, (b) points with $\dot\gamma \ge 5.8\ \mathrm{s^{-1}}$, and (c) points with $\dot\gamma \ge 11.9\ \mathrm{s^{-1}}$. Quantify how both the point estimate $\hat\tau_y$ and its standard error $\mathrm{SE}(\hat\tau_y)$ degrade as the minimum measured shear rate recedes from $\dot\gamma = 0$.
-3. **[Extend — Implement It Yourself]** **Wide-Gap Concrete Couette Plug Simulator & OLS vs. Log-Space Bingham Fit:** First compare linear-stress OLS (`np.polyfit(rate, tau, 1)`) against `fitting.fit_flow_curve(..., "bingham")` on `concrete_flow_curve.csv`. Then use your Reiner–Riwlin equation (Eq. 4.6) and `geometry.couette_speed` to simulate this concrete (with $\tau_y = 600\ \mathrm{Pa}$ and $\mu_p = 45\ \mathrm{Pa\cdot s}$ parameters) inside a wide-gap coaxial concrete rheometer (with $R_i = 100\ \mathrm{mm}$, $R_o = 150\ \mathrm{mm}$, and $L = 200\ \mathrm{mm}$ dimensions) across rotor speeds $0.05$ to $1.5\ \mathrm{rev\cdot s^{-1}}$, determining the exact critical rotational speed $\Omega_{\mathrm{full}}$ below which an unyielded concrete dead-zone plug clings to the outer wall.
+1. **[Verify] Oilfield Low-Shear Yield Point** $\mathrm{LSYP}$ **versus API** $\mathrm{YP}$ **and Herschel–Bulkley:** To correct the severe high-rate bias of $\mathrm{YP} = 2\theta_{300} - \theta_{600}$, API RP 13D recommends the two-point **Low-Shear Yield Point** $\mathrm{LSYP} = 2\theta_3 - \theta_6$ (in $\mathrm{lbf / 100\ ft^2}$; multiply by $0.4788$ for $\mathrm{Pa}$, or evaluate $2\tau_{b,3} - \tau_{b,6}$ using the exact Fann stress factor $0.5113\ \mathrm{Pa/deg}$ directly). Compute both unit conventions for `drilling_mud_fann.csv`, compare their relative errors against API $\mathrm{YP}$, Newtonian-rate Herschel–Bulkley $\hat\tau_y$, exact Couette-inverted $\hat\tau_y$, and the true yield stress $(4.80\ \mathrm{Pa})$, and calculate the characteristic vertical cuttings support scale $\tau_y / (\Delta\rho_{\mathrm{cut}}\ g)$ each estimate predicts [using submerged drilled-cuttings density contrast $\Delta\rho_{\mathrm{cut}} = 1600\ \mathrm{kg\cdot m^{-3}}$ and $g = 9.81\ \mathrm{m\cdot s^{-2}}$].
+2. **[Diagnose] Rate-Window Truncation Hazard on Extrapolated Yield Stress:** Fit the Herschel–Bulkley model to `chocolate_casson.csv` using (a) all $10$ points $(\dot\gamma \ge 2\ \mathrm{s^{-1}})$, (b) points with $\dot\gamma \ge 5.8\ \mathrm{s^{-1}}$, and (c) points with $\dot\gamma \ge 11.9\ \mathrm{s^{-1}}$. Quantify how both the point estimate $\hat\tau_y$ and its standard error $\mathrm{SE}(\hat\tau_y)$ degrade as the minimum measured shear rate recedes from $\dot\gamma = 0$.
+3. **[Extend — Implement It Yourself] Wide-Gap Concrete Couette Plug Simulator & OLS vs. Log-Space Bingham Fit:** First compare linear-stress OLS (`np.polyfit(rate, tau, 1)`) against `fitting.fit_flow_curve(..., "bingham")` on `concrete_flow_curve.csv`. Then use your Reiner–Riwlin equation (Eq. 4.6) and `geometry.couette_speed` to simulate this concrete [with $\tau_y = 600\ \mathrm{Pa}$ and $\mu_p = 45\ \mathrm{Pa\cdot s}$] inside a wide-gap coaxial concrete rheometer [with $R_i = 100\ \mathrm{mm}$, $R_o = 150\ \mathrm{mm}$, and $L = 200\ \mathrm{mm}$] across rotor speeds $0.05$ to $1.5\ \mathrm{rev\cdot s^{-1}}$, determining the exact critical rotational speed $\Omega_{\mathrm{full}}$ below which an unyielded concrete dead-zone plug clings to the outer wall.
 """
     ),
 ]

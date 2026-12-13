@@ -21,6 +21,8 @@ from dataclasses import dataclass
 import numpy as np
 from scipy import integrate
 
+from ._common import check_finite
+
 
 @dataclass
 class Mode:
@@ -32,6 +34,7 @@ class Mode:
     ptt_form: str = "linear"    # "linear" or "exponential"
 
     def __post_init__(self):
+        check_finite(eta_p=self.eta_p, lam=self.lam, alpha=self.alpha, eps=self.eps)
         if self.model not in ("ucm", "giesekus", "ptt"):
             raise ValueError("model must be 'ucm', 'giesekus' or 'ptt'.")
         if self.eta_p <= 0 or self.lam <= 0:
@@ -45,6 +48,7 @@ class Mode:
 
 
 def _check_modes(modes, eta_s: float = 0.0) -> list[Mode]:
+    check_finite(eta_s=eta_s)
     m_list = list(modes)
     if not m_list:
         raise ValueError("At least one viscoelastic Mode is required.")
@@ -83,18 +87,19 @@ def _shear_rhs(modes: list[Mode], rate_fn):
     return rhs
 
 
-def _solve(rhs, n_state: int, t, max_step=np.inf):
+def _solve(rhs, n_state: int, t, max_step=np.inf, atol_scale: float = 1.0):
     t = np.asarray(t, float)
+    check_finite(t=t)
     if t.ndim != 1 or t.size < 2 or t[0] < 0 or np.any(np.diff(t) <= 0):
         raise ValueError("t must be a 1-D strictly increasing non-negative time array of length >= 2.")
     sol = integrate.solve_ivp(
         rhs,
-        (float(t[0]), float(t[-1])),
+        (0.0, float(t[-1])),
         np.zeros(n_state),
         t_eval=t,
         method="LSODA",
         rtol=1e-10,
-        atol=1e-12,
+        atol=1e-12 * max(float(atol_scale), 1.0e-300),
         max_step=max_step,
     )
     if not sol.success:
@@ -107,12 +112,16 @@ def startup_shear(modes, rate: float, t, eta_s: float = 0.0) -> dict:
     differences ``N1 = Txx - Tyy``, ``N2 = Tyy - Tzz``, and transient viscosity ``eta+ = stress / rate``
     (with smooth linear-viscoelastic limit as ``rate -> 0``)."""
     m_list = _check_modes(modes, eta_s)
+    check_finite(rate=rate, t=t)
     t_arr = np.asarray(t, float)
+    if t_arr.ndim != 1 or t_arr.size < 2 or t_arr[0] < 0 or np.any(np.diff(t_arr) <= 0):
+        raise ValueError("t must be a 1-D strictly increasing non-negative time array of length >= 2.")
     if rate == 0.0:
         eta_lve = eta_s + sum(m.eta_p * (1.0 - np.exp(-t_arr / m.lam)) for m in m_list)
         z = np.zeros_like(t_arr)
         return {"t": t_arr, "stress": z.copy(), "N1": z.copy(), "N2": z.copy(), "eta_plus": eta_lve}
-    y = _solve(_shear_rhs(m_list, lambda _t: rate), 3 * len(m_list), t_arr)
+    s_scale = abs(float(rate)) * sum(m.eta_p for m in m_list)
+    y = _solve(_shear_rhs(m_list, lambda _t: rate), 3 * len(m_list), t_arr, atol_scale=s_scale)
     xx, yy, xy = (y[i::3].sum(axis=0) for i in range(3))
     stress = xy + eta_s * rate
     return {"t": t_arr, "stress": stress, "N1": xx - yy, "N2": yy, "eta_plus": stress / rate}
@@ -122,9 +131,12 @@ def steady_shear(modes, rates, eta_s: float = 0.0, t_factor: float = 60.0) -> di
     """Steady shear viscosity and normal-stress differences as the long-time limit of start-up flow
     (integrated to ``t_factor`` times the longest relaxation time; exact zero-shear plateau at ``rate == 0``)."""
     m_list = _check_modes(modes, eta_s)
+    check_finite(rates=rates, t_factor=t_factor)
+    if t_factor <= 0:
+        raise ValueError("t_factor must be positive.")
     t_end = t_factor * max(m.lam for m in m_list)
-    r_arr = np.atleast_1d(np.asarray(rates, float))
-    out = {"rate": np.asarray(rates, float), "eta": [], "N1": [], "N2": []}
+    r_arr = np.atleast_1d(np.asarray(rates, float)).ravel()
+    out = {"rate": r_arr, "eta": [], "N1": [], "N2": []}
     eta0_total = eta_s + sum(m.eta_p for m in m_list)
     for r in r_arr:
         rf = float(r)
@@ -144,7 +156,10 @@ def startup_extension(modes, rate: float, t, eta_s: float = 0.0) -> dict:
     """Start-up of uniaxial extension at constant Hencky strain rate: tensile stress difference
     ``Tzz - Trr`` and transient extensional viscosity ``eta_E+ = (Tzz - Trr) / rate + 3 eta_s``."""
     m_list = _check_modes(modes, eta_s)
+    check_finite(rate=rate, t=t)
     t_arr = np.asarray(t, float)
+    if t_arr.ndim != 1 or t_arr.size < 2 or t_arr[0] < 0 or np.any(np.diff(t_arr) <= 0):
+        raise ValueError("t must be a 1-D strictly increasing non-negative time array of length >= 2.")
     if rate == 0.0:
         eta_e_lve = 3.0 * (eta_s + sum(m.eta_p * (1.0 - np.exp(-t_arr / m.lam)) for m in m_list))
         return {"t": t_arr, "tensile_stress": np.zeros_like(t_arr), "eta_E_plus": eta_e_lve}
@@ -159,7 +174,8 @@ def startup_extension(modes, rate: float, t, eta_s: float = 0.0) -> dict:
             out[2 * k + 1] = (-f * rr - m.lam * rate * rr - m.eta_p * rate - a * rr * rr) / m.lam
         return out
 
-    y = _solve(rhs, 2 * len(m_list), t_arr)
+    s_scale = abs(float(rate)) * sum(m.eta_p for m in m_list)
+    y = _solve(rhs, 2 * len(m_list), t_arr, atol_scale=s_scale)
     diff = y[0::2].sum(axis=0) - y[1::2].sum(axis=0) + 3 * eta_s * rate
     return {"t": t_arr, "tensile_stress": diff, "eta_E_plus": diff / rate}
 
@@ -177,6 +193,7 @@ def laos_shear(
     When ``n_cycles is None`` (default), integrates at least ``max(10, ceil(8 * omega * lam_max / (2 pi)) + 2)``
     cycles so start-up transients decay below ``4e-4`` even at high Deborah number."""
     m_list = _check_modes(modes, eta_s)
+    check_finite(strain_amplitude=strain_amplitude, omega=omega)
     if strain_amplitude < 0 or omega <= 0 or points_per_cycle < 16:
         raise ValueError("Require strain_amplitude >= 0, omega > 0, and points_per_cycle >= 16.")
     period = 2.0 * np.pi / omega
@@ -198,7 +215,8 @@ def laos_shear(
 
     t = np.linspace(0.0, n_cyc * period, n_cyc * points_per_cycle + 1)
     rate_fn = lambda s: strain_amplitude * omega * np.cos(omega * s)  # noqa: E731
-    y = _solve(_shear_rhs(m_list, rate_fn), 3 * len(m_list), t, max_step=period / 50.0)
+    s_scale = max(float(strain_amplitude) * float(omega) * sum(m.eta_p for m in m_list), 1.0e-300)
+    y = _solve(_shear_rhs(m_list, rate_fn), 3 * len(m_list), t, max_step=period / 50.0, atol_scale=s_scale)
     last = slice(-points_per_cycle - 1, None)
     tl = t[last]
     t_local = tl - tl[0]

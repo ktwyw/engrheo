@@ -9,7 +9,7 @@ authors:
     email: wangyanwei@gmail.com
     orcid: "https://orcid.org/0000-0002-8488-9833"
     website: "https://research.nu.edu.kz/en/persons/yanwei-wang/"
-version: 1.1.0
+version: 1.2.0
 date-released: "2026-12-13"
 license:
   - MIT
@@ -28,7 +28,7 @@ keywords:
   - learning by computing
 abstract: >-
   An industrial practitioner's introduction to experimental, formulation, and process rheology in Python,
-  pairing the 15-module NumPy/SciPy engrheo package (124 analytical and numerical verification checks)
+  pairing the 15-module NumPy/SciPy engrheo package (130 analytical and numerical verification checks)
   with 18 executed course notebooks and 18 executed worked-solution notebooks spanning rheometry operating
   windows and corrections, shear-thinning and yield-stress fluids, time-temperature superposition,
   thixotropy, linear and nonlinear viscoelasticity, LAOS, polymer melts, suspensions, extensional rheology,

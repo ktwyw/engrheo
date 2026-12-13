@@ -9,7 +9,7 @@ CELLS = [
     setup_cell(["from scipy import optimize", "from engrheo import datasets, fitting, geometry, models"]),
     md(
         r"""
-## Exercise 1 — Oilfield Low-Shear Yield Point $\mathrm{LSYP}$ versus API $\mathrm{YP}$ and Herschel–Bulkley
+## Exercise 1 — [Verify] Oilfield Low-Shear Yield Point $\mathrm{LSYP}$ versus API $\mathrm{YP}$ and Herschel–Bulkley
 
 ### Engineering & Mathematical Strategy
 Because API $\mathrm{YP} = 2\theta_{300} - \theta_{600}$ projects a high-shear secant across $511$ and $1021\ \mathrm{s^{-1}}$ straight back to $\dot\gamma = 0$, API RP 13D (2017) introduced the two-point **Low-Shear Yield Point** $(\mathrm{LSYP})$ anchored at the two lowest Fann 35 speeds — with $N = 3\ \mathrm{rpm} \approx 5.11\ \mathrm{s^{-1}}$ and $N = 6\ \mathrm{rpm} \approx 10.21\ \mathrm{s^{-1}}$. Extrapolating linearly across equal $3\ \mathrm{rpm}$ steps down to $0\ \mathrm{rpm}$ gives the zero-speed dial intercept $\theta_0 = \theta_3 - (\theta_6 - \theta_3) = 2\theta_3 - \theta_6$.
@@ -73,7 +73,7 @@ Compare the errors across the five estimators:
 
 ---
 
-## Exercise 2 — Rate-Window Truncation Hazard on Extrapolated Yield Stress
+## Exercise 2 — [Diagnose] Rate-Window Truncation Hazard on Extrapolated Yield Stress
 
 ### Engineering & Mathematical Strategy
 Why do standard viscoplastic test protocols (such as ICA Method 46 for chocolate) specify strict low-shear anchor points down to $\dot\gamma_{\mathrm{min}} \le 2\ \mathrm{s^{-1}}$? Consider fitting the three-parameter Herschel–Bulkley model $\tau(\dot\gamma) = \tau_y + K\dot\gamma^n$ over a truncated rate window $[\dot\gamma_{\mathrm{min}}, 50]\ \mathrm{s^{-1}}$ when $\dot\gamma_{\mathrm{min}}$ moves progressively upward from $2.0\ \mathrm{s^{-1}}$ $(N = 10)$ to $5.8\ \mathrm{s^{-1}}$ $(N = 7)$ and $11.9\ \mathrm{s^{-1}}$ $(N = 5)$.
@@ -112,7 +112,7 @@ Look at the progression printed above as low-rate anchors are discarded:
 
 ---
 
-## Exercise 3 — Wide-Gap Concrete Couette Plug Simulator & OLS vs. Log-Space Bingham Fit
+## Exercise 3 — [Extend] Wide-Gap Concrete Couette Plug Simulator & OLS vs. Log-Space Bingham Fit
 
 ### Engineering & Mathematical Strategy
 First, compare linear-stress OLS (`np.polyfit(r_conc, t_conc, 1)`) against log-residual MLE (`fitting.fit_flow_curve(..., "bingham")`) on `concrete_flow_curve.csv`. Unlike the five-decade xanthan sweep of Chapter 03 (where stress varied by $100\times$ and OLS failed at low rates), fresh concrete over $\dot\gamma \in [1, 20]\ \mathrm{s^{-1}}$ has stresses spanning only $[645, 1500]\ \mathrm{Pa}$ (with $\approx 2.3\times$ dynamic range), so OLS and log-residual MLE yield consistent estimates within random experimental scatter.

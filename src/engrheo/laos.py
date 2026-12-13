@@ -24,18 +24,26 @@ from __future__ import annotations
 
 import numpy as np
 
-from ._common import as_1d
+from ._common import as_1d, check_finite, strip_periodic_endpoint
 
 
 def harmonics(t, strain, stress, omega: float, n_max: int = 9) -> dict:
     """Phase-aligned odd-harmonic moduli ``G'_n, G''_n`` (``n = 1, 3, ..., n_max``) by least squares over
     whole steady cycles, plus fundamental strain amplitude ``gamma_0``, strain phase ``phase_rad``, and ``I3/I1``."""
+    check_finite(omega=omega)
     if omega <= 0 or n_max < 1:
         raise ValueError("Require omega > 0 and n_max >= 1.")
     t, g, s = as_1d(t, "t", 8), as_1d(strain, "strain", 8), as_1d(stress, "stress", 8)
     if not (t.size == g.size == s.size):
         raise ValueError("t, strain, and stress must have the same length.")
+    t, g, s = strip_periodic_endpoint(t, g, s, omega=omega)
+    ns = np.arange(1, n_max + 1, 2)
+    min_samples = max(8, 2 * ns.size + 2)
+    if t.size < min_samples:
+        raise ValueError(f"Need at least {min_samples} samples to fit odd harmonics up to n_max={n_max}, got {t.size}.")
     base = np.column_stack([np.sin(omega * t), np.cos(omega * t), np.ones_like(t)])
+    if np.linalg.matrix_rank(base) < 3:
+        raise ValueError("Fundamental Fourier basis is rank-deficient on the supplied time grid.")
     cg = np.linalg.lstsq(base, g, rcond=None)[0]
     gamma0 = float(np.hypot(cg[0], cg[1]))
     if gamma0 <= 0:
@@ -43,8 +51,9 @@ def harmonics(t, strain, stress, omega: float, n_max: int = 9) -> dict:
     phi0 = float(np.arctan2(cg[1], cg[0]))
     theta = omega * t + phi0
 
-    ns = np.arange(1, n_max + 1, 2)
     X = np.column_stack([f(n * theta) for n in ns for f in (np.sin, np.cos)] + [np.ones_like(t)])
+    if np.linalg.matrix_rank(X) < X.shape[1]:
+        raise ValueError("Odd-harmonic Fourier basis is rank-deficient on the supplied time grid (check Nyquist).")
     c = np.linalg.lstsq(X, s, rcond=None)[0]
     Gp, Gpp = c[0:-1:2] / gamma0, c[1:-1:2] / gamma0
     intensity = np.hypot(Gp, Gpp)

@@ -248,7 +248,7 @@ ax1.set_ylim(-1.14, 1.48)
 ax1.set_xlabel(r"Normalized strain, $\gamma / \gamma_0$ ($-$)")
 ax1.set_ylabel(r"Normalized shear stress, $\sigma / \sigma_{\mathrm{max}}$ ($-$)")
 ax1.legend(loc="upper center", ncol=2, fontsize=7.5)
-panel_label(ax1, "(a)", "Elastic Lissajous-Bowditch loops")
+panel_label(ax1, "(a)", "Elastic Lissajous–Bowditch loops")
 
 ax2.axhline(0.0, color=COLORS["muted"], lw=0.6, ls=":")
 ax2.axvline(0.0, color=COLORS["muted"], lw=0.6, ls=":")
@@ -257,7 +257,7 @@ ax2.set_ylim(-1.14, 1.48)
 ax2.set_xlabel(r"Normalized shear rate, $\dot{\gamma} / \dot{\gamma}_0$ ($-$)")
 ax2.set_ylabel(r"Normalized shear stress, $\sigma / \sigma_{\mathrm{max}}$ ($-$)")
 ax2.legend(loc="upper center", ncol=2, fontsize=7.5)
-panel_label(ax2, "(b)", "Viscous Lissajous-Bowditch loops")
+panel_label(ax2, "(b)", "Viscous Lissajous–Bowditch loops")
 
 show_figure(fig, "ch11_giesekus_lissajous")"""
     ),
@@ -353,18 +353,21 @@ show_figure(fig, "ch11_yoghurt_chebyshev_analysis")"""
 <summary><b>Self-Check Question 1:</b> Why must overall inter-cycle softening (decreasing $G_1'$ as $\gamma_0$ increases from $0.08$ to $0.3$ amplitude) never be confused with intra-cycle strain stiffening (having $S > 0$ at fixed $\gamma_0 = 0.08$ amplitude)?</summary>
 
 Comparing $G_1'(\gamma_0 = 0.3) = 347.9\ \mathrm{Pa}$ against $G_1'(\gamma_0 = 0.08) = 406.5\ \mathrm{Pa}$ compares two *different* steady structural states: partial breakage of weak inter-floc bonds lowers the cycle-averaged modulus from one amplitude step to the next (**inter-cycle softening**). Within the single steady cycle at $\gamma_0 = 0.08$, however, the surviving protein strands stretch taut nonlinearly as $|\gamma|$ sweeps from $0$ toward $0.08$, making the local peak-strain secant stiffness $G_L' = 432.4\ \mathrm{Pa}$ larger than the zero-strain tangent stiffness $G_M' = 304.0\ \mathrm{Pa}$ (**intra-cycle strain stiffening** with $S = +0.297$ index). Chebyshev analysis cleanly separates within-cycle strand elasticity from step-to-step structural damage.
+
 </details>
 
 <details>
 <summary><b>Self-Check Question 2:</b> In a highly nonlinear LAOS loop where $I_3/I_1 = 0.385$ and $I_5/I_1 = 0.12$, how much mechanical heat per unit volume do the third and fifth harmonics dissipate over one complete cycle?</summary>
 
 **Strictly zero.** Because the imposed strain is purely sinusoidal at the fundamental frequency, $\mathrm{d}\gamma = \gamma_0 \cos\theta\ \mathrm{d}\theta$ contains only $n = 1$. By trigonometric orthogonality over $[0, 2\pi]$, $\int_0^{2\pi} \sin(n\theta)\cos\theta\ \mathrm{d}\theta = 0$ for all $n$ and $\int_0^{2\pi} \cos(n\theta)\cos\theta\ \mathrm{d}\theta = 0$ for every $n \ne 1$. Higher odd harmonics redistribute *when* mechanical work is stored and released inside the cycle without changing total cycle heat dissipation $E_d = \pi \gamma_0^2 G_1''$ in Eq. 11.5.
+
 </details>
 
 <details>
 <summary><b>Self-Check Question 3:</b> A laboratory technician tests a concentrated hand-cream emulsion in LAOS on smooth stainless-steel parallel plates and observes $I_2 / I_1 = 0.09$ alongside an asymmetric elastic Lissajous loop whose upper peak stress is $+85\ \mathrm{Pa}$ while its lower peak stress is $-62\ \mathrm{Pa}$. Should the technician report $S$ and $T$ from this run?</summary>
 
 **No.** By Eq. 11.2, any homogeneous centrosymmetric material in periodic steady state satisfies $\sigma(\theta + \pi) = -\sigma(\theta)$, forcing positive and negative peak stresses to match in magnitude and all even harmonics $I_2 / I_1$ to vanish down to the $< 0.01 - 0.02$ instrument noise floor. Observing $I_2 / I_1 = 0.09$ with asymmetric stress peaks $+85\ \mathrm{Pa}$ versus $-62\ \mathrm{Pa}$ flags an **experimental artifact**—most commonly directional wall slip on smooth plates, unrelaxed transient thixotropic drift from insufficient pre-cycles before recording, or asymmetric edge fracture. The technician should switch to sandblasted or serrated plates, allow additional conditioning cycles per amplitude, and verify $I_2 / I_1 < 0.02$ before extracting Chebyshev indices.
+
 </details>
 
 ---

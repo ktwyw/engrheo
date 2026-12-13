@@ -20,7 +20,7 @@ from dataclasses import dataclass, field
 import numpy as np
 from scipy import optimize, stats
 
-from ._common import as_1d, table
+from ._common import as_1d, check_finite, table
 from .models import MODELS, YIELD_STRESS_MODELS
 
 
@@ -58,8 +58,10 @@ class FlowFit:
     def __str__(self) -> str:
         ci = self.conf_int()
         rows = [(k, v, self.se[k], ci[k][0], ci[k][1]) for k, v in self.params.items()]
+        aicc_str = f", AICc {self.aicc:.2f}" if np.isfinite(self.aicc) else ""
+        header = f"{self.model} fit to {self.n} points: relative scatter {100 * self.sigma:.2f} %, AIC {self.aic:.2f}"
         out = [
-            f"{self.model} fit to {self.n} points: relative scatter {100 * self.sigma:.2f} %, AIC {self.aic:.2f}",
+            f"{header}{aicc_str}",
             table(["parameter", "value", "std. error", "95% low", "95% high"], rows, ".5g"),
         ]
         if self.at_bound:
@@ -68,6 +70,10 @@ class FlowFit:
 
 
 def _initial_guess(model: str, rate: np.ndarray, tau: np.ndarray) -> list:
+    order = np.argsort(rate)
+    rate, tau = rate[order], tau[order]
+    if np.unique(rate).size < 2:
+        raise ValueError("Flow-curve fitting requires at least two distinct shear rates.")
     eta = tau / rate
     lr, lt = np.log(rate), np.log(tau)
     n_pl, lnK = np.polyfit(lr, lt, 1)
@@ -121,11 +127,20 @@ def fit_flow_curve(rate, stress=None, model: str = "power_law", viscosity=None, 
         raise ValueError("rate and stress/viscosity must have the same length.")
     if np.any(r <= 0) or np.any(tau <= 0):
         raise ValueError("Shear rates and stresses must be positive for log-space flow-curve fitting.")
+    if np.unique(r).size < 2:
+        raise ValueError("Flow-curve fitting requires at least two distinct shear rates.")
     fn, names, lo, hi = MODELS[model]
     lo, hi = np.asarray(lo, float), np.asarray(hi, float)
     if r.size <= len(names):
         raise ValueError(f"{model} has {len(names)} parameters; need more than {len(names)} data points.")
-    start = np.asarray(p0 if p0 is not None else _initial_guess(model, r, tau), float)
+    if p0 is not None:
+        p0_arr = as_1d(p0, "p0", len(names))
+        if p0_arr.size != len(names):
+            raise ValueError(f"p0 for {model} must have length {len(names)}, got {p0_arr.size}.")
+        start = p0_arr
+    else:
+        start = np.asarray(_initial_guess(model, r, tau), float)
+    check_finite(start=start)
     start = np.clip(start, lo + 1e-12 * np.maximum(1, np.abs(lo)), np.where(np.isfinite(hi), hi - 1e-9, np.inf))
 
     def resid(p):
@@ -168,9 +183,19 @@ def fit_flow_curve(rate, stress=None, model: str = "power_law", viscosity=None, 
     )
 
 
-def compare_models(rate, stress=None, models=("power_law", "carreau", "cross", "sisko"), viscosity=None):
-    """Fit several models and rank them by AIC (lower is better; differences below ~2 are not
-    meaningful). Returns ``(fits sorted by AIC, text table)``."""
+def compare_models(
+    rate,
+    stress=None,
+    models=("power_law", "carreau", "cross", "sisko"),
+    viscosity=None,
+    *,
+    criterion: str = "aic",
+):
+    """Fit several models and rank them by ``criterion`` (``"aic"`` default, or small-sample ``"aicc"``;
+    lower is better, differences below ~2 are not meaningful). Returns ``(sorted fits, text table)``."""
+    crit = criterion.lower()
+    if crit not in ("aic", "aicc"):
+        raise ValueError("criterion must be 'aic' or 'aicc'.")
     fits = []
     for m in models:
         try:
@@ -179,10 +204,21 @@ def compare_models(rate, stress=None, models=("power_law", "carreau", "cross", "
             warnings.warn(f"Model {m!r} could not be fitted: {exc}", RuntimeWarning, stacklevel=2)
     if not fits:
         raise RuntimeError("No candidate model converged on the supplied flow curve.")
-    fits = sorted(fits, key=lambda f: f.aic)
-    best = fits[0].aic
+    use_aicc = crit == "aicc" and all(np.isfinite(f.aicc) for f in fits)
+    key_fn = (lambda f: f.aicc) if use_aicc else (lambda f: f.aic)
+    fits = sorted(fits, key=key_fn)
+    best = key_fn(fits[0])
+    delta_col = "delta AICc" if use_aicc else "delta AIC"
     rows = [
-        (f.model, len(f.params), 100 * f.sigma, f.aic, f.aic - best, "yes" if f.model in YIELD_STRESS_MODELS else "no")
+        (
+            f.model,
+            len(f.params),
+            100 * f.sigma,
+            f.aic,
+            f.aicc,
+            key_fn(f) - best,
+            "yes" if f.model in YIELD_STRESS_MODELS else "no",
+        )
         for f in fits
     ]
-    return fits, table(["model", "parameters", "scatter %", "AIC", "delta AIC", "yield stress"], rows, ".4g")
+    return fits, table(["model", "parameters", "scatter %", "AIC", "AICc", delta_col, "yield stress"], rows, ".4g")

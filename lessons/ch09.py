@@ -388,18 +388,21 @@ Test your physical and numerical understanding with the three self-check questio
 <summary><b>Self-Check Question 1:</b> Why do the blue circles for $g_i$ of the 35-mode Tikhonov spectrum in Figure 9.1b sit systematically lower on the vertical axis than the 7 generating black diamonds, even though both give nearly the exact same $G'(\omega)$, $G''(\omega)$, and $\eta_0$?</summary>
 
 A discrete Prony weight $g_i$ approximates the integral of the continuous relaxation spectrum $H(\tau)$ over one logarithmic grid bin $\Delta \ln\tau$: $g_i \approx H(\tau_i)\ \Delta\ln\tau$. Doubling the number of grid modes per decade halves $\Delta\ln\tau$, so each individual weight $g_i$ drops by roughly a factor of two while sums over intervals—such as $G(0) = \sum g_i$ and $\eta_0 = \sum g_i \tau_i$—remain invariant. Comparing raw $g_i$ heights between grids with different mode spacings without dividing by $\Delta\ln\tau$ is therefore a dimensional category error.
+
 </details>
 
 <details>
 <summary><b>Self-Check Question 2:</b> Why is steady-state recoverable compliance $J_e^0$ far more sensitive to missing low-frequency terminal SAOS data than zero-shear viscosity $\eta_0$?</summary>
 
 From Eq. 9.4, $\eta_0 = \sum g_i \tau_i$ weights mode strengths linearly in $\tau_i$, whereas the numerator of $J_e^0 = (\sum g_i \tau_i^2) / \eta_0^2$ weights mode strengths **quadratically** in $\tau_i^2$. As shown in our Worked Engineering Hand Calculation, a slow high-molar-mass tail with $\tau_{\mathrm{slow}} = 20\ \mathrm{s}$ and modest $g_{\mathrm{slow}}$ contributes moderately to $\eta_0$ but dominates $\sum g_i \tau_i^2$. If an abbreviated frequency sweep stops at $\omega_{\mathrm{min}} = 1\ \mathrm{rad/s}$ before entering the terminal $G' \propto \omega^2$ zone, $\tau_{\mathrm{slow}}$ loses leverage and $J_e^0$ (along with extrudate die-swell predictions) is severely underestimated.
+
 </details>
 
 <details>
 <summary><b>Self-Check Question 3:</b> An engineer fits an unconstrained 14-mode Prony series in a spreadsheet using ordinary linear regression and obtains $0.4\%$ SAOS error, with two modes equal to $g_8 = +4.2 \times 10^6\ \mathrm{Pa}$ at $\tau_8 = 0.10\ \mathrm{s}$ and $g_9 = -4.0 \times 10^6\ \mathrm{Pa}$ at $\tau_9 = 0.12\ \mathrm{s}$. What happens if this table is loaded into a transient extrusion CFD simulation?</summary>
 
 Because $\tau_8$ and $\tau_9$ differ by only $20\%$, their frequency-domain kernels $(\omega\tau)^2 / [1 + (\omega\tau)^2]$ nearly cancel across measured SAOS frequencies, hiding the ill-conditioned dipole inside a tiny $0.4\%$ frequency-domain residual. In a transient differential viscoelastic solver, however, mode $9$ integrates $\tau_9 \overset{\nabla}{\boldsymbol{\tau}}^{(9)} + \boldsymbol{\tau}^{(9)} = g_9 \tau_9 \dot{\boldsymbol{\gamma}}$ with **negative effective viscosity** $\eta_{p,9} = g_9 \tau_9 = -4.8 \times 10^5\ \mathrm{Pa\cdot s}$. Instead of dissipating mechanical energy, mode $9$ pumps energy into short-wavelength velocity perturbations whenever local shear rates change or nonlinear advection separates the two modes, causing rapid numerical blow-up. Enforcing $g_i \ge 0$ via NNLS eliminates cancelling dipoles completely.
+
 </details>
 
 ---

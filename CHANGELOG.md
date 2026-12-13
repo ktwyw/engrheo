@@ -2,6 +2,21 @@
 
 All notable changes to `engrheo` (*Rheology for Engineers — Learning by Computing*) are documented in this file.
 
+## [1.2.0] - 2026-12-13
+
+### Added
+- **Cylindrical vane yield-stress conversion (`geometry.vane`) & Vogel–Fulcher–Tammann viscosity solver (`tts.vft`, `tts.fit_vft`):** implements the Dzuy & Boger (1983, 1985) four- and six-bladed vane yield-stress relation (with or without flat end-cap torque contributions) and profile-least-squares + Gauss–Newton VFT viscosity-temperature fitting, plus small-sample `criterion="aicc"` ranking in `fitting.compare_models` and optional `(Po, rho)` power-number evaluation in `flows.cavern_diameter`.
+- **Expanded 130-check deterministic validation suite (`docs/validate.py`, `docs/VALIDATION.md`) & complete Worked Solution Manual index (`solutions/README.md`):** adds independent polar surface quadrature verification of spherical yield-stress mixing caverns, Dzuy–Boger vane surface integrals, VFT parameter recovery, positive-only log-time start-up ODE integration, and periodic duplicate-endpoint LAOS invariance, alongside an 18-row worked-solution guide, updated `CONTRIBUTING.md`, cross-platform LF `.gitattributes`, and expanded bibliography with primary DOIs (`docs/references.md`).
+
+### Fixed
+- **Lazy `engrheo.plotting` attribute loader (`src/engrheo/__init__.py`):** uses `importlib.import_module(".plotting", __name__)` and module-namespace caching inside `__getattr__`, eliminating recursive `_handle_fromlist` lookup when accessing `engrheo.plotting` or `engrheo.use_style` without a prior `import engrheo.plotting`.
+- **Exact $\pi^3$ spherical cavern torque balance (`src/engrheo/flows.py`, `docs/THEORY.md`, Chapter 16):** integrates azimuthal yield stress $\tau_y$ with moment arm $R_c\sin\theta$ over the spherical cavern boundary to give resisting torque $M = \frac{\pi^2}{8}\tau_y D_c^3$ and $D_c = [4P / (\pi^3 N \tau_y)]^{1/3}$ (Solomon, Elson, Nienow & Pace 1981).
+- **Numerical & input-domain hardening across all `engrheo` modules:**
+  - `constitutive.startup_shear` / `startup_extension` always integrate from rest at $t = 0$ even when user-supplied `t_eval` starts at $t[0] > 0$ (preserving `rate -> 0` LVE continuity on logarithmic time grids); `steady_shear` always returns 1-D `"rate"`.
+  - `laos.harmonics` and `oscillatory.moduli_from_waveforms` automatically deduplicate periodic endpoints on integer-period uniform grids (so `constitutive.laos_shear` output works identically with or without `[:-1]`) and enforce Fourier design-matrix rank checks.
+  - `_common.log_slope` validates equal lengths and positive strictly increasing abscissae/ordinates prior to `np.log`; `fitting._initial_guess` sorts descending rate sweeps internally; `tts.master_curve` validates complete temperature keys in `densities`; `viscoelastic._cumulative_integral` resolves fast sub-step modes down to $10^{-12}\ \mathrm{s}$; and `NaN` / `Inf` inputs raise `ValueError` across all 15 scientific modules.
+- **Mathematical, cross-reference, HTML `<details>`, and figure-typography polish across all 36 notebooks:** fixes the parallel-plate CMT motor-stiffness geometric factor $2h / (\pi R^4)$ in Chapter 08, harmonizes equation sub-tags (`6.3a`, `7.4b`, `8.1a`, `8.2a`) and mode-superscript notation $\boldsymbol\tau^{(k)}$ in Chapter 10, standardizes Slice 2 (`Chs. 05–08` & `Sols. 05–08`) axis units and Sentence-case legends, italicizes `$De$`/`$Wi$` in panel headers, and ensures CommonMark-clean blank lines before every `</details>` tag.
+
 ## [1.1.0] - 2026-12-13
 
 ### Added

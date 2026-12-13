@@ -450,18 +450,21 @@ Yielding in colloidal and fibrous dispersions unfolds progressively across strai
 <summary><b>Self-Check Question 1:</b> Suppose an analyst forgets to convert `Strain (%)` to dimensionless fraction when computing $\tau_f = \lvert G^{\ast}(\gamma_f)\rvert\ \gamma_f$, while converting `mPa·s` to `Pa·s` correctly elsewhere. What $\tau_f$ would be reported, and how does Figure 17.2(a) expose the error immediately?</summary>
 
 Multiplying $\lvert G^{\ast}(\gamma_f)\rvert = \sqrt{2}\ G_f = 177.5\ \mathrm{Pa}$ by $\gamma_f = 2.93$ (percent) instead of $0.0293$ (dimensionless) yields $\tau_f = 520\ \mathrm{Pa}$—a $100\times$ overestimate. Checking Figure 17.2(a) exposes the bug immediately: even at $\dot\gamma = 316\ \mathrm{s^{-1}}$, the flowing ketchup carries less than $49\ \mathrm{Pa}$, so its resting crossover stress cannot be $520\ \mathrm{Pa}$.
+
 </details>
 
 <details>
 <summary><b>Self-Check Question 2:</b> During truck transport, sealed ketchup bottles experience continuous low-amplitude $2 - 5\ \mathrm{Hz}$ vibrations. Which metric in Figure 17.2(b) predicts whether suspended spice particles remain elastically trapped versus settling over time?</summary>
 
 The **LVE elastic-limit stress** $\tau_{\mathrm{LVE}} = 0.41\ \mathrm{Pa}$ [together with $\gamma_{\mathrm{LVE}} = 0.17\%$ and $G_{\mathrm{LVE}}' \approx 253\ \mathrm{Pa}$]. While combined buoyant and vibrational stresses remain below $0.41\ \mathrm{Pa}$, the fiber network deforms elastically without irreversible bond breakage; cyclic stresses exceeding $\tau_f = 5.20\ \mathrm{Pa}$ fluidize the matrix and accelerate sedimentation or syneresis.
+
 </details>
 
 <details>
 <summary><b>Self-Check Question 3:</b> A vertical food-coating nozzle applies a uniform wet ketchup layer [with $\rho = 1140\ \mathrm{kg\cdot m^{-3}}$] onto a vertical surface [tilt $\theta = 90^{\circ}$] right after high-shear pumping. Using $\tau_{y,\mathrm{down}} = 13.51\ \mathrm{Pa}$ and a $1.5\times$ anti-sag safety factor, what is the maximum allowable wet layer thickness $h_{\max}$?</summary>
 
 On a vertical surface, basal wall shear stress is $\tau_{\mathrm{wall}} = \rho g h$. With a $1.5\times$ safety factor against post-shear yield stress $\tau_{y,\mathrm{down}} = 13.51\ \mathrm{Pa}$, allowable stress is $\tau_{\mathrm{allow}} = 13.51 / 1.5 = 9.007\ \mathrm{Pa}$, giving $h_{\max} = 9.007 / (1140 \times 9.807) = 8.06 \times 10^{-4}\ \mathrm{m} = 0.81\ \mathrm{mm}$.
+
 </details>
 """
     ),

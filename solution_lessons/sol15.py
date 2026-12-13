@@ -19,7 +19,7 @@ This self-study tutor guide presents step-by-step worked solutions for all three
     setup_cell(["from engrheo import datasets, fitting, flows, geometry"]),
     md(
         r"""
-## Exercise 1 — Concrete Slickline Diameter Scaling and Yield vs. Viscous Decomposition
+## Exercise 1 — [Verify] Concrete Slickline Diameter Scaling and Yield vs. Viscous Decomposition
 
 ### Engineering & Mathematical Strategy
 
@@ -77,7 +77,7 @@ assert visc_ratio_100_150 > 4.5"""
 
 ---
 
-## Exercise 2 — Regime-Transition Error When Doubling Drilling-Mud Pump Rate
+## Exercise 2 — [Diagnose] Regime-Transition Error When Doubling Drilling-Mud Pump Rate
 
 ### Engineering & Mathematical Strategy
 
@@ -120,7 +120,7 @@ assert deficit_bar > 6.5"""
 
 ---
 
-## Exercise 3 — First-Principles Metzner-Reed Identity and Hydraulic Design Chart
+## Exercise 3 — [Extend] First-Principles Metzner-Reed Identity and Hydraulic Design Chart
 
 ### Engineering & Mathematical Strategy
 

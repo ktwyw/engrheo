@@ -233,14 +233,14 @@ ax1.plot(t_lin, mx_mod["creep"](t_lin) * 1e3, "-", color=COLORS["crimson"], labe
 ax1.plot(t_markers, J_mx_num[::20] * 1e3, "o", mfc="none", mec=COLORS["crimson"], ms=4.5, label="Maxwell Volterra")
 ax1.plot(t_lin, sls_mod["creep"](t_lin) * 1e3, "-", color=COLORS["cobalt"], label="Zener SLS exact (solid)")
 ax1.plot(t_markers, J_sls_num[::20] * 1e3, "s", mfc="none", mec=COLORS["cobalt"], ms=4.5, label="Zener SLS Volterra")
-ax1.plot(t_lin, kv_mod["creep"](t_lin) * 1e3, "--", color=COLORS["cerulean"], label="Kelvin-Voigt exact")
+ax1.plot(t_lin, kv_mod["creep"](t_lin) * 1e3, "--", color=COLORS["cerulean"], label="Kelvin–Voigt exact")
 ax1.set(xlabel="Time $t$ (s)", ylabel=r"Creep compliance $J(t)$ ($\mathrm{kPa^{-1}}$)", ylim=(0.0, 7.0))
 ax1.legend(loc="upper left", fontsize=7.3)
 panel_label(ax1, "(a)", "Canonical creep compliance")
 
 ax2.loglog(t_ps[1:], J_ps[1:], "-", color=COLORS["cobalt"], lw=1.8, label=r"Volterra $J(t)$ from $G(t)$")
-ax2.loglog(t_ps[1:], Je0_ps + t_ps[1:] / eta0_ps, "--", color=COLORS["crimson"], lw=1.4, label=r"terminal $J_e^0 + t/\eta_0$")
-ax2.loglog(t_ps[1:], 1.0 / G_ps_fn(t_ps[1:]), ":", color=COLORS["muted"], lw=1.3, label=r"naive reciprocal $1/G(t)$")
+ax2.loglog(t_ps[1:], Je0_ps + t_ps[1:] / eta0_ps, "--", color=COLORS["crimson"], lw=1.4, label=r"Terminal $J_e^0 + t/\eta_0$")
+ax2.loglog(t_ps[1:], 1.0 / G_ps_fn(t_ps[1:]), ":", color=COLORS["muted"], lw=1.3, label=r"Naive reciprocal $1/G(t)$")
 ax2.set(xlabel="Time $t$ (s)", ylabel=r"Creep compliance $J(t)$ ($\mathrm{Pa^{-1}}$)", ylim=(1.0e-7, 4.0e-1))
 ax2.legend(loc="upper left", fontsize=7.5)
 panel_label(ax2, "(b)", "Polystyrene Volterra interconversion")
@@ -261,7 +261,7 @@ assert long_rel_err < 1.0e-4
         r"""
 ### 4.2 Case Study: Wheat Bread Dough Creep-Recovery Design (Tier 2 — Synthetic Teaching Dataset)
 
-We next analyze `dough_creep_recovery.csv`, a **Tier 2 synthetic recovery dataset** modeling sheeted wheat bread dough at $25\ ^{\circ}\mathrm{C}$ subjected to $\tau_0 = 50.0\ \mathrm{Pa}$ for $t_1 = 120\ \mathrm{s}$ followed by zero-stress recovery to $300\ \mathrm{s}$, with additive optical-encoder strain noise $\sigma_{\varepsilon} = 10^{-4}$ and ground-truth Burgers parameters matching our Section 2 hand calculation [$G_1 = 5000\ \mathrm{Pa}$, $\eta_1 = 1.0\times 10^6\ \mathrm{Pa\cdot s}$, $G_2 = 2000\ \mathrm{Pa}$, $\eta_2 = 5.0\times 10^4\ \mathrm{Pa\cdot s}$, $\tau_2 = 25.0\ \mathrm{s}$]. Below we fit Eq. (7.4) across three protocol durations—a rushed $40\ \mathrm{s}$ QC creep window [$1.6 \tau_2$], the full $120\ \mathrm{s}$ creep window [$4.8 \tau_2$], and the complete $300\ \mathrm{s}$ joint creep-recovery history—to quantify how recovery sharpens terminal viscosity $\eta_1$ and permanent pan-spread predictions.
+We next analyze `dough_creep_recovery.csv`, a **Tier 2 synthetic recovery dataset** modeling sheeted wheat bread dough at $25\ ^{\circ}\mathrm{C}$ subjected to $\tau_0 = 50.0\ \mathrm{Pa}$ for $t_1 = 120\ \mathrm{s}$ followed by zero-stress recovery to $300\ \mathrm{s}$, with additive optical-encoder strain noise $\sigma_{\varepsilon} = 10^{-4}$ and ground-truth Burgers parameters matching our Section 2 hand calculation [$G_1 = 5000\ \mathrm{Pa}$, $\eta_1 = 1.0\times 10^6\ \mathrm{Pa\cdot s}$, $G_2 = 2000\ \mathrm{Pa}$, $\eta_2 = 5.0\times 10^4\ \mathrm{Pa\cdot s}$, $\tau_2 = 25.0\ \mathrm{s}$]. Below we fit Eq. (7.4b) across three protocol durations—a rushed $40\ \mathrm{s}$ QC creep window [$1.6 \tau_2$], the full $120\ \mathrm{s}$ creep window [$4.8 \tau_2$], and the complete $300\ \mathrm{s}$ joint creep-recovery history—to quantify how recovery sharpens terminal viscosity $\eta_1$ and permanent pan-spread predictions.
 """
     ),
     code(
@@ -332,19 +332,19 @@ fig, (ax1, ax2) = figure(1, 2, width=7.6, height=3.3)
 
 sub_d = np.arange(0, t_dough.size, 5)
 ax1.axvline(t_unload, color=COLORS["muted"], ls=":", lw=1.0)
-ax1.plot(t_dough[sub_d], strain_dough[sub_d], "o", ms=3.8, mfc="none", mec=COLORS["ink"], label="observations")
+ax1.plot(t_dough[sub_d], strain_dough[sub_d], "o", ms=3.8, mfc="none", mec=COLORS["ink"], label="Observations")
 ax1.plot(t_dough, burgers_history(t_dough, *p_short), "--", color=COLORS["crimson"], lw=1.5, label="40 s creep-only fit")
-ax1.plot(t_dough, burgers_history(t_dough, *p_joint), "-", color=COLORS["cobalt"], lw=1.7, label="joint creep-recovery")
-ax1.set(xlabel="Time $t$ (s)", ylabel=r"Shear strain $\gamma(t)$ (-)", ylim=(0.004, 0.047))
+ax1.plot(t_dough, burgers_history(t_dough, *p_joint), "-", color=COLORS["cobalt"], lw=1.7, label="Joint creep–recovery")
+ax1.set(xlabel="Time $t$ (s)", ylabel=r"Shear strain $\gamma(t)$ ($-$)", ylim=(0.004, 0.047))
 ax1.legend(loc="upper right", fontsize=7.2)
 panel_label(ax1, "(a)", "Creep-only vs. joint recovery fit")
 
 ax2.axvline(t_unload, color=COLORS["muted"], ls=":", lw=1.0)
-ax2.plot(t_dough, gamma_inst + gamma_delayed + gamma_visc, "-", color=COLORS["ink"], lw=1.5, label="total Burgers strain")
-ax2.plot(t_dough, gamma_delayed, "-", color=COLORS["cobalt"], lw=1.5, label="delayed Kelvin-Voigt")
-ax2.plot(t_dough, gamma_inst, "--", color=COLORS["cerulean"], lw=1.3, label="instantaneous elastic")
-ax2.plot(t_dough, gamma_visc, "-.", color=COLORS["crimson"], lw=1.5, label="irreversible viscous")
-ax2.set(xlabel="Time $t$ (s)", ylabel="Strain contribution (-)", ylim=(-0.002, 0.046))
+ax2.plot(t_dough, gamma_inst + gamma_delayed + gamma_visc, "-", color=COLORS["ink"], lw=1.5, label="Total Burgers strain")
+ax2.plot(t_dough, gamma_delayed, "-", color=COLORS["cobalt"], lw=1.5, label="Delayed Kelvin–Voigt")
+ax2.plot(t_dough, gamma_inst, "--", color=COLORS["cerulean"], lw=1.3, label="Instantaneous elastic")
+ax2.plot(t_dough, gamma_visc, "-.", color=COLORS["crimson"], lw=1.5, label="Irreversible viscous")
+ax2.set(xlabel="Time $t$ (s)", ylabel=r"Strain contribution ($-$)", ylim=(-0.002, 0.046))
 ax2.legend(loc="upper right", fontsize=7.2)
 panel_label(ax2, "(b)", "Burgers strain decomposition")
 
@@ -388,18 +388,21 @@ Trace the universal product $J(t) G(t)$ across the full viscoelastic timeline to
 <summary><b>Self-Check Question 1:</b> Suppose a busy bakery QC technician shortens the bread-dough creep test from $120\ \mathrm{s}$ loading + $180\ \mathrm{s}$ recovery down to $10\ \mathrm{s}$ loading + $20\ \mathrm{s}$ recovery [where $\tau_2 = 25\ \mathrm{s}$] and reads off "recoverable compliance" directly as $\Delta\gamma_{\mathrm{recov}} / \tau_0 = [\gamma(10^-) - \gamma(30)] / \tau_0$. By what percentage will their direct readout underestimate true $J_e^0 = 1/G_1 + 1/G_2$?</summary>
 
 **Answer:** True steady-state recoverable compliance is $J_e^0 = 1/5000 + 1/2000 = 2.00\times 10^{-4} + 5.00\times 10^{-4} = 7.00\times 10^{-4}\ \mathrm{Pa^{-1}}$. After only $t_1 = 10\ \mathrm{s} = 0.40\tau_2$ of loading, the Kelvin-Voigt unit reaches just $1 - e^{-0.40} = 32.97\%$ of its equilibrium delayed compliance, and after only $20\ \mathrm{s} = 0.80\tau_2$ of recovery only $1 - e^{-0.80} = 55.07\%$ of that partially charged delayed strain recoils. Total recovered compliance read directly at $t = 30\ \mathrm{s}$ is therefore $2.00\times 10^{-4} + 5.00\times 10^{-4}(0.3297)(0.5507) = 2.908\times 10^{-4}\ \mathrm{Pa^{-1}}$—underestimating true $J_e^0$ by $58.5\%$. Either extend both stages past $4\tau_2 \approx 100\ \mathrm{s}$ or fit the transient Boltzmann equation Eq. (7.4b).
+
 </details>
 
 <details>
 <summary><b>Self-Check Question 2:</b> In a Zener Standard Linear Solid elastomer mount with equilibrium modulus $G_e = 200\ \mathrm{Pa}$, relaxing Maxwell arm $G_1 = 1800\ \mathrm{Pa}$, and step-strain relaxation time $\tau_1 = 1.0\ \mathrm{s}$, how long is the step-stress creep retardation time $\tau_c$, and what physical mechanism makes creep ten times slower than stress relaxation?</summary>
 
 **Answer:** By Eq. (7.3), $\tau_c = \tau_1 (G_e + G_1)/G_e = 1.0 \times (200 + 1800)/200 = 10.0\ \mathrm{s}$. Under fixed step strain, the outer boundary is locked, so the stiff spring $G_1 = 1800\ \mathrm{Pa}$ discharges directly through the dashpot $\eta_1 = G_1 \tau_1 = 1800\ \mathrm{Pa\cdot s}$ at fast rate $G_1 / \eta_1 = 1.0\ \mathrm{s^{-1}}$. Under fixed step stress (or zero-stress recoil), once the stiff spring transfers load onto the parallel network, the soft equilibrium spring $G_e = 200\ \mathrm{Pa}$ must pull that same $\eta_1 = 1800\ \mathrm{Pa\cdot s}$ dashpot across nine times larger displacement to reach final strain $\tau_0 / G_e$, slowing the characteristic time constant by $(G_e + G_1)/G_e = 10$.
+
 </details>
 
 <details>
 <summary><b>Self-Check Question 3:</b> A plant maintenance engineer compares uncrosslinked virgin PTFE [$G_e = 0$] against peroxide-crosslinked fluoroelastomer [$G_e = 1.5\ \mathrm{MPa}$] for a bolted pipe flange gasket compressed to fixed strain $\varepsilon_0 = 10\%$. Both materials exhibit the same initial $1\ \mathrm{s}$ modulus of $6.0\ \mathrm{MPa}$ at service temperature. Which gasket maintains long-term bolt sealing pressure without retorquing, and why would plugging the measured stress-relaxation curve $E(t)$ into $\varepsilon_{\mathrm{creep}}(t) \approx \sigma_0 / E(t)$ mispredict constant-load creep?</summary>
 
 **Answer:** Only the **cross-linked fluoroelastomer (**$G_e > 0$**)** maintains permanent bolt sealing stress without retorquing: its relaxation modulus levels off at its permanent network plateau [$E(\infty) \approx 3 G_e = 4.5\ \mathrm{MPa}$, retaining $75\%$ of initial sealing pressure indefinitely], whereas uncrosslinked PTFE [$G_e = 0$] relaxes stress slowly toward zero via chain slip ("cold flow"), requiring spring-loaded Belleville washers or periodic bolt retorquing. Furthermore, if the gasket were instead under constant bolt load $\sigma_0$ (spring-loaded flange), writing $\varepsilon(t) \approx \sigma_0 / E(t)$ commits the naive reciprocal fallacy $J(t) \approx 1/G(t)$, which violates Eq. (7.5) and systematically overestimates transient creep deformation throughout the relaxation zone.
+
 </details>
 """
     ),

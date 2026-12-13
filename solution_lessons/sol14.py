@@ -19,7 +19,7 @@ This self-study tutor guide presents step-by-step worked solutions for all three
     setup_cell(["from engrheo import datasets, extensional as ex"]),
     md(
         r"""
-## Exercise 1 — Viscocapillary Newtonian Breakup and Exact Trouton Recovery
+## Exercise 1 — [Verify] Viscocapillary Newtonian Breakup and Exact Trouton Recovery
 
 ### Engineering & Mathematical Strategy
 
@@ -68,7 +68,7 @@ assert 0.30 < t_c_gly < 0.36"""
 
 ---
 
-## Exercise 2 — Inkjet Drop Detachment and the Intrinsic Deborah Number
+## Exercise 2 — [Diagnose] Inkjet Drop Detachment and the Intrinsic Deborah Number
 
 ### Engineering & Mathematical Strategy
 
@@ -110,7 +110,7 @@ assert De_candidates[0] < 0.5 < De_candidates[2] < 6.0"""
 
 ---
 
-## Exercise 3 — Window-Cutoff Sensitivity of CaBER $\lambda_E$ Extraction
+## Exercise 3 — [Extend] Window-Cutoff Sensitivity of CaBER $\lambda_E$ Extraction
 
 ### Engineering & Mathematical Strategy
 

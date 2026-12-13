@@ -9,7 +9,7 @@ CELLS = [
     setup_cell(["from scipy import optimize", "from engrheo import datasets, fitting, models"]),
     md(
         r"""
-## Exercise 1 — Stokes Pulp-Settling Audit & Self-Consistent Plateau Check
+## Exercise 1 — [Verify] Stokes Pulp-Settling Audit & Self-Consistent Plateau Check
 
 ### Engineering & Mathematical Strategy
 Balancing net gravitational buoyancy force $F_g = \frac{\pi}{6} d^3 \Delta\rho\ g$ against creeping-flow Stokes drag $F_d = 3\pi \eta d v_s$ on an isolated spherical fruit-pulp particle — with $d = 0.30\ \mathrm{mm} = 3.0 \times 10^{-4}\ \mathrm{m}$, density excess $\Delta\rho = 50.0\ \mathrm{kg\cdot m^{-3}}$, liquid density $\rho_f = 1000\ \mathrm{kg\cdot m^{-3}}$, $g = 9.81\ \mathrm{m\cdot s^{-2}}$ — yields the classical terminal settling velocity:
@@ -55,12 +55,12 @@ assert plateau_shift < 1.0e-4"""
 ### Engineering Interpretation
 Look at the practical shelf-life implications of these numbers:
 - In unthickened water, Stokes velocity is $2.45\ \mathrm{mm\cdot s^{-1}}$ — with $8.83\ \mathrm{m\cdot h^{-1}}$, $Re_p \approx 0.74$ — so pulp settles to the bottom of a $200\ \mathrm{mm}$ beverage bottle in less than two minutes.
-- Adding $0.5\ \mathrm{wt\%}$ xanthan gum $(\hat\eta_0 = 34.89\ \mathrm{Pa\cdot s})$ slows settling nearly $35{,}000$**-fold** to $7.03 \times 10^{-8}\ \mathrm{m\cdot s^{-1}} = 0.253\ \mathrm{mm\cdot h^{-1}} \approx 6.1\ \mathrm{mm\cdot day^{-1}}$. Both $Re_p = 6.0 \times 10^{-10} \ll 1$ and $Wi_p = 2.80 \times 10^{-3} \ll 1$ hold by huge margins (shear thinning reduces $\eta(\dot\gamma_p)$ by less than $3 \times 10^{-6}$ relative to $\hat\eta_0$ values).
+- Adding $0.5\ \mathrm{wt\%}$ xanthan gum $(\hat\eta_0 = 34.89\ \mathrm{Pa\cdot s})$ slows settling nearly $35{,}000$**-fold** to $7.03 \times 10^{-8}\ \mathrm{m\cdot s^{-1}} = 0.253\ \mathrm{mm\cdot h^{-1}} \approx 6.1\ \mathrm{mm\cdot day^{-1}}$. Both $Re_p = 6.0 \times 10^{-10} \ll 1$ and $Wi_p = 2.80 \times 10^{-3} \ll 1$ hold by huge margins [shear thinning reduces $\eta(\dot\gamma_p)$ by less than $3 \times 10^{-6}$ relative to $\hat\eta_0$].
 - Equally important for formulation design: $6.1\ \mathrm{mm\cdot day^{-1}}$ still amounts to $18\ \mathrm{cm}$ of sedimentation over a $30$-day retail shelf life, explaining why multi-month *complete* suspension arrest of $300\ \mathrm{\mu m}$ particles requires a true viscoplastic yield stress $\tau_y \gtrsim \frac{1}{6}\Delta\rho\ g\ d \approx 0.025\ \mathrm{Pa}$ (Chapter 04) rather than a finite Carreau plateau $\eta_0$ alone.
 
 ---
 
-## Exercise 2 — OLS-on-Viscosity versus OLS-on-Stress versus Log-Space Invariance
+## Exercise 2 — [Diagnose] OLS-on-Viscosity versus OLS-on-Stress versus Log-Space Invariance
 
 ### Engineering & Mathematical Strategy
 Let $\delta_i(\boldsymbol{\theta}) = [\tau_{\mathrm{model}}(\dot\gamma_i; \boldsymbol{\theta}) - \tau_i] / \tau_i = [\eta_{\mathrm{model}}(\dot\gamma_i; \boldsymbol{\theta}) - \eta_i] / \eta_i$ denote the relative model discrepancy at shear rate $\dot\gamma_i$. Comparing the three objective functions reveals their implicit weighting matrices across decades:
@@ -112,7 +112,7 @@ The empirical fit numbers validate the theoretical $\tau_i^2$ versus $\eta_i^2$ 
 
 ---
 
-## Exercise 3 — Parametric Bootstrap vs. Gauss–Newton Confidence Intervals & $\mathrm{AICc}$
+## Exercise 3 — [Extend] Parametric Bootstrap vs. Gauss–Newton Confidence Intervals & $\mathrm{AICc}$
 
 ### Engineering & Mathematical Strategy
 First, we verify the exact closed-form definitions of $\mathrm{AIC}$ and finite-sample $\mathrm{AICc}$ — Eq. 3.7, with $k_{\mathrm{eff}} = p + 1$ total estimated statistical parameters including $\hat{\sigma}^2$ — against `FlowFit.aic` and `FlowFit.aicc`.
@@ -189,7 +189,7 @@ show_figure(fig, "sol03_fig1")"""
 - **AIC vs.** $\mathrm{AICc}$ **Penalty Verification:** Our manual calculation reproduces `FlowFit.aic` and `FlowFit.aicc` to $10^{-12}$. Notice that at $N = 31$ with $p = 4$ $(k_{\mathrm{eff}} = 5)$, the finite-sample correction adds $2(5)(6)/(31 - 5 - 1) = +2.40$ points on top of $2p = 8.0$, whereas for the two-parameter power law — with $p = 2$, $k_{\mathrm{eff}} = 3$ — it adds only $2(3)(4)/(31 - 3 - 1) = +0.89$ points. Whenever $N$ drops toward $10$ points (typical of step-equilibrated rotational sweeps on slow polymer melts), $\mathrm{AICc}$ prevents four- and five-parameter models from spuriously outranking two- and three-parameter models.
 - **Gauss–Newton vs. Monte Carlo Bootstrap Agreement:** Across all three well-identified parameters $(\eta_0, \lambda, n)$, the empirical bootstrap standard deviations match the linearized Gauss–Newton standard errors within $3\%$ to $10\%$, confirming that Jacobian covariance intervals (`fit_car.conf_int()`) are reliable whenever the sweep brackets both the plateau knee and the power-law slope. By contrast, whenever a dataset stops *above* $1/\lambda$ (as in the high-rate capillary melt sweep of Solution 02), bootstrap clouds bend into curved ridges along $\eta_0 \lambda^{n-1} = \text{const}$ where nonlinear bootstrap percentiles outperform symmetric Gauss–Newton intervals.
 - **Panel (a) — Regression weighting distortion (Exercise 2):** While `Log-space MLE` (solid cobalt) tracks the data across all five decades, `OLS on` $\eta$ (dash-dotted cerulean) bends upward away from the high-rate points above $\dot\gamma > 100\ \mathrm{s^{-1}}$ because errors at $\eta \sim 0.03\ \mathrm{Pa\cdot s}$ carry negligible weight compared to $\eta_0 \sim 35\ \mathrm{Pa\cdot s}$.
-- **Panel (b) — Bootstrap parameter correlation (Exercise 3):** The tilted elliptical cloud of $B = 250$ bootstrap replicates (open cobalt circles, centered on the dotted MLE crosshairs with the solid crimson square marking the exact generating truth $(35.0\ \mathrm{Pa\cdot s}, 12.0\ \mathrm{s})$ values) exhibits clear **positive statistical correlation** between $\hat\eta_0$ and $\hat{\lambda}$. Physically, in the power-law regime $\eta(\dot\gamma) \approx \eta_0 (\lambda\dot\gamma)^{n-1}$: if random low-rate noise nudges $\hat\eta_0$ slightly higher, the optimizer increases $\hat{\lambda}$ in tandem so that $\hat\eta_0 \hat{\lambda}^{n-1}$ continues to pass squarely through the mid- and high-rate data points.
+- **Panel (b) — Bootstrap parameter correlation (Exercise 3):** The tilted elliptical cloud of $B = 250$ bootstrap replicates (open cobalt circles, centered on the dotted MLE crosshairs with a solid crimson square marking the exact generating truth [$35.0\ \mathrm{Pa\cdot s}$, $12.0\ \mathrm{s}$] on the plane) exhibits clear **positive statistical correlation** between $\hat\eta_0$ and $\hat{\lambda}$. Physically, in the power-law regime $\eta(\dot\gamma) \approx \eta_0 (\lambda\dot\gamma)^{n-1}$: if random low-rate noise nudges $\hat\eta_0$ slightly higher, the optimizer increases $\hat{\lambda}$ in tandem so that $\hat\eta_0 \hat{\lambda}^{n-1}$ continues to pass squarely through the mid- and high-rate data points.
 """
     ),
 ]

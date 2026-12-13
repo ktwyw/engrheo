@@ -6,7 +6,7 @@
 
 [![tests](https://github.com/ktwyw/engrheo/actions/workflows/tests.yml/badge.svg)](https://github.com/ktwyw/engrheo/actions/workflows/tests.yml)
 [![book](https://github.com/ktwyw/engrheo/actions/workflows/book.yml/badge.svg)](https://ktwyw.github.io/engrheo/)
-[![validation](https://img.shields.io/badge/validation-124%2F124%20checks-brightgreen)](docs/VALIDATION.md)
+[![validation](https://img.shields.io/badge/validation-130%2F130%20checks-brightgreen)](docs/VALIDATION.md)
 [![notebooks](https://img.shields.io/badge/executed%20notebooks-36-orange)](notebooks)
 [![python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue)](pyproject.toml)
 [![code: MIT](https://img.shields.io/badge/code-MIT-green)](LICENSE)
@@ -134,9 +134,9 @@ Executed worked solutions: [Ch. 00](solutions/00_solutions.ipynb) · [Ch. 01](so
 |---|---|
 | `engrheo.models` | Signed Newtonian, power law, Cross, Carreau, Carreau–Yasuda, Sisko, Bingham, Herschel–Bulkley, Casson (`stress`, `viscosity`, scale-invariant `rate_from_stress`) |
 | `engrheo.fitting` | Log-residual flow-curve fitting with Jacobian covariance, Wald 95% intervals, bound detection, AIC & $\mathrm{AIC}_c$ ranking |
-| `engrheo.geometry` | Cone-plate, parallel plates (Soskey–Winter), Couette (power-law & 2nd-order Krieger 1968 curvature + Reiner–Riwlin gap simulator), capillary (Bagley, Weissenberg–Rabinowitsch), Mooney slip, Fann 35 / API, `measurable_window` |
+| `engrheo.geometry` | Cone-plate, parallel plates (Soskey–Winter), Couette (power-law & 2nd-order Krieger 1968 curvature + Reiner–Riwlin gap simulator), capillary (Bagley, Weissenberg–Rabinowitsch), Mooney slip, Dzuy–Boger `vane`, Fann 35 / API, `measurable_window` |
 | `engrheo.flows` | Power-law and Herschel–Bulkley pipe & slit flows, Metzner–Reed $\mathrm{Re}_{\mathrm{MR}}$, Ryan–Johnson $\mathrm{Re}_c$, Dodge–Metzner turbulent friction, high-$\mathrm{Bn}$ Buckingham–Reiner friction, Metzner–Otto mixing power, `cavern_diameter`, modern Tanner (`0.13`) extrudate swell |
-| `engrheo.tts` | Horizontal shift factors, multi-temperature master curves, WLF, Arrhenius, entropic vertical modulus shift $b_T$ |
+| `engrheo.tts` | Horizontal shift factors, multi-temperature master curves, WLF, Arrhenius, Vogel–Fulcher–Tammann (`vft`, `fit_vft`), entropic vertical modulus shift $b_T$ |
 | `engrheo.viscoelastic` | Maxwell, Kelvin–Voigt, Zener SLS, Burgers; discrete Prony spectra; Boltzmann superposition; Volterra $G(t) \to J(t)$ interconversion; Tikhonov-regularized NNLS spectrum inversion |
 | `engrheo.oscillatory` | Complex quantities, ascending/descending crossover, noise-hardened LVE limit, `winter_chambon` $(t_{\mathrm{gel}}, n, S)$, waveform Fourier projection, Cox–Merz ratio |
 | `engrheo.constitutive` | Multi-mode UCM / Oldroyd-B, Giesekus, linear & exponential PTT: start-up & steady shear, uniaxial extension, auto-converged high-$\mathrm{De}$ LAOS |
@@ -161,7 +161,7 @@ pytest -q
 python docs/validate.py --check
 ```
 
-## Validation at a glance (`124 / 124` checks)
+## Validation at a glance (`130 / 130` checks)
 
 Every method in `engrheo` is checked deterministically in [`docs/VALIDATION.md`](docs/VALIDATION.md) (`python docs/validate.py --check`, rerun on every CI push):
 
@@ -192,7 +192,7 @@ If you use this book or `engrheo` in teaching, R&D, or engineering design, pleas
   author  = {Wang, Yanwei},
   title   = {Rheology for Engineers --- Learning by Computing (engrheo)},
   year    = {2026},
-  version = {1.1.0},
+  version = {1.2.0},
   url     = {https://github.com/ktwyw/engrheo}
 }
 ```

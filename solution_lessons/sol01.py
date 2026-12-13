@@ -9,7 +9,7 @@ CELLS = [
     setup_cell(["from scipy import integrate", "from engrheo import models"]),
     md(
         r"""
-## Exercise 1 — Rabinowitsch Pipe Wall Shear Rate Amplification
+## Exercise 1 — [Verify] Rabinowitsch Pipe Wall Shear Rate Amplification
 
 ### Engineering & Mathematical Strategy
 Consider steady, fully developed, axisymmetric laminar flow of a power-law fluid $\tau = K(-du_z/dr)^n$ inside a circular tube of inner radius $R = D / 2 = 0.025\ \mathrm{m}$ at cross-sectional mean velocity $V = 2.0\ \mathrm{m\cdot s^{-1}}$. Balancing axial pressure force $\Delta P \cdot \pi r^2$ against tangential shear force $\tau(r) \cdot 2\pi r L$ on any coaxial fluid cylinder of radius $r$ mandates the constitutive-independent linear stress profile $\tau(r) = \tau_w (r / R)$, where $\tau_w = R \Delta P / (2L)$ is the wall shear stress.
@@ -70,13 +70,13 @@ For this $D = 50\ \mathrm{mm}$ sanitary line at $V = 2.0\ \mathrm{m\cdot s^{-1}}
 
 ---
 
-## Exercise 2 — Die-Land Scaling Audit for $De$ and $Wi$ in Extrusion
+## Exercise 2 — [Diagnose] Die-Land Scaling Audit for $De$ and $Wi$ in Extrusion
 
 ### Engineering & Mathematical Strategy
 Convert all die dimensions to base SI units: $D = 1.2 \times 10^{-3}\ \mathrm{m}$, $L = 18.0 \times 10^{-3}\ \mathrm{m}$ — initial aspect ratio $L / D = 15$ — mean melt speed $V = 0.40\ \mathrm{m\cdot s^{-1}}$, dominant relaxation time $\lambda = 0.45\ \mathrm{s}$, and high-rate flow index $n = 0.35$.
 1. **True wall shear rate and Weissenberg number:** Applying Eq. (1.4) gives $\dot\gamma_w = \frac{3n + 1}{4n}(8V / D)$ and $Wi = \lambda\dot\gamma_w$. Notice that $\dot\gamma_w$ and $Wi$ depend exclusively on throughput speed $V$, diameter $D$, and rheology $(\lambda, n)$ — neither contains die length $L$.
 2. **Axial residence time and Deborah number:** A fluid parcel traveling at mean velocity $V$ spends transit time $t_{\mathrm{res}} = L / V$ inside the cylindrical land, giving $De = \lambda / t_{\mathrm{res}} = \lambda V / L$.
-3. **Design land length for entry-memory relaxation:** Requiring $De \le De_{\mathrm{max}} = 0.20$ (so that upstream converging-entry stretch decays by $\exp(-1/De) = \exp(-5) < 1\%$ values) sets $L_{\mathrm{min}} = \lambda V / De_{\mathrm{max}}$ and $L_{\mathrm{min}} / D = L_{\mathrm{min}} / D$.
+3. **Design land length for entry-memory relaxation:** Requiring $De \le De_{\mathrm{max}} = 0.20$ [so upstream converging-entry stretch decays by $\exp(-1/De) = \exp(-5) < 1\%$] sets $L_{\mathrm{min}} = \lambda V / De_{\mathrm{max}} = 0.900\ \mathrm{m}$ and $L_{\mathrm{min}} / D = 900\ \mathrm{mm} / 1.2\ \mathrm{mm} = 750$.
 """
     ),
     code(
@@ -105,7 +105,7 @@ Inside the standard $L / D = 15$ extrusion die $(L = 18\ \mathrm{mm})$, mean tra
 
 ---
 
-## Exercise 3 — Parallel-Plate Radial Stress Contribution & Rim-Trim Error Simulator
+## Exercise 3 — [Extend] Parallel-Plate Radial Stress Contribution & Rim-Trim Error Simulator
 
 ### Engineering & Mathematical Strategy
 In a parallel-plate fixture of plate radius $R = 0.025\ \mathrm{m}$ and gap $h = 1.0 \times 10^{-3}\ \mathrm{m}$ driven at angular velocity $\Omega = \dot\gamma_R h / R$ — so $\dot\gamma_R = 100\ \mathrm{s^{-1}} \Rightarrow \Omega = 4.0\ \mathrm{rad\cdot s^{-1}}$ — if sample underfilling leaves the outer annulus $r \in (r_{\mathrm{fill}}, R]$ unwetted by liquid, the shaft senses torque only from $r \in [0, r_{\mathrm{fill}}]$:
@@ -114,7 +114,7 @@ $$M(r_{\mathrm{fill}}) = \int_0^{r_{\mathrm{fill}}} \tau\left(\frac{\Omega r}{h}
 
 Examine the analytical scaling of $M(r_{\mathrm{fill}}) / M(R)$ with normalized fill fraction $\xi = r_{\mathrm{fill}} / R \le 1$:
 - **Newtonian fluid** $(\tau = \mu \Omega r / h)$: Integrand scales as $r^3$, so $M(r_{\mathrm{fill}}) / M(R) = \xi^4$. A $5\%$ radial underfill (with $\xi = 0.95$, missing just $1.25\ \mathrm{mm}$ at the perimeter of a $25\ \mathrm{mm}$ disk) loses $1 - 0.95^4 = 18.55\%$ of total torque.
-- **Asymptotic power-law fluid** $(\tau = K(\Omega r / h)^n)$: Integrand scales as $r^{n+2}$, so $M(r_{\mathrm{fill}}) / M(R) = \xi^{n+3}$. For $n = 0.25$, asymptotic torque loss is $1 - 0.95^{3.25} = 15.36\%$. Because our Carreau xanthan fluid has a higher-viscosity plateau near the center $r \approx 0$ (for $\lambda\dot\gamma(r) \lesssim 1$ for $r / R \lesssim 0.001$ values), exact Gauss–Kronrod quadrature captures the full radial transition cleanly.
+- **Asymptotic power-law fluid** $(\tau = K(\Omega r / h)^n)$: Integrand scales as $r^{n+2}$, so $M(r_{\mathrm{fill}}) / M(R) = \xi^{n+3}$. For $n = 0.25$, asymptotic torque loss is $1 - 0.95^{3.25} = 15.36\%$. Because our Carreau xanthan fluid has a higher-viscosity plateau near the center $r \approx 0$ [where $\lambda\dot\gamma(r) \lesssim 1$ for $r / R \lesssim 0.001$], exact Gauss–Kronrod quadrature captures the full radial transition cleanly.
 """
     ),
     code(

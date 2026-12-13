@@ -15,6 +15,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from ._common import check_finite
+
 
 def _out(val, ref):
     return float(val) if np.ndim(ref) == 0 else val
@@ -22,6 +24,7 @@ def _out(val, ref):
 
 def newtonian(rate, mu):
     """Newtonian liquid: ``tau = mu * rate``."""
+    check_finite(rate=rate, mu=mu)
     if mu < 0:
         raise ValueError("Viscosity mu must be non-negative.")
     r = np.asarray(rate, dtype=float)
@@ -30,6 +33,7 @@ def newtonian(rate, mu):
 
 def power_law(rate, K, n):
     """Signed Ostwald-de Waele power law: ``tau = sgn(rate) * K * |rate|^n``."""
+    check_finite(rate=rate, K=K, n=n)
     if K < 0 or n <= 0:
         raise ValueError("Require K >= 0 and n > 0.")
     r = np.asarray(rate, dtype=float)
@@ -38,6 +42,7 @@ def power_law(rate, K, n):
 
 def cross(rate, eta0, eta_inf, lam, m):
     """Signed Cross model: ``eta(rate) = eta_inf + (eta0 - eta_inf) / (1 + (lam * |rate|)^m)``."""
+    check_finite(rate=rate, eta0=eta0, eta_inf=eta_inf, lam=lam, m=m)
     if eta0 < 0 or eta_inf < 0 or lam < 0 or m <= 0:
         raise ValueError("Require eta0, eta_inf, lam >= 0 and m > 0.")
     if eta_inf == 0 and m > 1.0 and eta0 > 0 and lam > 0:
@@ -49,6 +54,7 @@ def cross(rate, eta0, eta_inf, lam, m):
 
 def carreau(rate, eta0, eta_inf, lam, n):
     """Signed Carreau model: ``eta(rate) = eta_inf + (eta0 - eta_inf) * [1 + (lam * rate)^2]^((n - 1)/2)``."""
+    check_finite(rate=rate, eta0=eta0, eta_inf=eta_inf, lam=lam, n=n)
     if eta0 < 0 or eta_inf < 0 or lam < 0 or n <= 0:
         raise ValueError("Require eta0, eta_inf, lam >= 0 and n > 0.")
     r = np.asarray(rate, dtype=float)
@@ -63,6 +69,7 @@ def carreau(rate, eta0, eta_inf, lam, n):
 
 def carreau_yasuda(rate, eta0, eta_inf, lam, a, n):
     """Signed Carreau-Yasuda model: ``eta(rate) = eta_inf + (eta0 - eta_inf) * [1 + (lam * |rate|)^a]^((n - 1)/a)``."""
+    check_finite(rate=rate, eta0=eta0, eta_inf=eta_inf, lam=lam, a=a, n=n)
     if eta0 < 0 or eta_inf < 0 or lam < 0 or a <= 0 or n <= 0:
         raise ValueError("Require eta0, eta_inf, lam >= 0 and a, n > 0.")
     r = np.asarray(rate, dtype=float)
@@ -81,6 +88,7 @@ def carreau_yasuda(rate, eta0, eta_inf, lam, a, n):
 
 def sisko(rate, eta_inf, K, n):
     """Signed Sisko model: ``tau = eta_inf * rate + sgn(rate) * K * |rate|^n``."""
+    check_finite(rate=rate, eta_inf=eta_inf, K=K, n=n)
     if eta_inf < 0 or K < 0 or n <= 0:
         raise ValueError("Require eta_inf, K >= 0 and n > 0.")
     r = np.asarray(rate, dtype=float)
@@ -89,6 +97,7 @@ def sisko(rate, eta_inf, K, n):
 
 def bingham(rate, tau_y, mu_p):
     """Signed ideal Bingham plastic (zero active stress at ``rate == 0``): ``tau = sgn(rate) * tau_y + mu_p * rate``."""
+    check_finite(rate=rate, tau_y=tau_y, mu_p=mu_p)
     if tau_y < 0 or mu_p < 0:
         raise ValueError("Require tau_y >= 0 and mu_p >= 0.")
     r = np.asarray(rate, dtype=float)
@@ -97,6 +106,7 @@ def bingham(rate, tau_y, mu_p):
 
 def herschel_bulkley(rate, tau_y, K, n):
     """Signed Herschel-Bulkley model (``tau(0) = 0``): ``tau = sgn(rate) * (tau_y + K * |rate|^n)``."""
+    check_finite(rate=rate, tau_y=tau_y, K=K, n=n)
     if tau_y < 0 or K < 0 or n <= 0:
         raise ValueError("Require tau_y, K >= 0 and n > 0.")
     r = np.asarray(rate, dtype=float)
@@ -105,6 +115,7 @@ def herschel_bulkley(rate, tau_y, K, n):
 
 def casson(rate, tau_y, eta_c):
     """Signed Casson model (``tau(0) = 0``): ``tau = sgn(rate) * (sqrt(tau_y) + sqrt(eta_c * |rate|))^2``."""
+    check_finite(rate=rate, tau_y=tau_y, eta_c=eta_c)
     if tau_y < 0 or eta_c < 0:
         raise ValueError("Require tau_y >= 0 and eta_c >= 0.")
     r = np.asarray(rate, dtype=float)
@@ -248,6 +259,15 @@ def rate_from_stress(name: str, tau, *args, **kwargs):
             raise ValueError("Require eta_c > 0 to invert Casson stress above yield.")
         mag = np.maximum(np.sqrt(tabs) - np.sqrt(p[0]), 0.0) ** 2 / p[1]
     else:
+        if p[0] <= 0 and p[1] <= 0:
+            raise ValueError(f"Model {name!r} has identically zero viscosity; stress inversion is undefined.")
+        if name == "cross" and p[1] == 0 and p[3] == 1.0 and p[2] > 0:
+            tau_max = p[0] / p[2]
+            if np.any(tabs >= tau_max):
+                raise ValueError(
+                    f"Cross model with eta_inf = 0 and m = 1 saturates at tau_max = eta0 / lam = {tau_max}; "
+                    "cannot invert |tau| >= tau_max."
+                )
         eta_ref = max(float(p[0]), float(p[1]), 1.0e-300)
 
         def one(ti: float) -> float:

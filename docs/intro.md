@@ -1,6 +1,6 @@
 # Rheology for Engineers
 
-**Measurement, Formulation, and Process Design — Learning by Computing (`engrheo` v1.1.0)**
+**Measurement, Formulation, and Process Design — Learning by Computing (`engrheo` v1.2.0)**
 
 Welcome to *Rheology for Engineers*. This open self-study textbook and validated Python package (`engrheo`) provide a practical, rigorous introduction to **experimental, formulation, and process rheology** written primarily for **industrial professionals and engineering newcomers** — formulation scientists, QA/QC rheometry specialists, and chemical, mechanical, civil, petroleum, food, coatings, and polymer engineers who want to master rheology through physical intuition, worked calculations, and reproducible Python computation.
 
@@ -66,7 +66,7 @@ If you are studying rheology to solve an immediate industrial problem, start wit
 
 ## Provenance of Course Datasets
 
-Every chapter implements its core numerical method transparently in NumPy/SciPy (*Inside the Algorithm*) before calling `engrheo`, and verifies every calculation with quantitative `assert` checks against **124 independent analytical and quadrature benchmarks** ([Validation Report](VALIDATION.md)). All 21 bundled CSV files in `engrheo.datasets` are **Tier 2 — Synthetic Teaching Datasets** generated deterministically by `tools/make_course_data.py` with realistic instrument noise, quantization, and non-steady-state artifacts, explicitly tagged `[SYNTHETIC TEACHING DATASET]` so parameter-recovery accuracy can be audited against known ground truth without confusing synthetic benchmarks with primary experimental certification.
+Every chapter implements its core numerical method transparently in NumPy/SciPy (*Inside the Algorithm*) before calling `engrheo`, and verifies every calculation with quantitative `assert` checks against **130 independent analytical and quadrature benchmarks** ([Validation Report](VALIDATION.md)). All 21 bundled CSV files in `engrheo.datasets` are **Tier 2 — Synthetic Teaching Datasets** generated deterministically by `tools/make_course_data.py` with realistic instrument noise, quantization, and non-steady-state artifacts, explicitly tagged `[SYNTHETIC TEACHING DATASET]` so parameter-recovery accuracy can be audited against known ground truth without confusing synthetic benchmarks with primary experimental certification.
 
 ## Author
 

@@ -12,7 +12,7 @@ CELLS = [
     ]),
     md(
         r"""
-## Exercise 1 — Capillary Constitutive Parameter Distortion Audit
+## Exercise 1 — [Verify] Capillary Constitutive Parameter Distortion Audit
 
 ### Engineering & Mathematical Strategy
 To quantify how incomplete capillary data processing distorts fitted constitutive parameters used in extrusion or injection-molding CFD software, we reduce `polymer_melt_capillary.csv` — with $R_d = 0.50\ \mathrm{mm} = 5.0 \times 10^{-4}\ \mathrm{m}$, $L / R_d \in \{5, 10, 20, 32\}$ — into three candidate flow curves:
@@ -70,7 +70,7 @@ Look closely at the two distinct lessons in the output table:
 
 ---
 
-## Exercise 2 — Taylor-Vortex Onset versus Low-Torque Window in Couette Cells
+## Exercise 2 — [Diagnose] Taylor-Vortex Onset versus Low-Torque Window in Couette Cells
 
 ### Engineering & Mathematical Strategy
 Convert the concentric-cylinder dimensions to strict SI: bob radius $R_i = 12.5 \times 10^{-3}\ \mathrm{m}$, cup radius $R_o = 13.6 \times 10^{-3}\ \mathrm{m}$, annular gap $d = R_o - R_i = 1.10 \times 10^{-3}\ \mathrm{m}$, immersed bob length $L = 37.5 \times 10^{-3}\ \mathrm{m}$, and minimum torque $M_{\mathrm{min}} = 0.10\ \mathrm{\mu N\cdot m} = 1.0 \times 10^{-7}\ \mathrm{N\cdot m}$.
@@ -116,7 +116,7 @@ Even on a research-grade $0.10\ \mathrm{\mu N\cdot m}$ air-bearing rheometer $(\
 
 ---
 
-## Exercise 3 — Weighted Mooney Regression & Sub-Yield Slip Recovery
+## Exercise 3 — [Extend] Weighted Mooney Regression & Sub-Yield Slip Recovery
 
 ### Engineering & Mathematical Strategy
 At each constant rim stress $\tau_R$, Eq. (2.6) expresses apparent parallel-plate shear rate $\dot\gamma_{a,k}$ across gaps $h_k \in \{0.5, 1.0, 2.0\}\ \mathrm{mm}$ as an affine function $y_k = \alpha + \beta x_k$ of reciprocal gap $x_k = 1 / h_k$, where intercept $\alpha = \dot\gamma_{\mathrm{true}}(\tau_R)$ and slope $\beta = 2 u_s(\tau_R)$. Standard closed-form ordinary least squares yields:

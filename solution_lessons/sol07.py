@@ -9,7 +9,7 @@ CELLS = [
         solution_header(7)
         + r"""
 
-## Exercise 1 — Grid-Convergence Order of Hopkins-Hamming Volterra Interconversion (`Verify`)
+## Exercise 1 — [Verify] Grid-Convergence Order of Hopkins-Hamming Volterra Interconversion
 
 **Engineering & Mathematical Strategy:**  
 Whenever we implement a numerical integral-equation solver, checking that error decreases on a single fine grid is not enough—a subtle indexing shift (such as evaluating $G_{\mathrm{avg}}$ at an off-by-one time lag) can still converge slowly at first order $O(\Delta t)$ instead of the theoretical second order $O(\Delta t^2)$. Let us derive *why* Hopkins-Hamming product integration Eq. (7.6) is second-order accurate and design a strict **Tier 1 grid-refinement verification**.
@@ -62,7 +62,7 @@ assert err_l2_arr[-1] < 1.0e-6
 
 ---
 
-## Exercise 2 — Creep-Duration Sensitivity & Permanent Pan-Spread Prediction (`Diagnose`)
+## Exercise 2 — [Diagnose] Creep-Duration Sensitivity & Permanent Pan-Spread Prediction
 
 **Engineering & Mathematical Strategy:**  
 In bakery, adhesive, and polymer QC labs, operators are constantly tempted to shorten creep tests to increase sample throughput. Let us quantify how the dimensionless loading duration $t_1 / \tau_2$ controls terminal-viscosity estimation accuracy $\lvert\hat\eta_1 - \eta_1\rvert / \eta_1$ for our bread-dough Burgers system [$\tau_2 = \eta_2 / G_2 = 5.0\times 10^4 / 2000 = 25.0\ \mathrm{s}$, $\eta_1 = 1.0\times 10^6\ \mathrm{Pa\cdot s}$, $\tau_0 = 50\ \mathrm{Pa}$, strain noise $\sigma_{\varepsilon} = 10^{-4}$]:
@@ -120,11 +120,11 @@ assert err_eta1_recov[-1] < 0.02
         r"""
 ### Engineering Interpretation — Exercise 2
 
-- **Recovery beats doubling creep duration:** Without recovery, short creep windows [$t_1 = 15$ to $30\ \mathrm{s}$, i.e., $t_1 / \tau_2 \le 1.2$] suffer severe $\eta_1$ instability—from $14\%$ error at $15\ \mathrm{s}$ to hitting the $10^9\ \mathrm{Pa\cdot s}$ upper box bound [$>99000\%$ error, attributing virtually all slope to $1/\eta_2$] at $30\ \mathrm{s}$. Appending the $180\ \mathrm{s}$ zero-stress recovery window slashes $\eta_1$ error to $0.01\%$–$1.50\%$ across every single creep duration, proving that recording unloading recovery is far more informative than extending constant-stress creep alone.
+- **Recovery beats doubling creep duration:** Without recovery, short creep windows [$t_1 = 15$ to $30\ \mathrm{s}$, i.e., $t_1 / \tau_2 \le 1.2$] suffer severe $\eta_1$ instability—from $14\%$ error at $15\ \mathrm{s}$ to hitting the optimizer's $10^9\ \mathrm{Pa\cdot s}$ upper box bound [$>99{,}000\%$ nominal error, attributing virtually all slope to $1/\eta_2$] at $30\ \mathrm{s}$. Appending the $180\ \mathrm{s}$ zero-stress recovery window slashes $\eta_1$ error to $0.01\%$–$1.50\%$ across every single creep duration, proving that recording unloading recovery is far more informative than extending constant-stress creep alone.
 
 ---
 
-## Exercise 3 — Multi-Step Boltzmann Stress Superposition & Stress Reversal (`Extend`)
+## Exercise 3 — [Extend] Multi-Step Boltzmann Stress Superposition & Stress Reversal
 
 **Engineering & Mathematical Strategy:**  
 Consider a two-mode generalized Maxwell liquid [$g_1 = 1200\ \mathrm{Pa},\ \tau_1 = 0.40\ \mathrm{s}$; $g_2 = 400\ \mathrm{Pa},\ \tau_2 = 4.0\ \mathrm{s}$] subjected to three discrete step-strain jumps:
@@ -171,16 +171,16 @@ tau_just_after_unload = float(boltzmann_steps_exact(G_two_fn, step_t, step_dg, n
 
 fig, (ax1, ax2) = figure(1, 2, width=7.6, height=3.3)
 
-ax1.loglog(dt_list, err_l2_arr, "o-", mfc="none", color=COLORS["cobalt"], label=r"relative $L_2$ error")
-ax1.loglog(dt_list, err_inf_arr, "s--", mfc="none", color=COLORS["crimson"], label=r"relative $L_{\infty}$ error")
-slope_triangle(ax1, 0.02, 4.0e-7, slope=2.0, width_decades=0.45, label="slope 2", above=False, color=COLORS["ink"])
+ax1.loglog(dt_list, err_l2_arr, "o-", mfc="none", color=COLORS["cobalt"], label=r"Relative $L_2$ error")
+ax1.loglog(dt_list, err_inf_arr, "s--", mfc="none", color=COLORS["crimson"], label=r"Relative $L_{\infty}$ error")
+slope_triangle(ax1, 0.02, 4.0e-7, slope=2.0, width_decades=0.45, label="Slope 2", above=False, color=COLORS["ink"])
 ax1.set(
     xlabel=r"Grid step $\Delta t$ (s)",
-    ylabel="Relative Volterra error (-)",
+    ylabel=r"Relative Volterra error ($-$)",
     ylim=(1.2e-7, 2.5e-3),
 )
 ax1.legend(loc="upper left", fontsize=7.8)
-panel_label(ax1, "(a)", "Hopkins-Hamming grid convergence")
+panel_label(ax1, "(a)", "Hopkins–Hamming grid convergence")
 
 ax2.axhline(0.0, color=COLORS["muted"], ls=":", lw=0.9)
 ax2.plot(t_fine, tau_exact_steps, "-", color=COLORS["cobalt"], lw=1.7, label="Exact step Boltzmann")

@@ -13,13 +13,14 @@ from __future__ import annotations
 import numpy as np
 from scipy import special
 
-from ._common import as_1d
+from ._common import as_1d, check_finite, strip_periodic_endpoint
 
 
 def complex_quantities(omega, Gp, Gpp) -> dict:
     """``|G*| = sqrt(G'^2 + G''^2)``, ``tan(delta) = G'' / G'``, phase angle ``delta`` (degrees),
     complex viscosity ``|eta*| = |G*| / omega``, ``eta' = G'' / omega``, and ``eta'' = G' / omega``."""
     w, gp, gpp = np.asarray(omega, float), np.asarray(Gp, float), np.asarray(Gpp, float)
+    check_finite(omega=w, Gp=gp, Gpp=gpp)
     if np.any(w <= 0) or np.any(gp < 0) or np.any(gpp < 0):
         raise ValueError("Require omega > 0 and non-negative moduli Gp, Gpp.")
     G_star = np.hypot(gp, gpp)
@@ -44,6 +45,8 @@ def crossover(omega, Gp, Gpp) -> tuple[float, float] | None:
         raise ValueError("omega, Gp, and Gpp must have equal lengths with positive values.")
     order = np.argsort(w)
     w, gp, gpp = w[order], gp[order], gpp[order]
+    if np.any(np.diff(w) <= 0):
+        raise ValueError("omega values must be distinct.")
     d = np.log(gp) - np.log(gpp)
     exact = np.nonzero(d == 0)[0]
     idx = np.nonzero(np.sign(d[:-1]) * np.sign(d[1:]) < 0)[0]
@@ -62,6 +65,7 @@ def lve_limit(strain, Gp, tolerance: float = 0.05, n_plateau: int = 3) -> float 
     """End of the linear-viscoelastic region in an amplitude sweep: the strain at which ``G'`` has fallen by
     ``tolerance`` (default 5 %) below its low-strain plateau (mean of the lowest ``n_plateau`` strain points),
     interpolated on log scales. Immune to single-point low-torque scatter at index 0."""
+    check_finite(tolerance=tolerance)
     if not (0.0 < tolerance < 1.0) or n_plateau < 1:
         raise ValueError("Require 0 < tolerance < 1 and n_plateau >= 1.")
     s, gp = as_1d(strain, "strain", n_plateau + 1), as_1d(Gp, "Gp", n_plateau + 1)
@@ -128,8 +132,11 @@ def winter_chambon(times, omega, Gp, Gpp) -> dict | None:
     (Pa s^n, where ``G(t) = S t^(-n)`` and ``G'(w) = Gamma(1 - n) cos(n pi / 2) S w^n``), or ``None``."""
     t = as_1d(times, "times", 3)
     w = as_1d(omega, "omega", 2)
+    if np.any(w <= 0) or np.unique(w).size != w.size:
+        raise ValueError("omega must contain distinct positive frequencies.")
     gp = np.asarray(Gp, float)
     gpp = np.asarray(Gpp, float)
+    check_finite(Gp=gp, Gpp=gpp)
     if gp.shape != (t.size, w.size) or gpp.shape != (t.size, w.size) or np.any(gp <= 0) or np.any(gpp <= 0):
         raise ValueError("Gp and Gpp must be positive arrays of shape (len(times), len(omega)).")
     td = gpp / gp
@@ -148,12 +155,16 @@ def winter_chambon(times, omega, Gp, Gpp) -> dict | None:
 def moduli_from_waveforms(t, strain, stress, omega: float) -> dict:
     """First-harmonic ``G'`` and ``G''`` from sampled strain and stress waveforms at frequency ``omega`` (rad/s),
     invariant to arbitrary trigger phase offset and DC drift."""
+    check_finite(omega=omega)
     if omega <= 0:
         raise ValueError("Angular frequency omega must be positive.")
     t, e, s = as_1d(t, "t", 8), as_1d(strain, "strain", 8), as_1d(stress, "stress", 8)
     if not (t.size == e.size == s.size):
         raise ValueError("t, strain, and stress must have the same length.")
+    t, e, s = strip_periodic_endpoint(t, e, s, omega=omega)
     X = np.column_stack([np.sin(omega * t), np.cos(omega * t), np.ones_like(t)])
+    if np.linalg.matrix_rank(X) < 3:
+        raise ValueError("Fundamental Fourier basis is rank-deficient on the supplied time grid.")
     ce, cs = np.linalg.lstsq(X, e, rcond=None)[0], np.linalg.lstsq(X, s, rcond=None)[0]
     amp_e, ph_e = float(np.hypot(ce[0], ce[1])), float(np.arctan2(ce[1], ce[0]))
     if amp_e <= 0:
@@ -179,6 +190,8 @@ def cox_merz_ratio(rate, eta, omega, eta_star) -> np.ndarray:
         raise ValueError("rate, eta, omega, and eta_star must be positive with matching pair lengths.")
     order = np.argsort(w)
     w, es = w[order], es[order]
+    if np.any(np.diff(w) <= 0):
+        raise ValueError("omega values must be distinct.")
     inside = (r >= w[0]) & (r <= w[-1])
     out = np.full(r.shape, np.nan)
     out[inside] = e[inside] / np.exp(np.interp(np.log(r[inside]), np.log(w), np.log(es)))

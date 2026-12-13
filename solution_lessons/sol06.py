@@ -9,13 +9,13 @@ CELLS = [
         solution_header(6)
         + r"""
 
-## Exercise 1 — Pipeline Shutdown & Restart Pressure Envelope (`Verify`)
+## Exercise 1 — [Verify] Pipeline Shutdown & Restart Pressure Envelope
 
 **Engineering & Mathematical Strategy:**  
 To translate a laboratory vane rest-probe test into a hydraulic pump specification for a $L = 200\ \mathrm{m}$, $D = 0.050\ \mathrm{m}$ cementitious grout transfer line, we proceed in three self-consistent steps:
 
 1. **Rest-masked kinetic parameter calibration:** We fit the five-parameter Houska-Moore vector $(\tau_y, \eta_{\infty}, \Delta\eta, k_b, k_d)$ to `cement_paste_step_test.csv` by minimizing logarithmic stress residuals $\ln[\tau_{\mathrm{model}}(t_i) / \tau_{\mathrm{obs}}(t_i)]$ exclusively across active shearing points (`active = rate_cem > 0.0`), while starting from steady pre-shear equilibrium $\lambda(0) = \lambda_{\mathrm{eq}}(10\ \mathrm{s^{-1}})$ and integrating $\lambda(t)$ continuously across the $600 \le t < 900\ \mathrm{s}$ zero-rate rest interval.
-2. **Quiescent gel recovery from high-rate circulation:** During steady circulation at wall shear rate $\dot\gamma_0 = 100\ \mathrm{s^{-1}}$, Eq. (6.3) establishes initial broken structure $\lambda_0 = k_b / (k_b + k_d \dot\gamma_0)$. Once pumps trip off [$\dot\gamma = 0$], Eq. (6.3) simplifies to pure Brownian rebuild:
+2. **Quiescent gel recovery from high-rate circulation:** During steady circulation at wall shear rate $\dot\gamma_0 = 100\ \mathrm{s^{-1}}$, Eq. (6.3a) establishes initial broken structure $\lambda_0 = k_b / (k_b + k_d \dot\gamma_0)$. Once pumps trip off [$\dot\gamma = 0$], Eq. (6.3a) simplifies to pure Brownian rebuild:
    $$\lambda(t_{\mathrm{rest}}) = 1 - (1 - \lambda_0)\exp(-k_b t_{\mathrm{rest}}), \qquad \tau_{y,\mathrm{eff}}(t_{\mathrm{rest}}) = \lambda(t_{\mathrm{rest}})\tau_y$$
 3. **Axial force balance & SI-to-bar unit discipline:** Applying static plug equilibrium Eq. (6.4) yields $\Delta P_{\mathrm{start}}(t_{\mathrm{rest}}) = 4 \tau_{y,\mathrm{eff}}(t_{\mathrm{rest}}) (L / D)$ in pascals [$\mathrm{Pa} = \mathrm{N/m^2}$], which we divide by $10^5\ \mathrm{Pa/bar}$ to report field pump gauge pressure in $\mathrm{bar}$. Because $1 - \exp(-k_b t_{\mathrm{rest}})$ is strictly increasing and bounded above by $1$, $\Delta P_{\mathrm{start}}(t_{\mathrm{rest}})$ must climb monotonically toward the saturated static gel ceiling $\Delta P_{\max} = 4 \tau_y L / D$.
 """
@@ -70,7 +70,7 @@ assert dP_10min > 0.99 * dP_bar_ceiling
 
 ---
 
-## Exercise 2 — Locating Maximum Hysteresis Loop Distortion (`Diagnose`)
+## Exercise 2 — [Diagnose] Locating Maximum Hysteresis Loop Distortion
 
 **Engineering & Mathematical Strategy:**  
 In Section 4.1 we observed qualitatively that triangular ramp hysteresis loop area $\Delta A(t_{\mathrm{ramp}})$ vanishes at both $t_{\mathrm{ramp}} \to 0$ and $t_{\mathrm{ramp}} \to \infty$. Because $t_{\mathrm{ramp}}$ spans multiple orders of magnitude between the peak-shear breakdown timescale $\tau_{\mathrm{break}}(\dot\gamma_{\max}) = 1 / (k_d \dot\gamma_{\max}) = 1 / (0.08 \times 200) = 0.0625\ \mathrm{s}$ and the quiescent rebuild timescale $\tau_{\mathrm{build}} = 1 / k_b = 50.0\ \mathrm{s}$, optimizing directly over linear $t_{\mathrm{ramp}}$ is poorly scaled. Parameterizing the objective in logarithmic ramp duration $u = \log_{10} t_{\mathrm{ramp}} \in [-2, +2]$ and minimizing $-\Delta A(10^u)$ via bounded Brent search (`scipy.optimize.minimize_scalar`) pinpoints the worst-case ramp duration $t_{\mathrm{ramp}}^{\ast}$ to four significant digits.
@@ -96,7 +96,7 @@ print(f"Dimensionless ratios: t_ramp* / tau_break(top) = {t_ramp_star / tau_brea
 
 assert tau_break_top < t_ramp_star < tau_build_paint
 assert 2.0 < (t_ramp_star / tau_break_top) < 12.0
-assert area_star > 190.0
+assert area_star > 3000.0
 """
     ),
     md(
@@ -107,7 +107,7 @@ assert area_star > 190.0
 
 ---
 
-## Exercise 3 — Stiffness & Stability of Explicit vs. Implicit Euler on Step Breakdown (`Extend`)
+## Exercise 3 — [Extend] Stiffness & Stability of Explicit vs. Implicit Euler on Step Breakdown
 
 **Engineering & Mathematical Strategy:**  
 To see why general-purpose explicit ODE steppers fail on thixotropic breakdown schedules unless tiny step sizes are enforced, linearize Eq. (6.1) on a constant-rate interval with effective decay rate $k_{\mathrm{eff}} = k_b + k_d \lvert\dot\gamma\rvert$ and steady state $\lambda_{\mathrm{eq}} = k_b / k_{\mathrm{eff}}$. Writing the deviation $e_k \equiv \lambda_k - \lambda_{\mathrm{eq}}$, let us compare the one-step amplification factor $e_{k+1} = G e_k$ of explicit forward Euler against implicit backward Euler:
@@ -168,7 +168,7 @@ for dt_val in (0.25, 0.95, 1.05, 5.0):
 fig, (ax1, ax2) = figure(1, 2, width=7.6, height=3.3)
 
 ax1.plot(t_rest_grid / 60.0, dP_bar_grid, "-", color=COLORS["cobalt"], lw=1.8, label=r"$\Delta P_{\mathrm{start}}(t_{\mathrm{rest}})$")
-ax1.axhline(dP_bar_ceiling, color=COLORS["crimson"], ls="--", lw=1.2, label=f"ceiling $4\\tau_y L/D = {dP_bar_ceiling:.2f}$ bar")
+ax1.axhline(dP_bar_ceiling, color=COLORS["crimson"], ls="--", lw=1.2, label=f"Ceiling $4\\tau_y L/D = {dP_bar_ceiling:.2f}$ bar")
 ax1.plot([10.0, 60.0], [dP_10min, dP_60min], "o", mfc="none", mec=COLORS["ink"], mew=1.3, ms=5.5, label="10 min & 60 min checks")
 ax1.set(
     xlabel=r"Shutdown duration $t_{\mathrm{rest}}$ (min)",
@@ -181,12 +181,12 @@ panel_label(ax1, "(a)", "Pipeline static restart envelope")
 
 ts_105, lexp_105, limp_105, lex_105 = trajectories[1.05]
 win = (ts_105 >= 195.0) & (ts_105 <= 223.0)
-ax2.plot(ts_105[win], lex_105[win], "-", color=COLORS["ink"], lw=1.7, label="exact exponential")
-ax2.plot(ts_105[win], limp_105[win], "o--", mfc="none", color=COLORS["cobalt"], ms=3.8, label=r"implicit Euler ($\Delta t = 1.05$ s)")
-ax2.plot(ts_105[win], lexp_105[win], "s:", mfc="none", color=COLORS["crimson"], ms=3.5, label=r"explicit Euler ($\Delta t = 1.05$ s)")
+ax2.plot(ts_105[win], lex_105[win], "-", color=COLORS["ink"], lw=1.7, label="Exact exponential")
+ax2.plot(ts_105[win], limp_105[win], "o--", mfc="none", color=COLORS["cobalt"], ms=3.8, label=r"Implicit Euler ($\Delta t = 1.05$ s)")
+ax2.plot(ts_105[win], lexp_105[win], "s:", mfc="none", color=COLORS["crimson"], ms=3.5, label=r"Explicit Euler ($\Delta t = 1.05$ s)")
 ax2.set(
     xlabel=r"Time $t$ (s) around $100\ \mathrm{s^{-1}}$ step",
-    ylabel=r"Structure $\lambda(t)$ (-)",
+    ylabel=r"Structure $\lambda(t)$ ($-$)",
     xlim=(195.0, 223.0),
     ylim=(-0.48, 0.62),
 )

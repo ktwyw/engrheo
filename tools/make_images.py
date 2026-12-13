@@ -191,7 +191,7 @@ ax2.yaxis.set_major_formatter(ScalarFormatter())
 ax2.yaxis.set_minor_formatter(NullFormatter())
 ax2.legend(loc="upper right", fontsize=7.4)
 panel_label(ax1, "(a)", "TTS master curve at 170 °C")
-panel_label(ax2, "(b)", "Winter-Chambon gelation point")
+panel_label(ax2, "(b)", "Winter–Chambon gelation point")
 save(fig, "frequency_sweep.png")
 
 # ------------------------------------------------------------------ 5. startup_overshoot.png
@@ -248,8 +248,8 @@ ax2.set(
     ylabel=r"Normalized stress $\tau(t) / \tau_{\max}$ ($-$)",
 )
 ax2.legend(loc="lower right", fontsize=7.6)
-panel_label(ax1, "(a)", "Elastic Lissajous-Bowditch loops")
-panel_label(ax2, "(b)", "Viscous Lissajous-Bowditch loops")
+panel_label(ax1, "(a)", "Elastic Lissajous–Bowditch loops")
+panel_label(ax2, "(b)", "Viscous Lissajous–Bowditch loops")
 save(fig, "lissajous.png")
 
 # ------------------------------------------------------------------ 7. thixotropy_loop.png

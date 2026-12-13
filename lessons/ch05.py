@@ -13,7 +13,7 @@ CELLS = [
 
 Temperature is almost always the most potent process variable acting on polymeric, colloidal, and lubricating fluids. Consider four everyday plant scenarios where moderate thermal shifts govern equipment performance and product quality:
 
-1. **Cold-start automotive and wind-turbine lubrication:** A multigrade gear or crankcase oil that circulates effortlessly at $0.01\ \mathrm{Pa\cdot s}$ during steady operation at $100\ ^{\circ}\mathrm{C}$ thickens past $1.0\ \mathrm{Pa\cdot s}$ during a $0\ ^{\circ}\mathrm{C}$ winter startup—more than a hundredfold jump in hydrodynamic drag and oil-pump shaft torque. If the engineer sizes the cold-start feed line by extrapolating a high-temperature viscosity correlation, cavitation at the pump suction port can starve critical bearings during the first thirty seconds of rotation.
+1. **Cold-start automotive and wind-turbine lubrication:** A multigrade gear or crankcase oil that circulates cleanly at $0.01\ \mathrm{Pa\cdot s}$ during steady operation at $100\ ^{\circ}\mathrm{C}$ thickens past $1.0\ \mathrm{Pa\cdot s}$ during a $0\ ^{\circ}\mathrm{C}$ winter startup—more than a hundredfold jump in hydrodynamic drag and oil-pump shaft torque. If the engineer sizes the cold-start feed line by extrapolating a high-temperature viscosity correlation, cavitation at the pump suction port can starve critical bearings during the first thirty seconds of rotation.
 2. **Cross-width gauge uniformity in sheet and film extrusion:** In a $1.5\ \mathrm{m}$ wide coat-hanger slit die processing amorphous polystyrene or polycarbonate at $180\ ^{\circ}\mathrm{C}$, an uncompensated $4\ \mathrm{K}$ cold zone near one heater cartridge raises local melt viscosity by $35\%$ to $60\%$. Because volumetric flow rate per unit width scales inversely with viscosity in pressure-driven slit flow, small lateral thermal gradients translate directly into persistent thickness bands across the extruded web.
 3. **Hot-melt pressure-sensitive adhesive coating and bonding:** A hot-melt adhesive must flow smoothly at $160\ ^{\circ}\mathrm{C}$ on a slot-die coater, wet a rough cardboard substrate within milliseconds at $40\ ^{\circ}\mathrm{C}$, and resist peel creep over months at $20\ ^{\circ}\mathrm{C}$. No single isothermal mechanical test spans both millisecond wetting dynamics and multi-month creep times.
 4. **Acoustic and vibration-damping elastomer qualification:** Automotive engine mounts and constrained-layer damping tapes experience structural vibrations from $500\ \mathrm{Hz}$ to $10\ \mathrm{kHz}$, far above the $100\ \mathrm{rad/s}$ [roughly $16\ \mathrm{Hz}$] upper ceiling where standard rotational rheometers encounter spindle inertia and sample shear-wave resonance.
@@ -141,7 +141,7 @@ Look closely at three algorithmic design choices embedded in Eq. (5.6):
 The Python workflow below proceeds in three self-verifying stages:
 1. **Cell 1 (`Inside the Algorithm`):** Implements `pairwise_shift_scratch` directly from Eq. (5.6) on the $170\ ^{\circ}\mathrm{C}$ and $180\ ^{\circ}\mathrm{C}$ sweeps of `polystyrene_frequency_sweeps.csv`, verifying agreement with `engrheo.tts.shift_factor` to $10^{-9}$ decades and confirming our hand-calculated vertical shift $b_T = 1.016079$.
 2. **Cell 2 (`Case Study 1 — Engine Oil Viscosity`):** Regresses both global Arrhenius Eq. (5.1) and pole-constrained VFT Eq. (5.2) in $\ln\eta$ space on `engine_oil_viscosity_temperature.csv` across $0$ to $120\ ^{\circ}\mathrm{C}$, comparing relative residuals and local $E_{a,\mathrm{app}}(T)$ in Figure 5.1.
-3. **Cell 3 (`Case Study 2 — Polystyrene TTS Master Curve`):** Verifies thermorheological simplicity on a van Gurp-Palmen diagram, chains all six temperatures [$150$ to $220\ ^{\circ}\mathrm{C}$] into an nearly eight-decade master curve with and without $b_T$, and benchmarks recovered WLF parameters against ground truth in Figures 5.2 and 5.3.
+3. **Cell 3 (`Case Study 2 — Polystyrene TTS Master Curve`):** Verifies thermorheological simplicity on a van Gurp-Palmen diagram, chains all six temperatures [$150$ to $220\ ^{\circ}\mathrm{C}$] into a nearly eight-decade master curve with and without $b_T$, and benchmarks recovered WLF parameters against ground truth in Figures 5.2 and 5.3.
 """
     ),
     setup_cell(["from scipy import optimize", "from engrheo import datasets, oscillatory, tts"]),
@@ -249,7 +249,7 @@ ax1.semilogy(
     mfc="none",
     mec=COLORS["ink"],
     mew=1.2,
-    label="synthetic observations",
+    label="Synthetic observations",
 )
 ax1.semilogy(
     1000.0 / T_fine_K,
@@ -267,7 +267,7 @@ ax1.semilogy(
 )
 ax1.set(
     xlabel=r"Inverse temperature $1000 / T$ ($\mathrm{K^{-1}}$)",
-    ylabel=r"Dynamic viscosity $\eta$ (Pa$\cdot$s)",
+    ylabel=r"Dynamic viscosity $\eta$ ($\mathrm{Pa\cdot s}$)",
     ylim=(4.0e-3, 3.2),
 )
 ax1.legend(loc="upper left", fontsize=7.8)
@@ -352,7 +352,7 @@ for idx, T_K in enumerate(temps_K):
         mec=COLORS["cobalt"],
         mew=1.0,
         ms=4.1,
-        label=r"open symbols = $G'/b_T$" if idx == 0 else None,
+        label=r"Open symbols = $G'/b_T$" if idx == 0 else None,
     )
     ax2.loglog(
         mc_full["omega_reduced"][T_K],
@@ -362,7 +362,7 @@ for idx, T_K in enumerate(temps_K):
         color=COLORS["crimson"],
         mew=1.05,
         ms=4.8,
-        label=r"crosses ($+$) = $G''/b_T$" if idx == 0 else None,
+        label=r"Crosses ($+$) = $G''/b_T$" if idx == 0 else None,
     )
 
 ax1.set(
@@ -371,10 +371,10 @@ ax1.set(
     ylim=(0.0, 95.0),
 )
 ax1.legend(loc="lower left", ncol=2, fontsize=7.5)
-panel_label(ax1, "(a)", "Van Gurp-Palmen simplicity test")
+panel_label(ax1, "(a)", "Van Gurp–Palmen simplicity test")
 
-slope_triangle(ax2, 2.0e-4, 8.0e3, slope=1.0, width_decades=0.55, label="slope 1", above=True, color=COLORS["crimson"])
-slope_triangle(ax2, 1.2e-3, 4.0, slope=2.0, width_decades=0.55, label="slope 2", above=False, color=COLORS["cobalt"])
+slope_triangle(ax2, 2.0e-4, 8.0e3, slope=1.0, width_decades=0.55, label="Slope 1", above=True, color=COLORS["crimson"])
+slope_triangle(ax2, 1.2e-3, 4.0, slope=2.0, width_decades=0.55, label="Slope 2", above=False, color=COLORS["cobalt"])
 ax2.set(
     xlabel=r"Reduced frequency $a_T \omega$ (rad/s) at $170\ ^{\circ}\mathrm{C}$",
     ylabel=r"Reduced moduli $G'/b_T,\ G''/b_T$ (Pa)",
@@ -398,7 +398,7 @@ bx1.plot(
     mfc="none",
     mec=COLORS["ink"],
     mew=1.2,
-    label=r"empirical $\log_{10} a_T$ ($b_T = 1$)",
+    label=r"Empirical $\log_{10} a_T$ ($b_T = 1$)",
 )
 bx1.plot(
     temps_K - T_ref_K,
@@ -407,7 +407,7 @@ bx1.plot(
     mfc="none",
     mec=COLORS["cerulean"],
     mew=1.1,
-    label=r"empirical $\log_{10} a_T$ (with $b_T$)",
+    label=r"Empirical $\log_{10} a_T$ (with $b_T$)",
 )
 bx1.plot(
     dT_grid,
@@ -421,22 +421,22 @@ bx1.plot(
     tts.arrhenius(T_grid_K, Ea_tangent, T_ref_K),
     "--",
     color=COLORS["crimson"],
-    label=r"local Arrhenius tangent at $T_{\mathrm{ref}}$",
+    label=r"Local Arrhenius tangent at $T_{\mathrm{ref}}$",
 )
 bx1.set(
     xlabel=r"Temperature offset $T - T_{\mathrm{ref}}$ (K)",
-    ylabel=r"Shift factor $\log_{10} a_T$ (-)",
+    ylabel=r"Shift factor $\log_{10} a_T$ ($-$)",
     ylim=(-3.5, 3.2),
 )
 bx1.legend(loc="upper right", fontsize=7.4)
 panel_label(bx1, "(a)", "WLF vs. Arrhenius shift factor")
 
 bx2.axhline(1.0, color=COLORS["muted"], lw=0.8, ls=":")
-bx2.plot(temps_K - 273.15, temps_K / T_ref_K, "--", color=COLORS["crimson"], label=r"pure thermal ratio $T / T_{\mathrm{ref}}$")
-bx2.plot(temps_K - 273.15, bT_vals, "o-", mfc="none", color=COLORS["cobalt"], label=r"full entropic $b_T = (\rho T)/(\rho_{\mathrm{ref}} T_{\mathrm{ref}})$")
+bx2.plot(temps_K - 273.15, temps_K / T_ref_K, "--", color=COLORS["crimson"], label=r"Pure thermal ratio $T / T_{\mathrm{ref}}$")
+bx2.plot(temps_K - 273.15, bT_vals, "o-", mfc="none", color=COLORS["cobalt"], label=r"Full entropic $b_T = (\rho T)/(\rho_{\mathrm{ref}} T_{\mathrm{ref}})$")
 bx2.set(
     xlabel=r"Temperature $T$ ($^{\circ}$C)",
-    ylabel=r"Vertical modulus factor $b_T$ (-)",
+    ylabel=r"Vertical modulus factor $b_T$ ($-$)",
     ylim=(0.94, 1.16),
 )
 bx2.legend(loc="upper left", fontsize=7.6)
@@ -491,18 +491,21 @@ Examine two asymptotic limits of Eqs. (5.1)-(5.5) to consolidate physical intuit
 <summary><b>Self-Check Question 1:</b> Suppose you test an immiscible polymer blend (e.g., polycarbonate/ABS) across five temperatures and run <code>tts.master_curve</code> on storage modulus data alone. The shifted storage curves look visually smooth, yet loss modulus curves fail to superpose and the van Gurp-Palmen trajectories split into five separate branches. What microscopic mechanism is occurring, and can the shifted curve be trusted to predict zero-shear viscosity?</summary>
 
 **Answer:** Each phase in an immiscible blend possesses its own distinct glass-transition temperature $T_{g,\alpha}$ and monomeric friction factor, and droplet-matrix interfacial tension adds an additional shape-relaxation mode scaling with matrix viscosity and interfacial tension. Because at least two distinct thermal shift factors $a_{T,1}(T) \ne a_{T,2}(T)$ act simultaneously, the blend is **thermorheologically complex**. Optimizing horizontal shifts on $G'$ alone artificially slides gently sloping plateau segments end-to-end, masking failure on $G'$ while leaving $G''$ misaligned and splitting $\delta$ versus $\lvert G^{\ast}\rvert / b_T$ transversely on the van Gurp-Palmen diagram. The resulting pseudo-master curve violates Kramers-Kronig linear viscoelastic causality and will severely mispredict terminal viscosity and long-time stress relaxation.
+
 </details>
 
 <details>
 <summary><b>Self-Check Question 2:</b> A lubrication engineer measures hydraulic oil viscosity only across a warm operating window from $70\ ^{\circ}\mathrm{C}$ to $120\ ^{\circ}\mathrm{C}$, fits an Arrhenius straight line, and extrapolates it down to $-10\ ^{\circ}\mathrm{C}$ to specify electric motor torque for an outdoor winter starter pump. Will the motor be oversized or undersized, and by what physical mechanism?</summary>
 
 **Answer:** The starter motor will be **severely undersized**. By Eq. (5.2), cooperative free-volume contraction causes the local apparent activation energy $E_{a,\mathrm{app}}(T) = R B T^2 / (T - T_0)^2$ to grow quadratically with $T / (T - T_0)$ upon cooling toward $T_0$. An Arrhenius line calibrated between $70\ ^{\circ}\mathrm{C}$ and $120\ ^{\circ}\mathrm{C}$ locks in the shallow high-temperature slope and misses the upward VFT curvature completely, underpredicting true $-10\ ^{\circ}\mathrm{C}$ viscosity—and therefore required shaft torque and suction pressure drop—often by factors of three to ten.
+
 </details>
 
 <details>
 <summary><b>Self-Check Question 3:</b> You need to qualify an elastomeric engine-mount compound at service temperature $T_{\mathrm{ref}} = 25\ ^{\circ}\mathrm{C}$ [$298.15\ \mathrm{K}$] against an acoustic vibration specification at $f = 5000\ \mathrm{Hz}$ [$\omega_{\mathrm{target}} = 2\pi f = 3.14\times 10^4\ \mathrm{rad/s}$], using a rotational torsional rheometer limited to $\omega_{\max} = 100\ \mathrm{rad/s}$. Should you heat or cool the elastomer during SAOS sweeps, and if its WLF constants at $25\ ^{\circ}\mathrm{C}$ are $C_1 = 6.5$ and $C_2 = 85.0\ \mathrm{K}$, what test temperature reaches $\omega_{\mathrm{target}}$ at $\omega = 100\ \mathrm{rad/s}$?</summary>
 
 **Answer:** You must **cool** the elastomer below $25\ ^{\circ}\mathrm{C}$. Reaching reduced frequency $a_T \omega = 3.14\times 10^4\ \mathrm{rad/s}$ using an instrument frequency $\omega = 100\ \mathrm{rad/s}$ requires $a_T = 314.2$, or $\log_{10} a_T = +2.497 > 0$. Cooling slows molecular segmental motion so a $100\ \mathrm{rad/s}$ mechanical oscillation probes the same short dimensionless Deborah-number regime [$\omega \tau_i$] that $3.14\times 10^4\ \mathrm{rad/s}$ probes at $25\ ^{\circ}\mathrm{C}$. Solving Eq. (5.4), $2.497 = -6.5 \Delta T / (85.0 + \Delta T)$, gives $212.2 + 2.497 \Delta T = -6.5 \Delta T \implies 8.997 \Delta T = -212.2 \implies \Delta T = -23.6\ \mathrm{K}$, so cooling to $T \approx +1.4\ ^{\circ}\mathrm{C}$ [$274.6\ \mathrm{K}$] reaches the $5\ \mathrm{kHz}$ acoustic response cleanly within the rotational rheometer's safe frequency window.
+
 </details>
 """
     ),

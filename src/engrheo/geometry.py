@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from ._common import as_1d, log_slope
+from ._common import as_1d, check_finite, log_slope
 
 
 def _check_pos(**kw: float) -> None:
@@ -27,8 +27,12 @@ def cone_plate(torque, omega, R: float, theta: float):
     """Cone and plate (small cone angle ``theta`` in rad): the shear rate is uniform, so
     ``tau = 3 M / (2 pi R^3)`` and ``rate = omega / theta`` hold for any fluid. Returns ``(stress, rate)``."""
     _check_pos(R=R, theta=theta)
+    check_finite(torque=torque, omega=omega)
     M, w = np.asarray(torque, float), np.asarray(omega, float)
-    return 3 * M / (2 * np.pi * R**3), w / theta
+    tau, rate = 3 * M / (2 * np.pi * R**3), w / theta
+    if np.ndim(torque) == 0 and np.ndim(omega) == 0:
+        return float(tau), float(rate)
+    return tau, rate
 
 
 def parallel_plate(torque, omega, R: float, h: float, correct: bool = True):
@@ -56,10 +60,12 @@ def couette(torque, omega, Ri: float, Ro: float, L: float, correct: bool = True,
     With ``correct=True``:
     - ``order=1`` (default): exact power-law leading term ``rate_bob = 2 omega / (n' (1 - (Ri/Ro)^(2/n')))``
       with ``n' = d ln M / d ln omega``;
-    - ``order=2``: Krieger-Elrod (1953) / Krieger (1968) second-order curvature correction adding
-      ``1 + (n'' / n'^2) * f(s, n')`` where ``n'' = d n' / d ln tau_bob`` and ``s = Ri / Ro``.
+    - ``order=2``: Krieger-Elrod (1953) / Krieger (1968) second-order curvature correction multiplying ``rate1`` by
+      ``1 + (-n'') * (x s^(2/n') / (1 - s^(2/n'))) * ((x/2) coth(x/2) - 1)`` where ``x = 2 ln(Ro/Ri) / n'``,
+      ``n'' = d n' / d ln tau_bob``, and ``s = Ri / Ro``.
     Returns ``(stress, rate, n')``."""
     _check_pos(Ri=Ri, Ro=Ro, L=L)
+    check_finite(torque=torque)
     if Ri >= Ro:
         raise ValueError(f"Inner bob radius Ri ({Ri}) must be strictly less than outer cup radius Ro ({Ro}).")
     if order not in (1, 2):
@@ -111,9 +117,11 @@ def bagley(L_over_R, pressure_drop) -> dict:
     x, y = as_1d(L_over_R, "L_over_R", 2), as_1d(pressure_drop, "pressure_drop", 2)
     if x.size != y.size:
         raise ValueError("L_over_R and pressure_drop must have the same length.")
-    if np.any(x <= 0):
-        raise ValueError("L_over_R values must be positive.")
+    if np.any(x <= 0) or np.unique(x).size < 2:
+        raise ValueError("L_over_R must contain at least two distinct positive die L/R values.")
     slope, intercept = np.polyfit(x, y, 1)
+    if slope <= 0:
+        raise ValueError("Bagley slope d(dP)/d(L/R) must be positive (physical wall shear stress > 0).")
     return {"tau_w": float(slope / 2), "dp_ends": float(intercept), "e": float(intercept / slope)}
 
 
@@ -125,8 +133,8 @@ def mooney(size, apparent_rate, kind: str = "capillary") -> dict:
     if kind not in ("capillary", "plates"):
         raise ValueError("kind must be 'capillary' or 'plates'.")
     d, a = as_1d(size, "size", 2), as_1d(apparent_rate, "apparent_rate", 2)
-    if d.size != a.size or np.any(d <= 0):
-        raise ValueError("size and apparent_rate must have equal lengths with positive geometry sizes.")
+    if d.size != a.size or np.any(d <= 0) or np.unique(d).size < 2:
+        raise ValueError("size and apparent_rate must have equal lengths with at least two distinct positive sizes.")
     slope, intercept = np.polyfit(1 / d, a, 1)
     return {"true_rate": float(intercept), "slip_velocity": float(slope / (4 if kind == "capillary" else 2))}
 
@@ -140,6 +148,7 @@ def couette_speed(model: str, params, torque, Ri: float, Ro: float, L: float):
     from .models import rate_from_stress
 
     _check_pos(Ri=Ri, Ro=Ro, L=L)
+    check_finite(torque=torque)
     if Ri >= Ro:
         raise ValueError("Require Ri < Ro for concentric cylinders.")
 
@@ -168,6 +177,8 @@ def measurable_window(
     low-torque floor ``eta_min_torque``, high-torque ceiling ``eta_max_torque``, and secondary-flow
     sample-inertia floor ``eta_min_inertia`` where ``Re_gap = rho * omega * h_eff^2 / eta = Re_crit``."""
     _check_pos(R=R, M_min=M_min, M_max=M_max, rho=rho, Re_crit=Re_crit)
+    if M_min >= M_max:
+        raise ValueError("Require M_min < M_max for measurable_window.")
     g = as_1d(rate, "rate", 1)
     if np.any(g <= 0):
         raise ValueError("Shear rates for measurable_window must be positive.")
@@ -191,6 +202,21 @@ def measurable_window(
     }
 
 
+def vane(torque, D: float, H: float, *, end_effects: bool = True):
+    """Cylindrical vane yield-stress conversion (Dzuy & Boger 1983, 1985): assuming uniform yield stress ``tau_y``
+    over the circumscribed cylinder of diameter ``D`` and height ``H`` (plus both flat circular end caps when
+    ``end_effects=True``), peak torque ``M`` gives ``tau_y = M / [(pi D^3 / 2) * (H / D + 1/3)]``
+    (or ``2 M / (pi D^2 H)`` when ``end_effects=False``)."""
+    _check_pos(D=D, H=H)
+    check_finite(torque=torque)
+    M = np.asarray(torque, float)
+    if np.any(M < 0):
+        raise ValueError("Vane peak torque must be non-negative.")
+    denom = (0.5 * np.pi * (D**3)) * (H / D + (1.0 / 3.0 if end_effects else 0.0))
+    out = M / denom
+    return float(out) if np.ndim(torque) == 0 else out
+
+
 # ------------------------------------------------------------------ Fann 35 (oilfield) viscometer
 FANN_RATE_PER_RPM = 1.7023      # 1/s per rpm (Newtonian rate at the bob; R1 bob 1.7245 cm, R2 rotor 1.8415 cm)
 FANN_PA_PER_DEGREE = 0.5113     # Pa per dial degree: 1.0678 lbf/100 ft2 x 0.47880 Pa (standard B1 bob, F1 spring)
@@ -199,21 +225,30 @@ FANN_PA_PER_DEGREE = 0.5113     # Pa per dial degree: 1.0678 lbf/100 ft2 x 0.478
 def fann35(rpm, dial):
     """Convert Fann 35 (API RP 13B) viscometer readings to ``(shear stress in Pa, shear rate in 1/s)`` with the
     standard field factors. The rate is the *Newtonian* rate at the bob, as in oilfield practice."""
-    return FANN_PA_PER_DEGREE * np.asarray(dial, float), FANN_RATE_PER_RPM * np.asarray(rpm, float)
+    check_finite(rpm=rpm, dial=dial)
+    tau = FANN_PA_PER_DEGREE * np.asarray(dial, float)
+    rate = FANN_RATE_PER_RPM * np.asarray(rpm, float)
+    if np.ndim(rpm) == 0 and np.ndim(dial) == 0:
+        return float(tau), float(rate)
+    return tau, rate
 
 
 def api_bingham(theta600: float, theta300: float) -> dict:
     """API field formulas from the 600 and 300 rpm dial readings: plastic viscosity ``PV = theta600 - theta300``
     (mPa s) and yield point ``YP = theta300 - PV`` (lbf/100 ft^2), also returned in SI (Pa s, Pa)."""
+    check_finite(theta600=theta600, theta300=theta300)
+    if theta600 <= 0 or theta300 <= 0 or theta600 <= theta300:
+        raise ValueError("Require positive dial readings with theta600 > theta300.")
     pv = theta600 - theta300
     yp = theta300 - pv
-    return {"PV_mPas": float(pv), "YP_lbf100ft2": float(yp), "mu_p": pv / 1000.0, "tau_y": yp * 0.4788}
+    return {"PV_mPas": float(pv), "YP_lbf100ft2": float(yp), "mu_p": float(pv / 1000.0), "tau_y": float(yp * 0.4788)}
 
 
 def api_power_law(theta600: float, theta300: float) -> dict:
     """API power-law parameters from two readings: ``n = 3.32 log10(theta600 / theta300)``,
     ``K = 0.5113 theta300 / 511^n`` (Pa s^n)."""
-    if theta600 <= 0 or theta300 <= 0:
-        raise ValueError("Dial readings theta600 and theta300 must be positive.")
+    check_finite(theta600=theta600, theta300=theta300)
+    if theta600 <= 0 or theta300 <= 0 or theta600 <= theta300:
+        raise ValueError("Require positive dial readings with theta600 > theta300.")
     n = 3.32 * np.log10(theta600 / theta300)
     return {"n": float(n), "K": float(FANN_PA_PER_DEGREE * theta300 / 511.0**n)}

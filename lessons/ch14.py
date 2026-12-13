@@ -259,7 +259,7 @@ ax2.set(
     ylim=(0.0, 56.0),
 )
 ax2.legend(loc="upper left", fontsize=6.7)
-panel_label(ax2, "(b)", "Steady Trouton ratio vs. Wi")
+panel_label(ax2, "(b)", r"Steady Trouton ratio vs. $Wi$")
 
 show_figure(fig, "ch14_constitutive_extension")
 
@@ -370,7 +370,7 @@ ax2.semilogy(
 )
 ax2.set(
     xlabel="Time $t$ (ms)",
-    ylabel=r"Apparent $\eta_{E,\mathrm{app}}$ (Pa$\cdot$s)",
+    ylabel=r"Apparent $\eta_{E,\mathrm{app}}$ ($\mathrm{Pa\cdot s}$)",
     xlim=(0.0, 170.0),
     ylim=(1.0, 4.0e3),
 )
@@ -418,18 +418,21 @@ Unlike imposed-rate instruments (FiSER or SER drums) where a motor sets $\dot\va
 <summary><b>Self-Check Question 1:</b> Why can a steady shear flow curve fail to distinguish linear LLDPE from long-chain-branched LDPE even when the two melts behave oppositely during tubular film blowing?</summary>
 
 In simple shear, fluid vorticity equals the strain-rate magnitude and continuously tumbles macromolecules away from the $45^{\circ}$ principal stretching axis, causing both linear and branched melts to shear-thin smoothly across extruder shear rates. Tubular film blowing imposes irrotational biaxial/planar extension; without vorticity, backbone segments trapped between LDPE branch points generate steep transient extensional strain hardening that heals local thin spots in the bubble, whereas linear LLDPE lacks strong hardening and suffers draw-resonance gauge waves or bubble rupture.
+
 </details>
 
 <details>
 <summary><b>Self-Check Question 2:</b> An operator analyzes a cylindrical viscoelastic CaBER filament using default instrument software set to the Papageorgiou Newtonian factor $X = 0.7127$. Does this error corrupt $\lambda_E$, $\eta_{E,\mathrm{app}}(t)$, or both?</summary>
 
 It corrupts **only** $\eta_{E,\mathrm{app}}(t)$, underestimating every point by $(2 \times 1.0 - 1) / (2 \times 0.7127 - 1) = 1 / 0.4254 = 2.3507\times$. The relaxation time $\lambda_E$ comes directly from the logarithmic diameter slope $d\ln D / dt = -1 / (3\lambda_E)$ in Eq. (14.7), which is independent of both $\sigma$ and $X$.
+
 </details>
 
 <details>
 <summary><b>Self-Check Question 3:</b> A polymer coating solution has $\eta_0 = 0.050\ \mathrm{Pa\cdot s}$, $\sigma = 0.060\ \mathrm{N\cdot m^{-1}}$, and CaBER relaxation time $\lambda_E = 25.0\ \mathrm{ms}$. When its cylindrical thread thins through $D(t^{\ast}) = 45\ \mu\mathrm{m}$, what are $\dot\varepsilon$, $\eta_{E,\mathrm{app}}(t^{\ast})$, and the apparent Trouton ratio $\eta_{E,\mathrm{app}}(t^{\ast}) / \eta_0$?</summary>
 
 Inside the cylindrical elasto-capillary regime [with $X = 1.0$], $\dot\varepsilon = 2 / (3\lambda_E) = 2 / (3 \times 0.025\ \mathrm{s}) = 26.67\ \mathrm{s^{-1}}$ [giving $Wi_{\mathrm{EC}} = 2/3$]. Equation (14.7) gives $\eta_{E,\mathrm{app}}(t^{\ast}) = 3\lambda_E\sigma / D(t^{\ast}) = (3 \times 0.025 \times 0.060) / (4.5 \times 10^{-5}) = 100.0\ \mathrm{Pa\cdot s}$, yielding an apparent Trouton ratio of $100.0 / 0.050 = 2000$—nearly three orders of magnitude above the Newtonian baseline $Tr = 3$.
+
 </details>
 """
     ),

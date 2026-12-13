@@ -10,10 +10,11 @@ from __future__ import annotations
 import numpy as np
 from scipy import optimize
 
-from ._common import as_1d
+from ._common import as_1d, check_finite
 
 
 def _check_phi(phi, upper: float = 1.0) -> np.ndarray:
+    check_finite(phi=phi, upper=upper)
     p = np.asarray(phi, float)
     if np.any(p < 0) or np.any(p >= upper):
         raise ValueError(f"Volume fraction phi must satisfy 0 <= phi < {upper}.")
@@ -37,6 +38,7 @@ def batchelor(phi):
 
 def krieger_dougherty(phi, phi_max: float, intrinsic: float = 2.5):
     """Krieger-Dougherty (1959): ``eta_r = (1 - phi / phi_max)^(-[eta] * phi_max)``."""
+    check_finite(phi_max=phi_max, intrinsic=intrinsic)
     if not (0.0 < phi_max <= 1.0) or intrinsic <= 0:
         raise ValueError("Require 0 < phi_max <= 1 and intrinsic > 0.")
     p = _check_phi(phi, phi_max)
@@ -46,6 +48,7 @@ def krieger_dougherty(phi, phi_max: float, intrinsic: float = 2.5):
 
 def quemada(phi, phi_max: float):
     """Maron-Pierce (1956) / Quemada (1977): ``eta_r = (1 - phi / phi_max)^(-2)``."""
+    check_finite(phi_max=phi_max)
     if not (0.0 < phi_max <= 1.0):
         raise ValueError("Require 0 < phi_max <= 1.")
     p = _check_phi(phi, phi_max)
@@ -64,6 +67,12 @@ def farris_bimodal(
     ``phi_total`` when fine particles occupy fraction ``fine_fraction`` of total solids (with size ratio
     ``d_coarse / d_fine >= ~7-10`` so fine particles + liquid act as an effective continuum around coarse spheres):
     ``phi_f_eff = phi_fine / (1 - phi_coarse)``, ``eta_r = eta_r_fine(phi_f_eff) * eta_r_coarse(phi_coarse)``."""
+    check_finite(
+        fine_fraction=fine_fraction,
+        phi_max_fine=phi_max_fine,
+        phi_max_coarse=phi_max_coarse,
+        intrinsic=intrinsic,
+    )
     if not (0.0 <= fine_fraction <= 1.0):
         raise ValueError("fine_fraction must lie in [0, 1].")
     pt = _check_phi(phi_total, 1.0)
@@ -86,6 +95,7 @@ def fit_krieger_dougherty(phi, eta_r, fix_intrinsic: float | None = 2.5) -> dict
     if p.size != e.size or np.any(p <= 0) or np.any(p >= 1.0) or np.any(e < 1.0):
         raise ValueError("Require matching lengths with 0 < phi < 1 and eta_r >= 1.")
     if fix_intrinsic is not None:
+        check_finite(fix_intrinsic=fix_intrinsic)
         if fix_intrinsic <= 0:
             raise ValueError("fix_intrinsic must be positive.")
         f = lambda x: np.log((1 - p / x[0]) ** (-fix_intrinsic * x[0])) - np.log(e)  # noqa: E731

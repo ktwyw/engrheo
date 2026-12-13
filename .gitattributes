@@ -1,2 +1,14 @@
-# Auto detect text files and perform LF normalization
+# Normalize text files to LF across Windows, Linux, and macOS
 * text=auto
+
+*.py    text eol=lf
+*.md    text eol=lf
+*.yml   text eol=lf
+*.yaml  text eol=lf
+*.toml  text eol=lf
+*.cff   text eol=lf
+*.csv   text eol=lf
+*.ipynb text eol=lf
+
+*.png   binary
+*.gif   binary
