@@ -1,5 +1,5 @@
-# Bread dough (wheat flour, water, salt), 25 degC, parallel plates. Creep at a constant stress of 50 Pa
-# for 120 s, then recovery at zero stress. Columns: time (s), shear stress (Pa), shear strain (-).
+# [SYNTHETIC TEACHING DATASET] Modeled after wheat bread dough at 25 degC (Burgers 4-element liquid + 1e-4 strain noise): 50 Pa creep for 120 s,
+# then zero-stress recovery to 300 s. Columns: time (s), shear stress (Pa), shear strain (-).
 time_s,shear_stress_Pa,strain
 0.0,50.0,0.009944
 1.0,50.0,0.011189

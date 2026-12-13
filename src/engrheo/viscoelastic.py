@@ -1,10 +1,10 @@
 """Linear viscoelasticity: mechanical models, discrete relaxation spectra, Boltzmann superposition,
-interconversion between relaxation and creep, and spectrum fitting.
+interconversion between relaxation and creep, and regularized NNLS spectrum fitting.
 
-A discrete (generalised Maxwell) spectrum is a set of moduli g_i (Pa) and relaxation times tau_i (s),
-plus an optional equilibrium modulus Ge (Pa) for solids:
-    G(t) = Ge + sum g_i exp(-t / tau_i)
-    G'(w) = Ge + sum g_i (w tau_i)^2 / (1 + (w tau_i)^2),   G''(w) = sum g_i w tau_i / (1 + (w tau_i)^2)
+A discrete (generalised Maxwell / Prony) spectrum is a set of moduli ``g_i >= 0`` (Pa) and relaxation times
+``tau_i > 0`` (s), plus an optional equilibrium modulus ``Ge >= 0`` (Pa) for viscoelastic solids:
+    ``G(t) = Ge + sum_i g_i exp(-t / tau_i)``
+    ``G'(w) = Ge + sum_i g_i (w tau_i)^2 / (1 + (w tau_i)^2)``,  ``G''(w) = sum_i g_i w tau_i / (1 + (w tau_i)^2)``
 
 >>> import numpy as np
 >>> from engrheo import viscoelastic as ve
@@ -26,128 +26,172 @@ from ._common import as_1d
 # ------------------------------------------------------------------ discrete spectra
 def _spectrum(g, tau):
     g, tau = np.atleast_1d(np.asarray(g, float)), np.atleast_1d(np.asarray(tau, float))
-    if g.shape != tau.shape:
-        raise ValueError("g and tau must have the same length.")
+    if g.shape != tau.shape or g.ndim != 1 or g.size == 0:
+        raise ValueError("g and tau must be non-empty 1-D arrays of the same length.")
+    if not (np.all(np.isfinite(g)) and np.all(np.isfinite(tau))):
+        raise ValueError("g and tau must be finite.")
+    if np.any(g < 0):
+        raise ValueError("Relaxation moduli g_i must be non-negative (thermodynamic passivity).")
     if np.any(tau <= 0):
         raise ValueError("Relaxation times must be positive.")
     return g, tau
 
 
 def relaxation_modulus(g, tau, t, Ge: float = 0.0):
-    """G(t) = Ge + sum g_i exp(-t/tau_i)."""
+    """``G(t) = Ge + sum_i g_i exp(-t / tau_i)`` for ``t >= 0``."""
+    if Ge < 0:
+        raise ValueError("Equilibrium modulus Ge must be non-negative.")
     g, tau = _spectrum(g, tau)
-    t = np.asarray(t, float)
-    return Ge + np.sum(g * np.exp(-t[..., None] / tau), axis=-1)
+    t_arr = np.asarray(t, float)
+    if np.any(t_arr < 0):
+        raise ValueError("Time t for relaxation_modulus must be non-negative.")
+    out = Ge + np.sum(g * np.exp(-t_arr[..., None] / tau), axis=-1)
+    return float(out) if np.ndim(t) == 0 else out
 
 
 def moduli(g, tau, omega, Ge: float = 0.0):
-    """Storage and loss moduli (G', G'') of a discrete spectrum at angular frequency omega (rad/s)."""
+    """Storage and loss moduli ``(G', G'')`` of a discrete spectrum at angular frequency ``omega`` (rad/s)."""
+    if Ge < 0:
+        raise ValueError("Equilibrium modulus Ge must be non-negative.")
     g, tau = _spectrum(g, tau)
-    wt = np.asarray(omega, float)[..., None] * tau
-    return Ge + np.sum(g * wt**2 / (1 + wt**2), axis=-1), np.sum(g * wt / (1 + wt**2), axis=-1)
+    w_arr = np.asarray(omega, float)
+    if np.any(w_arr < 0):
+        raise ValueError("Angular frequency omega must be non-negative.")
+    wt = w_arr[..., None] * tau
+    gp = Ge + np.sum(g * wt**2 / (1 + wt**2), axis=-1)
+    gpp = np.sum(g * wt / (1 + wt**2), axis=-1)
+    if np.ndim(omega) == 0:
+        return float(gp), float(gpp)
+    return gp, gpp
 
 
-def zero_shear_viscosity(g, tau) -> float:
-    """eta0 = sum g_i tau_i (liquids)."""
+def zero_shear_viscosity(g, tau, Ge: float = 0.0) -> float:
+    """``eta0 = sum_i g_i tau_i`` for viscoelastic liquids (``Ge == 0``); ``inf`` for solids (``Ge > 0``)."""
+    if Ge < 0:
+        raise ValueError("Equilibrium modulus Ge must be non-negative.")
     g, tau = _spectrum(g, tau)
+    if Ge > 0:
+        return float(np.inf)
     return float(np.sum(g * tau))
 
 
-def steady_state_compliance(g, tau) -> float:
-    """Je0 = sum g_i tau_i^2 / (sum g_i tau_i)^2 - the recoverable (elastic) part of creep at long times."""
+def steady_state_compliance(g, tau, Ge: float = 0.0) -> float:
+    """Recoverable compliance ``Je0 = sum_i g_i tau_i^2 / (sum_i g_i tau_i)^2`` for liquids (``Ge == 0``),
+    or equilibrium solid compliance ``1 / Ge`` when ``Ge > 0``."""
+    if Ge < 0:
+        raise ValueError("Equilibrium modulus Ge must be non-negative.")
     g, tau = _spectrum(g, tau)
-    return float(np.sum(g * tau**2) / np.sum(g * tau) ** 2)
+    if Ge > 0:
+        return float(1.0 / Ge)
+    eta0 = float(np.sum(g * tau))
+    if eta0 <= 0:
+        raise ValueError("Require at least one positive mode g_i > 0 to compute steady_state_compliance.")
+    return float(np.sum(g * (tau**2)) / (eta0**2))
 
 
 # ------------------------------------------------------------------ mechanical models
 def maxwell(G: float, eta: float) -> dict:
-    """Spring G in series with dashpot eta (a viscoelastic liquid). Relaxation time tau = eta/G.
-    Returns closed-form functions: relaxation G(t), creep J(t) = 1/G + t/eta, and moduli(omega)."""
+    """Spring ``G`` in series with dashpot ``eta`` (a viscoelastic liquid). Relaxation time ``tau = eta / G``."""
+    if G <= 0 or eta <= 0:
+        raise ValueError("Require positive G and eta.")
     tau = eta / G
-    return {"tau": tau,
-            "relaxation": lambda t: G * np.exp(-np.asarray(t, float) / tau),
-            "creep": lambda t: 1 / G + np.asarray(t, float) / eta,
-            "moduli": lambda w: moduli([G], [tau], w)}
+    return {
+        "tau": tau,
+        "relaxation": lambda t: G * np.exp(-np.asarray(t, float) / tau),
+        "creep": lambda t: 1 / G + np.asarray(t, float) / eta,
+        "moduli": lambda w: moduli([G], [tau], w),
+    }
 
 
 def kelvin_voigt(G: float, eta: float) -> dict:
-    """Spring G parallel to dashpot eta (a viscoelastic solid): creep J(t) = (1 - exp(-t G/eta))/G,
-    G' = G, G'' = eta omega (it cannot relax a step strain)."""
-    return {"tau": eta / G,
-            "creep": lambda t: (1 - np.exp(-np.asarray(t, float) * G / eta)) / G,
-            "moduli": lambda w: (G * np.ones_like(np.asarray(w, float)), eta * np.asarray(w, float))}
+    """Spring ``G`` parallel to dashpot ``eta`` (a viscoelastic solid): creep ``J(t) = (1 - exp(-t G/eta)) / G``."""
+    if G <= 0 or eta <= 0:
+        raise ValueError("Require positive G and eta.")
+    return {
+        "tau": eta / G,
+        "creep": lambda t: (1 - np.exp(-np.asarray(t, float) * G / eta)) / G,
+        "moduli": lambda w: (G * np.ones_like(np.asarray(w, float)), eta * np.asarray(w, float)),
+    }
 
 
 def standard_linear_solid(Ge: float, G1: float, tau1: float) -> dict:
-    """Zener model: equilibrium spring Ge parallel to a Maxwell element (G1, tau1). Relaxes from Ge + G1 to Ge;
-    creep J(t) = 1/Ge - G1/(Ge (Ge + G1)) exp(-t/tau_c) with retardation time tau_c = tau1 (Ge + G1)/Ge."""
+    """Zener model: equilibrium spring ``Ge`` parallel to a Maxwell arm ``(G1, tau1)``.
+    Retardation time ``tau_c = tau1 * (Ge + G1) / Ge``."""
+    if Ge <= 0 or G1 <= 0 or tau1 <= 0:
+        raise ValueError("Require positive Ge, G1, and tau1.")
     tau_c = tau1 * (Ge + G1) / Ge
-    return {"tau": tau1, "tau_retardation": tau_c,
-            "relaxation": lambda t: relaxation_modulus([G1], [tau1], t, Ge),
-            "creep": lambda t: 1 / Ge - G1 / (Ge * (Ge + G1)) * np.exp(-np.asarray(t, float) / tau_c),
-            "moduli": lambda w: moduli([G1], [tau1], w, Ge)}
+    return {
+        "tau": tau1,
+        "tau_retardation": tau_c,
+        "relaxation": lambda t: relaxation_modulus([G1], [tau1], t, Ge),
+        "creep": lambda t: 1 / Ge - G1 / (Ge * (Ge + G1)) * np.exp(-np.asarray(t, float) / tau_c),
+        "moduli": lambda w: moduli([G1], [tau1], w, Ge),
+    }
 
 
 def burgers_creep(t, G1: float, eta1: float, G2: float, eta2: float):
-    """Burgers model (Maxwell in series with Kelvin-Voigt), the classic creep model of doughs, asphalt and
-    polymers: J(t) = 1/G1 + t/eta1 + (1 - exp(-t G2/eta2))/G2."""
-    t = np.asarray(t, float)
-    return 1 / G1 + t / eta1 + (1 - np.exp(-t * G2 / eta2)) / G2
+    """Burgers 4-parameter liquid (Maxwell in series with Kelvin-Voigt):
+    ``J(t) = 1/G1 + t/eta1 + (1 - exp(-t G2 / eta2)) / G2``."""
+    if G1 <= 0 or eta1 <= 0 or G2 <= 0 or eta2 <= 0:
+        raise ValueError("Require positive G1, eta1, G2, and eta2.")
+    t_arr = np.asarray(t, float)
+    if np.any(t_arr < 0):
+        raise ValueError("Time t must be non-negative.")
+    out = 1 / G1 + t_arr / eta1 + (1 - np.exp(-t_arr * G2 / eta2)) / G2
+    return float(out) if np.ndim(t) == 0 else out
 
 
 # ------------------------------------------------------------------ superposition and interconversion
 def boltzmann_stress(G_of_t, t, strain):
-    """Stress from an arbitrary strain history by Boltzmann superposition,
-    sigma(t_k) = sum over steps of G(t_k - t_j) * (strain increment at t_j), with the increments of the given
-    (sampled) strain history taken at mid-intervals. ``G_of_t`` is a function; ``t`` must start at the
-    moment the strain starts to change (strain[0] is applied as an initial step)."""
+    """Stress from an arbitrary sampled strain history by Boltzmann superposition,
+    ``sigma(t_k) = sum_j G(t_k - t_j) * delta_strain_j`` with increments placed at mid-intervals."""
     t, e = as_1d(t, "t", 2), as_1d(strain, "strain", 2)
-    if np.any(np.diff(t) <= 0):
-        raise ValueError("t must be increasing.")
+    if t.size != e.size or np.any(np.diff(t) <= 0):
+        raise ValueError("t must be strictly increasing and match the length of strain.")
     de = np.r_[e[0], np.diff(e)]
-    tm = np.r_[t[0], 0.5 * (t[1:] + t[:-1])]                 # increments act at mid-interval
+    tm = np.r_[t[0], 0.5 * (t[1:] + t[:-1])]
     out = np.empty_like(t)
     for k in range(t.size):
-        out[k] = np.sum(G_of_t(np.maximum(t[k] - tm[: k + 1], 0.0)) * de[: k + 1])
+        out[k] = np.sum(np.asarray(G_of_t(np.maximum(t[k] - tm[: k + 1], 0.0)), float) * de[: k + 1])
     return out
 
 
 def _cumulative_integral(G_of_t, x_max: float, x_min: float):
-    """I(x) = integral_0^x G(u) du for a generic relaxation function, tabulated on a fine log grid."""
+    """Tabulate ``I(x) = integral_0^x G(u) du`` on a fine logarithmic grid."""
     u = np.r_[0.0, np.logspace(np.log10(x_min) - 2, np.log10(x_max), 20001)]
-    Gu = G_of_t(u)
+    Gu = np.asarray(G_of_t(u), float)
     cum = np.r_[0.0, np.cumsum(0.5 * (Gu[1:] + Gu[:-1]) * np.diff(u))]
     return lambda x: np.interp(x, u, cum)
 
 
 def creep_from_relaxation(G_of_t, t, G_integral=None):
-    """Creep compliance J(t) from the relaxation modulus by solving the interconversion equation
-    J(0) G(t) + integral_0^t G(t - s) J'(s) ds = 1 (response to a unit step stress) on the time grid t (t[0] = 0).
-
-    Product integration: J is linear within each interval, so each interval contributes its increment of J
-    times the *exact mean* of G over the interval, obtained from the cumulative integral
-    I(x) = integral_0^x G(u) du. Give ``G_integral`` (a function I(x)) when it is known in closed form - see
-    ``creep_from_spectrum`` - otherwise it is computed numerically. Resolving the mean exactly matters for
-    real spectra, whose fast modes make G spike at short times."""
+    """Creep compliance ``J(t)`` from relaxation modulus ``G(t)`` by Volterra product integration of
+    ``J(0) G(t) + integral_0^t G(t - s) J'(s) ds = 1`` on time grid ``t`` (``t[0] == 0``)."""
     t = as_1d(t, "t", 2)
     if t[0] != 0 or np.any(np.diff(t) <= 0):
-        raise ValueError("t must start at 0 and increase.")
-    cum = G_integral if G_integral is not None else _cumulative_integral(G_of_t, t[-1], np.min(np.diff(t)))
+        raise ValueError("t must start at 0 and strictly increase.")
+    g0 = float(G_of_t(0.0))
+    if g0 <= 0 or not np.isfinite(g0):
+        raise ValueError("Instantaneous modulus G(0) must be finite and positive.")
+    dt_min = float(np.min(np.diff(t)))
+    cum = G_integral if G_integral is not None else _cumulative_integral(G_of_t, float(t[-1]), dt_min)
     J = np.empty_like(t)
-    J[0] = 1.0 / G_of_t(0.0)
+    J[0] = 1.0 / g0
     for k in range(1, t.size):
         a, b = t[:k], t[1 : k + 1]
-        Gbar = (cum(t[k] - a) - cum(t[k] - b)) / (b - a)           # exact mean of G(t_k - s) over each interval
-        acc = J[0] * G_of_t(t[k]) + np.sum(Gbar[:-1] * np.diff(J[:k]))
+        Gbar = (cum(t[k] - a) - cum(t[k] - b)) / (b - a)
+        acc = J[0] * float(G_of_t(t[k])) + float(np.sum(Gbar[:-1] * np.diff(J[:k])))
         J[k] = J[k - 1] + (1.0 - acc) / Gbar[-1]
     return J
 
 
 def creep_from_spectrum(g, tau, t, Ge: float = 0.0):
-    """Creep compliance of a discrete relaxation spectrum (uses the exact integral of G)."""
+    """Creep compliance of a discrete relaxation spectrum (using exact analytical ``integral_0^x G(u) du``)."""
+    if Ge < 0:
+        raise ValueError("Equilibrium modulus Ge must be non-negative.")
     g, tau = _spectrum(g, tau)
 
-    def integral(x):                  # exact integral of G from 0 to x
+    def integral(x):
         x = np.asarray(x, float)
         return Ge * x + np.sum(g * tau * (1 - np.exp(-x[..., None] / tau)), axis=-1)
 
@@ -171,42 +215,74 @@ class SpectrumFit:
 
     @property
     def eta0(self) -> float:
-        return zero_shear_viscosity(self.g, self.tau)
+        return zero_shear_viscosity(self.g, self.tau, self.Ge)
+
+    @property
+    def Je0(self) -> float:
+        return steady_state_compliance(self.g, self.tau, self.Ge)
 
 
-def fit_spectrum(omega, Gp, Gpp, n_modes: int | None = None, tau=None, regularization: float = 0.0,
-                 solid: bool = False) -> SpectrumFit:
-    """Fit a discrete relaxation spectrum to G'(omega), G''(omega) data.
+def _log_curvature_matrix(tau: np.ndarray) -> np.ndarray:
+    """Second-derivative operator with respect to ``ln(tau)``, scaled by median spacing squared so
+    uniformly log-spaced grids reproduce standard discrete second differences."""
+    lt = np.log(tau)
+    d = np.diff(lt)
+    if np.any(d <= 0):
+        raise ValueError("Relaxation times tau must be strictly increasing.")
+    n = tau.size
+    D = np.zeros((n - 2, n), dtype=float)
+    h_med2 = float(np.median(d) ** 2)
+    for i in range(n - 2):
+        h0, h1 = d[i], d[i + 1]
+        hm = 0.5 * (h0 + h1)
+        D[i, i] = h_med2 / (h0 * hm)
+        D[i, i + 1] = -h_med2 * (1.0 / h0 + 1.0 / h1) / hm
+        D[i, i + 2] = h_med2 / (h1 * hm)
+    return D
 
-    Relaxation times are fixed on a log grid spanning the data (``n_modes``, default 5 per decade of
-    frequency, one decade beyond each end) or given as ``tau``; the moduli g_i >= 0 then follow from a linear
-    non-negative least-squares problem on relative residuals. ``regularization`` > 0 adds Tikhonov
-    smoothing of ln-spaced neighbouring g_i - the spectrum is an ill-posed inverse problem, and without it
-    many very different spectra fit the same data equally well. ``solid=True`` adds an equilibrium modulus."""
+
+def fit_spectrum(
+    omega,
+    Gp,
+    Gpp,
+    n_modes: int | None = None,
+    tau=None,
+    regularization: float = 0.0,
+    solid: bool = False,
+) -> SpectrumFit:
+    """Fit a passive discrete relaxation spectrum ``g_i >= 0`` (and ``Ge >= 0`` when ``solid=True``) to
+    ``G'(omega), G''(omega)`` data by relative-residual non-negative least squares with optional
+    Tikhonov ``d^2 g / d(ln tau)^2`` smoothing."""
+    if regularization < 0:
+        raise ValueError("regularization must be non-negative.")
     w, gp, gpp = as_1d(omega, "omega", 3), as_1d(Gp, "Gp", 3), as_1d(Gpp, "Gpp", 3)
     if not (w.size == gp.size == gpp.size):
         raise ValueError("omega, Gp and Gpp must have the same length.")
+    if np.any(w <= 0) or np.any(gp <= 0) or np.any(gpp <= 0):
+        raise ValueError("omega, Gp, and Gpp must all be positive.")
     if tau is None:
-        lo, hi = np.log10(1 / w.max()) - 1, np.log10(1 / w.min()) + 1
-        n_modes = n_modes or int(np.ceil(5 * (hi - lo)))
-        tau = np.logspace(lo, hi, n_modes)
-    tau = np.asarray(tau, float)
-    # unknowns y_i = g_i / G_ref (dimensionless, order one); rows are relative residuals of G' and G''
+        lo, hi = np.log10(1.0 / w.max()) - 1.0, np.log10(1.0 / w.min()) + 1.0
+        n_modes = n_modes or int(np.ceil(5.0 * (hi - lo)))
+        tau_arr = np.logspace(lo, hi, n_modes)
+    else:
+        tau_arr = np.sort(as_1d(tau, "tau", 1))
+        if np.any(tau_arr <= 0):
+            raise ValueError("Relaxation times tau must be positive.")
+
     G_ref = float(np.median(np.hypot(gp, gpp)))
-    wt = w[:, None] * tau
+    wt = w[:, None] * tau_arr
     A = G_ref * np.vstack([wt**2 / (1 + wt**2) / gp[:, None], wt / (1 + wt**2) / gpp[:, None]])
     b = np.ones(2 * w.size)
     if solid:
         A = np.hstack([A, G_ref * np.r_[1 / gp, np.zeros(w.size)][:, None]])
-    if regularization > 0 and tau.size > 2:
-        # Tikhonov: penalise the curvature of the (dimensionless) spectrum over the log-spaced times
-        D = np.diff(np.eye(tau.size), 2, axis=0) * regularization * np.sqrt(2 * w.size)
+    if regularization > 0 and tau_arr.size > 2:
+        D = _log_curvature_matrix(tau_arr) * regularization * np.sqrt(2 * w.size)
         if solid:
             D = np.hstack([D, np.zeros((D.shape[0], 1))])
         A, b = np.vstack([A, D]), np.r_[b, np.zeros(D.shape[0])]
     y, _ = optimize.nnls(A, b, maxiter=100 * A.shape[1])
     x = y * G_ref
     g, Ge = (x[:-1], float(x[-1])) if solid else (x, 0.0)
-    fp, fpp = moduli(g, tau, w, Ge)
+    fp, fpp = moduli(g, tau_arr, w, Ge)
     rel = np.r_[fp / gp - 1, fpp / gpp - 1]
-    return SpectrumFit(g, tau, Ge, float(np.sqrt(np.mean(rel**2))), float(regularization))
+    return SpectrumFit(g, tau_arr, Ge, float(np.sqrt(np.mean(rel**2))), float(regularization))

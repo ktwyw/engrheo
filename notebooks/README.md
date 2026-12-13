@@ -1,42 +1,36 @@
-# Course notebooks
+# Course Notebooks (`notebooks/`)
 
-Eighteen executed notebooks built around engineering problems from polymers, food, drilling fluids, cosmetics
-and construction materials. Every notebook states its learning objectives, prerequisites and study time,
-explains a key algorithm in plain Python ("Inside the algorithm", checked against the library), and ends with
-exercises including an "Implement it yourself" task. Worked solutions are in [`../solutions`](../solutions).
+Eighteen executed *Learning by Computing* chapters organized into four industrial parts, designed for formulation scientists, QA/QC rheometry specialists, and process engineers across polymers, food and consumer products, coatings, cosmetics, oilfield drilling fluids, cement, concrete, and dense slurries.
 
-| # | Notebook | Time | Before you start | Solutions |
-|---|---|---|---|---|
-| [00](00_python_for_rheology_data.ipynb) | Python for rheology data | 45 min | basic Python (variables, lists, functions); no rheology needed | [solutions](../solutions/00_solutions.ipynb) |
-| [01](01_what_rheology_measures.ipynb) | What rheology measures | 45 min | notebook 00; basic mechanics (force, stress) | [solutions](../solutions/01_solutions.ipynb) |
-| [02](02_rheometers_and_pitfalls.ipynb) | Rheometers and their pitfalls | 75 min | notebooks 00-01 | [solutions](../solutions/02_solutions.ipynb) |
-| [03](03_shear_thinning_fluids.ipynb) | Shear-thinning fluids | 60 min | notebooks 00-01 | [solutions](../solutions/03_solutions.ipynb) |
-| [04](04_yield_stress_fluids.ipynb) | Yield-stress fluids | 60-75 min | notebooks 02-03 | [solutions](../solutions/04_solutions.ipynb) |
-| [05](05_temperature_and_tts.ipynb) | Temperature dependence and time-temperature superposition | 60 min | notebooks 00 and 03; logarithms | [solutions](../solutions/05_solutions.ipynb) |
-| [06](06_thixotropy.ipynb) | Thixotropy | 60 min | notebooks 03-04 and 15; exponential functions | [solutions](../solutions/06_solutions.ipynb) |
-| [07](07_linear_viscoelasticity.ipynb) | Linear viscoelasticity | 60-75 min | notebooks 01 and 03; exponential functions | [solutions](../solutions/07_solutions.ipynb) |
-| [08](08_oscillatory_rheology.ipynb) | Oscillatory rheology | 75 min | notebooks 05 and 07 | [solutions](../solutions/08_solutions.ipynb) |
-| [09](09_relaxation_spectra.ipynb) | Relaxation spectra | 60-75 min | notebooks 05, 07 and 08; least squares | [solutions](../solutions/09_solutions.ipynb) |
-| [10](10_nonlinear_viscoelasticity.ipynb) | Nonlinear viscoelasticity | 75 min | notebooks 07-09; ordinary differential equations | [solutions](../solutions/10_solutions.ipynb) |
-| [11](11_laos.ipynb) | Large-amplitude oscillatory shear (LAOS) | 60 min | notebooks 08 and 10; Fourier series | [solutions](../solutions/11_solutions.ipynb) |
-| [12](12_polymer_melts.ipynb) | Polymer melts and solutions | 60 min | notebooks 03, 05 and 08 | [solutions](../solutions/12_solutions.ipynb) |
-| [13](13_suspensions_and_emulsions.ipynb) | Suspensions and emulsions | 45-60 min | notebooks 03-04 | [solutions](../solutions/13_solutions.ipynb) |
-| [14](14_extensional_rheology.ipynb) | Extensional rheology | 60 min | notebooks 10 and 07 | [solutions](../solutions/14_solutions.ipynb) |
-| [15](15_pipe_flow_of_non_newtonian_fluids.ipynb) | Pipe flow of non-Newtonian fluids | 60-75 min | notebooks 03-04; basic fluid mechanics (Hagen-Poiseuille, friction factors) | [solutions](../solutions/15_solutions.ipynb) |
-| [16](16_mixing_and_processing.ipynb) | Mixing and processing | 60 min | notebooks 03, 10 and 15 | [solutions](../solutions/16_solutions.ipynb) |
-| [17](17_rheometer_file_to_report.ipynb) | From a messy rheometer file to a report | 75-90 min | notebooks 00, 02-04, 06 and 08 | [solutions](../solutions/17_solutions.ipynb) |
+Every chapter follows the 6-part *Learning by Computing* architecture (Learning Objectives, Physical Principles & Governing Equations, *Inside the Algorithm* with Numerical & Experimental Watch-Outs, Analysis & Visualization with quantitative `assert` checks and *How to Read Figure* guides, Conceptual Self-Check Q&A cards, and three graded `Verify` / `Diagnose` / `Extend` exercises paired 1-to-1 with [`../solutions/`](../solutions/)).
 
-**Learning paths.** Undergraduate core: 00-04, 07, 08, 15. Graduate: all, with emphasis on 05 and 09-14.
-Industry - polymers: 03, 05, 08, 09, 10, 12, 16; food and consumer products: 03, 04, 06, 08, 11, 13, 17; oil and
-gas: 03, 04, 06, 15; construction materials and slurries: 04, 06, 13, 15.
+| Ch. | Notebook | Part | Time | Prerequisites | Worked Solutions |
+|:--:|:--|:--|:--:|:--|:--:|
+| [00](00_python_for_rheology_data.ipynb) | Python for Rheology Data and Unit Discipline | Part I | 45–60 min | Basic Python | [Solutions](../solutions/00_solutions.ipynb) |
+| [01](01_what_rheology_measures.ipynb) | What Rheology Measures: Process Rates, $\mathrm{De}$, and $\mathrm{Wi}$ | Part I | 45–60 min | Ch. 00; basic mechanics | [Solutions](../solutions/01_solutions.ipynb) |
+| [02](02_rheometers_and_pitfalls.ipynb) | Rheometers, Measurable Windows, and Experimental Artifacts | Part I | 75 min | Chs. 00–01 | [Solutions](../solutions/02_solutions.ipynb) |
+| [03](03_shear_thinning_fluids.ipynb) | Shear-Thinning Fluids: Constitutive Fitting, Log Residuals, and AIC | Part I | 60 min | Chs. 00–02 | [Solutions](../solutions/03_solutions.ipynb) |
+| [04](04_yield_stress_fluids.ipynb) | Yield-Stress Fluids: Field Formulas vs. Viscoplastic Protocols | Part I | 60–75 min | Chs. 02–03 | [Solutions](../solutions/04_solutions.ipynb) |
+| [05](05_temperature_and_tts.ipynb) | Temperature Dependence and Time–Temperature Superposition | Part II | 60 min | Chs. 00, 03 | [Solutions](../solutions/05_solutions.ipynb) |
+| [06](06_thixotropy.ipynb) | Thixotropy: Hysteresis Artifacts, Rest-Probe Step Tests, and Gel Strength | Part II | 60–75 min | Chs. 03–04 | [Solutions](../solutions/06_solutions.ipynb) |
+| [07](07_linear_viscoelasticity.ipynb) | Linear Viscoelasticity: Creep–Recovery Design and Interconversion | Part II | 60–75 min | Chs. 01, 03 | [Solutions](../solutions/07_solutions.ipynb) |
+| [08](08_oscillatory_rheology.ipynb) | Oscillatory Rheology (SAOS): LVE Limits, Gelation, and Cox–Merz | Part II | 75 min | Chs. 05, 07 | [Solutions](../solutions/08_solutions.ipynb) |
+| [09](09_relaxation_spectra.ipynb) | Discrete Relaxation Spectra: Ill-Posed Inversion and Robust Moments | Part II | 60–75 min | Chs. 05, 07–08 | [Solutions](../solutions/09_solutions.ipynb) |
+| [10](10_nonlinear_viscoelasticity.ipynb) | Nonlinear Viscoelasticity: Start-Up Overshoot, Normal Stresses, and Giesekus/PTT | Part III | 75 min | Chs. 07–09 | [Solutions](../solutions/10_solutions.ipynb) |
+| [11](11_laos.ipynb) | Large-Amplitude Oscillatory Shear (LAOS): Lissajous Loops and Chebyshev Measures | Part III | 60–75 min | Chs. 08, 10 | [Solutions](../solutions/11_solutions.ipynb) |
+| [12](12_polymer_melts.ipynb) | Polymer Melts and Solutions: Molar-Mass Scaling and Melt Flow Index Limits | Part III | 60 min | Chs. 03, 05, 08 | [Solutions](../solutions/12_solutions.ipynb) |
+| [13](13_suspensions_and_emulsions.ipynb) | Suspensions and Emulsions: Maximum Packing, Farris Design, and Shear Thickening | Part III | 60 min | Chs. 03–04 | [Solutions](../solutions/13_solutions.ipynb) |
+| [14](14_extensional_rheology.ipynb) | Extensional Rheology: Trouton Ratio, Strain Hardening, and CaBER Thinning | Part III | 60–75 min | Chs. 07, 10 | [Solutions](../solutions/14_solutions.ipynb) |
+| [15](15_pipe_flow_of_non_newtonian_fluids.ipynb) | Pipe Flow of Non-Newtonian Fluids: Plug Profiles, Turbulence, and Restart | Part IV | 60–75 min | Chs. 03–04 | [Solutions](../solutions/15_solutions.ipynb) |
+| [16](16_mixing_and_processing.ipynb) | Mixing and Polymer Processing: Metzner–Otto Power, Yield Caverns, Slit Dies, and Swell | Part IV | 60–75 min | Chs. 03–04, 10, 15 | [Solutions](../solutions/16_solutions.ipynb) |
+| [17](17_rheometer_file_to_report.ipynb) | Capstone — From a Raw Multi-Test Rheometer Export to an Auditable Engineering Report | Part IV | 75–90 min | Chs. 00, 02–04, 06, 08 | [Solutions](../solutions/17_solutions.ipynb) |
 
-## Running the notebooks
+## Rebuilding and Verifying
 
-- **Google Colab:** open any notebook from GitHub in Colab (e.g.
-  `https://colab.research.google.com/github/ktwyw/engrheo/blob/main/notebooks/03_shear_thinning_fluids.ipynb`);
-  the first cell installs `engrheo` automatically.
-- **Locally:** `pip install -e ".[notebooks]"`, then `jupyter lab`.
+All notebooks are generated deterministically from `lessons/ch00.py`–`lessons/ch17.py` and `solution_lessons/sol00.py`–`solution_lessons/sol17.py`:
 
-The notebooks are generated from `build_notebooks.py`: edit that file, then run
-`python notebooks/build_notebooks.py` (or `... build_notebooks.py 05 07` for selected notebooks) to rebuild and execute them.
-The data files are generated by `tools/make_course_data.py`.
+```bash
+python tools/build_all_notebooks.py          # build and execute all 36 notebooks
+python tools/build_all_notebooks.py --check  # check 100% source sync
+python tools/check_notebooks.py              # audit structure, tone, outputs, and CommonMark math
+```

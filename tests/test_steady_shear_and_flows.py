@@ -1,3 +1,5 @@
+import csv
+
 import numpy as np
 import pytest
 
@@ -9,21 +11,26 @@ def test_models_interface():
     assert models.parameter_names("herschel_bulkley") == ("tau_y", "K", "n")
     assert models.stress("power_law", 2.0, 3.0, 0.5) == pytest.approx(3.0 * 2.0**0.5)
     assert models.stress("power_law", 2.0, K=3.0, n=0.5) == pytest.approx(3.0 * 2.0**0.5)
+    assert models.stress("power_law", -2.0, K=3.0, n=0.5) == pytest.approx(-3.0 * 2.0**0.5)
+    assert models.stress("power_law", 0.0, K=3.0, n=0.5) == 0.0
+    assert models.viscosity("carreau", 0.0, 10.0, 0.0, 1.0, 0.5) == pytest.approx(10.0)
     with pytest.raises(KeyError):
         models.stress("unknown", 1.0, 1.0)
     with pytest.raises(TypeError):
-        models.stress("power_law", 1.0, 1.0)                  # missing parameter
+        models.stress("power_law", 1.0, 1.0)
     with pytest.raises(TypeError):
-        models.stress("power_law", 1.0, 1.0, n=0.5)            # mixed position and name
+        models.stress("power_law", 1.0, 1.0, n=0.5)
     with pytest.raises(TypeError):
         models.stress("power_law", 1.0, K=1.0)
     with pytest.raises(ValueError):
-        models.stress("power_law", [1.0, -1.0], 1.0, 0.5)
+        models.stress("power_law", [1.0, 2.0], -1.0, 0.5)
 
 
 def test_yield_stress_models_approach_tau_y():
     for name, p in (("bingham", (4.0, 0.1)), ("herschel_bulkley", (4.0, 1.0, 0.5)), ("casson", (4.0, 0.1))):
         assert models.stress(name, 1e-12, *p) == pytest.approx(4.0, rel=1e-4)
+        assert models.stress(name, -1e-12, *p) == pytest.approx(-4.0, rel=1e-4)
+        assert models.stress(name, 0.0, *p) == 0.0
 
 
 # ---------------------------------------------------------------- fitting
@@ -44,7 +51,7 @@ def test_fit_input_errors():
     with pytest.raises(ValueError):
         fitting.fit_flow_curve(rate[:5], tau, "power_law")
     with pytest.raises(ValueError):
-        fitting.fit_flow_curve(rate[:3], tau[:3], "carreau_yasuda")     # too few points
+        fitting.fit_flow_curve(rate[:3], tau[:3], "carreau_yasuda")
     with pytest.raises(KeyError):
         fitting.fit_flow_curve(rate, tau, "magic")
 
@@ -68,18 +75,20 @@ def test_at_bound_is_reported():
 def test_geometry_newtonian_consistency():
     mu, R, h = 0.5, 0.02, 1e-3
     omega = np.logspace(-1, 1, 6)
-    M = np.pi * mu * omega * R**4 / (2 * h)                      # exact Newtonian torque, parallel plates
+    M = np.pi * mu * omega * R**4 / (2 * h)
     tau, rate, n = geometry.parallel_plate(M, omega, R, h)
     assert np.allclose(tau / rate, mu) and np.allclose(n, 1)
     tau0, _, _ = geometry.parallel_plate(M, omega, R, h, correct=False)
-    assert np.allclose(tau0, tau)                               # Newtonian: correction changes nothing
+    assert np.allclose(tau0, tau)
 
 
 def test_geometry_errors():
     with pytest.raises(ValueError):
-        geometry.capillary([1.0, 2.0], [1.0, 2.0], 1e-3, 0.01)  # need 3 points for the slope
+        geometry.capillary([1.0, 2.0], [1.0, 2.0], 1e-3, 0.01)
     with pytest.raises(ValueError):
-        geometry.parallel_plate([3.0, 2.0, 1.0], [3.0, 2.0, 1.0], 0.02, 1e-3)   # rates not increasing
+        geometry.parallel_plate([3.0, 2.0, 1.0], [3.0, 2.0, 1.0], 0.02, 1e-3)
+    with pytest.raises(ValueError):
+        geometry.couette([1.0, 2.0, 3.0], [1.0, 2.0, 3.0], 0.02, 0.01, 0.04)
 
 
 # ---------------------------------------------------------------- flows
@@ -88,7 +97,7 @@ def test_flows_arguments_and_limits():
         flows.pipe_power_law(1.0, 0.5, 0.01)
     with pytest.raises(ValueError):
         flows.pipe_hb(1.0, 1.0, 0.5, 0.01, dp_per_L=1.0, Q=1.0)
-    no_flow = flows.pipe_hb(10.0, 1.0, 0.5, 0.01, dp_per_L=100.0)   # tau_w = 0.5 < tau_y
+    no_flow = flows.pipe_hb(10.0, 1.0, 0.5, 0.01, dp_per_L=100.0)
     assert no_flow["Q"] == 0 and np.all(flows.velocity_hb([0, 0.005], 10.0, 1.0, 0.5, 0.01, 100.0) == 0)
 
 
@@ -108,14 +117,25 @@ def test_datasets_interface():
 
 # ---------------------------------------------------------------- inverse models, Couette simulation, Fann, data
 def test_rate_from_stress_inverts_every_model():
-    params = {"newtonian": (0.8,), "power_law": (3.0, 0.4), "cross": (12.0, 0.02, 3.0, 0.8), "carreau": (8.0, 0.01, 2.0, 0.35),
-              "carreau_yasuda": (8.0, 0.01, 2.0, 1.2, 0.35), "sisko": (0.02, 5.0, 0.3), "bingham": (4.0, 0.05),
-              "herschel_bulkley": (6.0, 1.5, 0.5), "casson": (3.0, 0.02)}
+    params = {
+        "newtonian": (0.8,),
+        "power_law": (3.0, 0.4),
+        "cross": (12.0, 0.02, 3.0, 0.8),
+        "carreau": (8.0, 0.01, 2.0, 0.35),
+        "carreau_yasuda": (8.0, 0.01, 2.0, 1.2, 0.35),
+        "sisko": (0.02, 5.0, 0.3),
+        "bingham": (4.0, 0.05),
+        "herschel_bulkley": (6.0, 1.5, 0.5),
+        "casson": (3.0, 0.02),
+    }
     rate = np.logspace(-2, 3, 11)
     for name, p in params.items():
         back = models.rate_from_stress(name, models.stress(name, rate, *p), *p)
         assert np.allclose(back, rate, rtol=1e-8), name
-    assert models.rate_from_stress("bingham", 2.0, 4.0, 0.05) == 0.0            # below the yield stress
+        back_neg = models.rate_from_stress(name, models.stress(name, -rate, *p), *p)
+        assert np.allclose(back_neg, -rate, rtol=1e-8), name
+    assert models.rate_from_stress("bingham", 2.0, 4.0, 0.05) == 0.0
+    assert models.rate_from_stress("bingham", -2.0, 4.0, 0.05) == 0.0
     with pytest.raises(TypeError):
         models.rate_from_stress("power_law", 1.0, 3.0)
 
@@ -124,7 +144,7 @@ def test_couette_speed_scalar_and_array():
     w1 = geometry.couette_speed("power_law", (2.0, 0.5), 1e-3, 0.0125, 0.0136, 0.0375)
     w2 = geometry.couette_speed("power_law", (2.0, 0.5), [1e-3, 2e-3], 0.0125, 0.0136, 0.0375)
     assert isinstance(w1, float) and w2.shape == (2,) and w2[1] > w2[0] and w2[0] == pytest.approx(w1)
-    assert geometry.couette_speed("bingham", (5.0, 0.03), 1e-6, 0.017245, 0.018415, 0.038) == 0.0   # no flow
+    assert geometry.couette_speed("bingham", (5.0, 0.03), 1e-6, 0.017245, 0.018415, 0.038) == 0.0
 
 
 def test_fann_and_api_formulas():
@@ -143,14 +163,20 @@ def test_mooney_kinds():
     assert cap["slip_velocity"] == pytest.approx(1e-3) and cap["true_rate"] == pytest.approx(10.0)
 
 
-def test_bundled_data_readable():
-    import pandas as pd
-
+def test_bundled_data_readable_and_synthetic_tagged():
+    """Verify all 21 CSVs using only the Python standard library (zero pandas dependency in core tests)."""
     for name in datasets.available():
-        if name == "ketchup_rheometer_export.csv":          # deliberately NOT a plain CSV (notebook 17 parses it)
-            with open(datasets.path(name), encoding="utf-8") as fh:
-                assert sum(line.startswith("Test;") for line in fh) == 4
+        path = datasets.path(name)
+        with open(path, encoding="utf-8") as fh:
+            raw = fh.read()
+        assert "SYNTHETIC TEACHING DATASET" in raw, f"{name} lacks synthetic provenance header"
+        assert "Synthetic teaching dataset" in datasets.info(name)
+        if name == "ketchup_rheometer_export.csv":
+            assert sum(line.startswith("Test;") for line in raw.splitlines()) == 4
             continue
-        df = pd.read_csv(datasets.path(name), comment="#")
-        assert len(df) >= 6 and not df.isna().any().any(), name
-        assert datasets.info(name)
+        data_lines = [ln for ln in raw.splitlines() if ln.strip() and not ln.lstrip().startswith("#")]
+        reader = list(csv.reader(data_lines))
+        header, rows = reader[0], reader[1:]
+        assert len(rows) >= 6, name
+        for row in rows:
+            assert len(row) == len(header) and all(cell != "" for cell in row), name

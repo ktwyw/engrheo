@@ -1,0 +1,92 @@
+version: 1
+project:
+  title: "Rheology for Engineers"
+  description: "An industrial practitioner's open book and validated Python toolkit (engrheo) for rheometry, formulation characterization, and non-Newtonian process design in 36 executed Jupyter notebooks."
+  authors:
+    - name: Yanwei Wang
+      email: wangyanwei@gmail.com
+      orcid: 0000-0002-8488-9833
+      url: https://research.nu.edu.kz/en/persons/yanwei-wang/
+      affiliations:
+        - School of Engineering, Nazarbayev University, Astana, Kazakhstan
+  license:
+    content: CC-BY-4.0
+    code: MIT
+  github: https://github.com/ktwyw/engrheo
+  keywords:
+    - rheology
+    - industrial rheology
+    - rheometry
+    - non-Newtonian fluid mechanics
+    - viscoelasticity
+    - yield stress
+    - thixotropy
+    - polymer processing
+    - learning by computing
+  exclude:
+    - README.md
+    - CHANGELOG.md
+    - CONTRIBUTING.md
+    - DATA_LICENSE.md
+    - notebooks/README.md
+    - solutions/README.md
+    - _build/**
+  toc:
+    - file: docs/intro.md
+    - title: "Part I — Rheometry, Experimental Windows & Steady Flow Curves"
+      children:
+        - file: notebooks/00_python_for_rheology_data.ipynb
+        - file: notebooks/01_what_rheology_measures.ipynb
+        - file: notebooks/02_rheometers_and_pitfalls.ipynb
+        - file: notebooks/03_shear_thinning_fluids.ipynb
+        - file: notebooks/04_yield_stress_fluids.ipynb
+    - title: "Part II — Temperature, Thixotropy & Linear Viscoelasticity"
+      children:
+        - file: notebooks/05_temperature_and_tts.ipynb
+        - file: notebooks/06_thixotropy.ipynb
+        - file: notebooks/07_linear_viscoelasticity.ipynb
+        - file: notebooks/08_oscillatory_rheology.ipynb
+        - file: notebooks/09_relaxation_spectra.ipynb
+    - title: "Part III — Nonlinear, Extensional & Formulated Material Systems"
+      children:
+        - file: notebooks/10_nonlinear_viscoelasticity.ipynb
+        - file: notebooks/11_laos.ipynb
+        - file: notebooks/12_polymer_melts.ipynb
+        - file: notebooks/13_suspensions_and_emulsions.ipynb
+        - file: notebooks/14_extensional_rheology.ipynb
+    - title: "Part IV — Process Equipment Design & Industrial Reporting"
+      children:
+        - file: notebooks/15_pipe_flow_of_non_newtonian_fluids.ipynb
+        - file: notebooks/16_mixing_and_processing.ipynb
+        - file: notebooks/17_rheometer_file_to_report.ipynb
+    - title: "Worked Solutions"
+      children:
+        - file: solutions/00_solutions.ipynb
+        - file: solutions/01_solutions.ipynb
+        - file: solutions/02_solutions.ipynb
+        - file: solutions/03_solutions.ipynb
+        - file: solutions/04_solutions.ipynb
+        - file: solutions/05_solutions.ipynb
+        - file: solutions/06_solutions.ipynb
+        - file: solutions/07_solutions.ipynb
+        - file: solutions/08_solutions.ipynb
+        - file: solutions/09_solutions.ipynb
+        - file: solutions/10_solutions.ipynb
+        - file: solutions/11_solutions.ipynb
+        - file: solutions/12_solutions.ipynb
+        - file: solutions/13_solutions.ipynb
+        - file: solutions/14_solutions.ipynb
+        - file: solutions/15_solutions.ipynb
+        - file: solutions/16_solutions.ipynb
+        - file: solutions/17_solutions.ipynb
+    - title: "Reference & Validation"
+      children:
+        - file: docs/ecosystem.md
+        - file: docs/notation.md
+        - file: docs/THEORY.md
+        - file: docs/VALIDATION.md
+        - file: docs/references.md
+site:
+  template: book-theme
+  options:
+    logo_text: "Rheology for Engineers"

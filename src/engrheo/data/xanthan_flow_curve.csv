@@ -1,4 +1,4 @@
-# 0.5 wt% xanthan gum in water, 25 degC. Cone-plate: R = 25 mm, cone angle 1.0 deg. Steady-state flow curve.
+# [SYNTHETIC TEACHING DATASET] Modeled after 0.5 wt% xanthan gum in water, 25 degC (cone-plate R = 25 mm, angle 1.0 deg; Carreau + 2% noise).
 # Columns: shear rate (1/s), shear stress (Pa), viscosity (Pa s), torque (N m).
 shear_rate_1_s,shear_stress_Pa,viscosity_Pa_s,torque_Nm
 0.01,0.34265,34.265,1.1213e-05

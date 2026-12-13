@@ -1,4 +1,4 @@
-# Gelling food system (e.g. a protein gel), 25 degC, repeated small-amplitude frequency sweeps during gelation.
+# [SYNTHETIC TEACHING DATASET] Modeled after a gelling protein system at 25 degC monitored at four SAOS frequencies (Winter-Chambon t_gel = 23.4 min, n = 0.6).
 # Columns: time (min), angular frequency (rad/s), G' (Pa), G'' (Pa).
 time_min,omega_rad_s,G_storage_Pa,G_loss_Pa
 0.0,1,0.10234,0.13882

@@ -1,4 +1,4 @@
-# Glass beads (40-60 um) in a Newtonian silicone oil, 25 degC, low-shear relative viscosity (suspension / oil).
+# [SYNTHETIC TEACHING DATASET] Modeled after 40-60 um glass beads in Newtonian silicone oil at 25 degC (Krieger-Dougherty phi_max = 0.61, [eta] = 2.5; 3% noise).
 # Columns: solid volume fraction (-), relative viscosity (-).
 volume_fraction,relative_viscosity
 0.020,1.027

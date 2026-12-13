@@ -1,5 +1,5 @@
-# Semi-dilute polymer solution (polyacrylamide in glycerol-water), 25 degC, cone-plate with normal-force transducer.
-# Start-up of steady shear at four rates. Linear spectrum from a frequency sweep: g = 60, 25, 8 Pa at tau = 0.02, 0.2, 2 s.
+# [SYNTHETIC TEACHING DATASET] Modeled after semi-dilute polyacrylamide in glycerol-water at 25 degC (3-mode Giesekus alpha = 0.25; cone-plate).
+# Start-up shear at four rates; SAOS spectrum g = 60, 25, 8 Pa at tau = 0.02, 0.2, 2 s.
 # Columns: shear rate (1/s), time (s), shear stress (Pa), first normal-stress difference N1 (Pa).
 shear_rate_1_s,time_s,shear_stress_Pa,N1_Pa
 0.1,0.001,0.0090304,9.1239e-07

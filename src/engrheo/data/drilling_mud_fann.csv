@@ -1,5 +1,5 @@
-# Water-based drilling fluid, 49 degC (120 degF), Fann 35 six-speed viscometer (R1 rotor-B1 bob-F1 spring),
-# dial readings as recorded by the technician (to the nearest half degree). Columns: rotor speed (rpm), dial reading (deg).
+# [SYNTHETIC TEACHING DATASET] Modeled after water-based drilling fluid at 49 degC (120 degF) on a Fann 35 six-speed viscometer (R1-B1-F1).
+# Simulated across the true Couette gap and quantized to 0.5 deg. Columns: rotor speed (rpm), dial reading (deg).
 rpm,dial_reading_deg
 600,61.5
 300,43.5

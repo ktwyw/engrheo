@@ -1,4 +1,4 @@
-# Multigrade engine oil, dynamic viscosity at low shear rate between 0 and 120 degC.
+# [SYNTHETIC TEACHING DATASET] Modeled after multigrade engine oil low-shear dynamic viscosity from 0 to 120 degC (Vogel-Fulcher-Tammann + 1% noise).
 # Columns: temperature (degC), viscosity (Pa s).
 temperature_C,viscosity_Pa_s
 0.0,1.0109

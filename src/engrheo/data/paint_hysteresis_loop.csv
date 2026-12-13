@@ -1,5 +1,5 @@
-# Water-based wall paint, 23 degC, concentric cylinders. Shear rate ramped linearly from 0 to 200 1/s in 60 s
-# and back to 0 in 60 s, after 30 min rest. Columns: time (s), ramp direction, shear rate (1/s), shear stress (Pa).
+# [SYNTHETIC TEACHING DATASET] Modeled after water-based wall paint at 23 degC under a linear 0 -> 200 -> 0 1/s ramp (60 s each leg; 1% noise).
+# Columns: time (s), ramp direction, shear rate (1/s), shear stress (Pa).
 time_s,direction,shear_rate_1_s,shear_stress_Pa
 0.00,up,0,3.0299
 1.00,up,3.333,4.097

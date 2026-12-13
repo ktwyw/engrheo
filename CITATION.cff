@@ -1,26 +1,35 @@
 cff-version: 1.2.0
-message: "If you use engrheo in your work, please cite it as below."
-title: "engrheo: rheology for engineers in Python"
+message: "If you use engrheo or the Rheology for Engineers open book in your work, please cite it as below."
+title: "Rheology for Engineers — Learning by Computing (engrheo)"
 type: software
 authors:
   - family-names: Wang
     given-names: Yanwei
+    affiliation: "School of Engineering, Nazarbayev University, Astana, Kazakhstan"
     email: wangyanwei@gmail.com
     orcid: "https://orcid.org/0000-0002-8488-9833"
-    website: "https://github.com/ktwyw"
-version: 0.1.0
-date-released: "2026-09-27"
-license: MIT
+    website: "https://research.nu.edu.kz/en/persons/yanwei-wang/"
+version: 1.0.0
+date-released: "2026-12-13"
+license:
+  - MIT
+  - CC-BY-4.0
+url: "https://ktwyw.github.io/engrheo/"
 repository-code: "https://github.com/ktwyw/engrheo"
 keywords:
   - rheology
+  - industrial rheology
+  - rheometry
   - non-Newtonian fluids
   - viscoelasticity
-  - rheometry
-  - engineering education
+  - yield stress
+  - thixotropy
+  - polymer processing
+  - learning by computing
 abstract: >-
-  Readable, validated Python for engineering rheology - flow-curve models and fitting with uncertainties,
-  rheometer corrections, time-temperature superposition, linear and nonlinear viscoelasticity (spectra,
-  Giesekus and PTT models, LAOS), thixotropy, suspensions, extensional rheology, and pipe flow, mixing
-  and extrusion of non-Newtonian fluids - checked against exact solutions, with an 18-notebook course and
-  worked solutions for students and practising engineers.
+  An industrial practitioner's introduction to experimental, formulation, and process rheology in Python,
+  pairing the 15-module NumPy/SciPy engrheo package (124 analytical and numerical verification checks)
+  with 18 executed course notebooks and 18 executed worked-solution notebooks spanning rheometry operating
+  windows and corrections, shear-thinning and yield-stress fluids, time-temperature superposition,
+  thixotropy, linear and nonlinear viscoelasticity, LAOS, polymer melts, suspensions, extensional rheology,
+  pipe hydraulics, mixing and extrusion, and auditable lab-to-report workflows.

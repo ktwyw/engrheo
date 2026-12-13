@@ -1,11 +1,11 @@
-# Worked solutions
+# Worked Solutions (`solutions/`)
 
-One executed notebook per course notebook, with a worked solution to every exercise: code that computes the
-answer, followed by an explanation of what the result means. Many solutions compare with the known truth
-behind the synthetic course data.
+Eighteen executed, self-verifying worked-solution notebooks (`00_solutions.ipynb`–`17_solutions.ipynb`), paired 1-to-1 with the 54 graded `Verify`, `Diagnose`, and `Extend` exercises across [`../notebooks/`](../notebooks/).
 
-The solutions are generated from `build_solutions.py`, which takes the exercise texts from the course builder
-(so they never drift apart): `python solutions/build_solutions.py` rebuilds and executes them all.
+Every solution notebook states the **Engineering & Mathematical Strategy** before computing, verifies its results with quantitative `assert` checks, and includes at least one publication-quality diagnostic figure.
 
-**For instructors:** if you use the exercises for assessed work, keep the solutions in a private repository
-and remove the `solutions` glob from `.github/workflows/tests.yml`.
+Rebuilt deterministically from `solution_lessons/sol00.py`–`solution_lessons/sol17.py` via:
+
+```bash
+python tools/build_all_notebooks.py
+```

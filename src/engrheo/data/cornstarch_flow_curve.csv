@@ -1,4 +1,4 @@
-# Cornstarch in water (about 44 vol%), 22 degC, stress-controlled, sandblasted plates. Steady flow curve.
+# [SYNTHETIC TEACHING DATASET] Modeled after ~44 vol% cornstarch in water at 22 degC on sandblasted plates showing shear thickening above 5 1/s (3% noise).
 # Columns: shear rate (1/s), viscosity (Pa s).
 shear_rate_1_s,viscosity_Pa_s
 0.1,3.715

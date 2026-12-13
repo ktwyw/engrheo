@@ -1,4 +1,4 @@
-# Aqueous polymer solution (2 wt% polyethylene oxide), 25 degC, cone-plate. Two tests in one file:
+# [SYNTHETIC TEACHING DATASET] Modeled after an aqueous 2 wt% PEO polymer solution at 25 degC (4-mode Cox-Merz benchmark + 2% noise):
 # 'oscillatory' rows: angular frequency (rad/s) and complex viscosity |eta*| (Pa s);
 # 'steady' rows: shear rate (1/s) and steady shear viscosity (Pa s).
 test,rate_or_frequency,viscosity_Pa_s

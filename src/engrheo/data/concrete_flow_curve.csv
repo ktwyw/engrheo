@@ -1,4 +1,4 @@
-# Fresh self-compacting concrete, 20 degC, wide-gap concrete rheometer (converted to stress and rate).
+# [SYNTHETIC TEACHING DATASET] Modeled after fresh self-compacting concrete at 20 degC in a wide-gap concrete rheometer (Bingham + 4% noise).
 # Columns: shear rate (1/s), shear stress (Pa).
 shear_rate_1_s,shear_stress_Pa
 1,689.4

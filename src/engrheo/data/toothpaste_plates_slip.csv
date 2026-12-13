@@ -1,4 +1,4 @@
-# Toothpaste, 25 degC, smooth parallel plates (R = 20 mm) at three gaps, stress-controlled steady shear.
+# [SYNTHETIC TEACHING DATASET] Modeled after toothpaste at 25 degC between smooth parallel plates (R = 20 mm) at three gaps with Navier wall slip.
 # Columns: gap (mm), rim shear stress (Pa), apparent rim shear rate omega R / h (1/s).
 gap_mm,shear_stress_Pa,apparent_shear_rate_1_s
 0.5,60,0.96878

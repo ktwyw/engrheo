@@ -1,5 +1,5 @@
-# Polymer melt at 200 degC, capillary rheometer. Four dies of radius 0.5 mm and different lengths;
-# at each piston speed (flow rate) the TOTAL pressure drop is recorded (entrance losses included).
+# [SYNTHETIC TEACHING DATASET] Modeled after a polymer melt at 200 degC in a 4-die capillary rheometer (R = 0.5 mm; Carreau + Bagley end loss + 1% noise).
+# At each volumetric flow rate the TOTAL pressure drop is recorded (entrance losses included).
 # Columns: die length (mm), die radius (mm), volumetric flow rate (m3/s), pressure drop (Pa).
 die_length_mm,die_radius_mm,flow_rate_m3_s,pressure_drop_Pa
 2.5,0.5,9.81748e-10,258540

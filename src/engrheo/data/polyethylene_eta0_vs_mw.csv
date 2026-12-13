@@ -1,4 +1,4 @@
-# Linear polyethylene grades, zero-shear viscosity at 190 degC (from creep or low-frequency oscillation).
+# [SYNTHETIC TEACHING DATASET] Modeled after linear polyethylene melts at 190 degC (M_c = 4 kg/mol, eta_c = 0.8 Pa s, slopes 1.0 and 3.4; 5% noise).
 # Columns: weight-average molar mass (g/mol), zero-shear viscosity (Pa s).
 Mw_g_mol,eta0_Pa_s
 800,0.1716

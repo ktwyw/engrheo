@@ -1,15 +1,22 @@
 # Changelog
 
-## 0.1.0 - 2026-09-27
+All notable changes to `engrheo` (*Rheology for Engineers — Learning by Computing*) are documented in this file.
 
-First public release.
+## [1.0.0] - 2026-12-13
 
-- **Library** (`engrheo`, 14 modules): steady-shear models and log-space fitting; rheometer geometries and
-  corrections (incl. Couette simulation and Fann 35 / API formulas); non-Newtonian pipe flow, slit flow,
-  mixing power and die swell; time-temperature superposition; linear viscoelasticity (spectra, Boltzmann
-  superposition, interconversion, regularised spectrum fitting); oscillatory rheology; nonlinear constitutive
-  models (UCM/Oldroyd-B, Giesekus, PTT); LAOS analysis; thixotropy; suspensions; extensional rheology; polymer
-  melts; 21 bundled course data files.
-- **Course**: 18 executed notebooks with learning objectives, "Inside the algorithm" sections and exercises,
-  and 18 notebooks of worked solutions.
-- **Validation**: 108 checks against exact solutions, independent numerical integration and scipy.
+### Added
+- **Live Jupyter Book 2 / MyST Companion Website (`myst.yml`, `.github/workflows/book.yml`, `https://ktwyw.github.io/engrheo/`):** organizes all 18 course chapters into four industrial parts (*Rheometry, Experimental Windows & Steady Flow Curves*; *Temperature, Thixotropy & Linear Viscoelasticity*; *Nonlinear, Extensional & Formulated Material Systems*; *Process Equipment Design & Industrial Reporting*), alongside all 18 worked-solution notebooks, `docs/intro.md`, `docs/ecosystem.md`, `docs/notation.md`, `docs/THEORY.md`, `docs/VALIDATION.md`, and `docs/references.md`.
+- **Lazy-loaded publication figure module (`src/engrheo/plotting.py`):** implements the flagship house visual style (14-stop Josey et al., *Nature* 636, 635–639, 2024 palette, boxed 1.0 pt four-spine axes, four-side inward major and minor ticks, `panel_label`, `slope_triangle`, `figure`) without adding `matplotlib` or `cycler` to the minimal `numpy` + `scipy` core install.
+- **New industrial rheology solvers and diagnostic helpers:** `geometry.measurable_window` (rotational rheometer torque and inertia limits), second-order Krieger (1968) finite-gap Couette curvature correction `geometry.couette(..., order=2)`, `tts.vertical_shift` and vertical master-curve shifting $b_T = (\rho T)/(\rho_{\mathrm{ref}} T_{\mathrm{ref}})$, `oscillatory.winter_chambon` (recovering $t_{\mathrm{gel}}$, critical exponent $n$, and gel strength $S$), exponential Phan-Thien–Tanner (`ptt_form="exponential"`), `thixotropy.yield_stress`, `suspensions.farris_bimodal`, `extensional.X_ELASTOCAPILLARY = 1.0` (`regime="elastocapillary"`), `polymers.entanglement_molar_mass(..., convention="doi_edwards")`, and `flows.cavern_diameter` (Solomon, Elson & Nienow 1981 yield-stress mixing cavern).
+- **Modular 6-part *Learning by Computing* notebook & verification toolchain (`lessons/`, `solution_lessons/`, `tools/build_all_notebooks.py`, `tools/execute_inprocess.py`, `tools/check_notebooks.py`):** upgrades all 36 notebooks with 3-part Learning Objectives, numbered equations and Notation/SI Units tables, industrial fixture and protocol selection matrices, early `"Inside the Algorithm"` derivations with `Numerical & Experimental Watch-Outs`, quantitative `assert` checks, publication 2-panel figures in **all 18 chapters (including Ch. 16) and all 18 worked solutions**, `"How to Read Figure X"` 4-Tier guides, interactive `<details>` Self-Check cards, and automated GitHub CommonMark + MathJax integrity enforcement.
+- **Expanded 124-check validation suite (`docs/validate.py --check`) and regression test suite (`tests/test_audit_regressions.py`),** plus `DATA_LICENSE.md` (`MIT` code + `CC BY 4.0` prose/figures/notebooks/synthetic datasets) and a minimal-core-wheel CI gate.
+
+### Fixed
+- **Phase-aligned LAOS decomposition (`src/engrheo/laos.py`):** aligns time to the fundamental strain phase $\theta(t) = \omega t + \phi_0$ per Ewoldt, Hosoi & McKinley (2008, Eqs. 3–4) so trigger offsets and cosine-strain exports preserve exact Chebyshev coefficients $(e_n, v_n, G_M', G_L', S, T)$, and suppresses $0/0$ roundoff noise on purely viscous or purely elastic responses.
+- **High-Bingham-number laminar friction (`src/engrheo/flows.py`):** brackets `fanning_bingham_laminar` strictly above the physical yield threshold $f_{\min} = \max(16/Re,\, 2He/Re^2)$ so $Bn = He/Re > 12.70$ never hits the spurious sub-yield Buckingham–Reiner root; enforces 27-decade scale invariance in `pipe_hb` and updates `tanner_swell` to the modern `0.13` Nickell–Tanner–Caswell / Tanner (2000) offset.
+- **Thermodynamically passive zero-rate rest thixotropy (`src/engrheo/thixotropy.py`, `cement_paste_step_test.csv`):** enforces zero active shear stress at rest ($\dot\gamma = 0$) while tracking static yield-strength recovery $\lambda(t)\tau_y$ separately, and enforces odd signed-rate parity with $|\dot\gamma|$ breakdown kinetics.
+- **Signed-rate parity, zero-rate limits & input guards:** supports signed and zero shear rates across `models.py` and `constitutive.py`, rejects non-monotonic Cross ($m > 1, \eta_\infty = 0$), fixes negative-index wrap-around in `oscillatory.lve_limit`, sorts descending frequency sweeps in `crossover` and `cox_merz_ratio`, returns `None` on non-crossing `gel_point` sweeps, raises `ValueError` on non-overlapping TTS curves, returns `inf` for `SpectrumFit.eta0` on solids ($G_e > 0$), and explicitly tags all 21 CSV files `[SYNTHETIC TEACHING DATASET]`.
+
+## [0.1.0] - 2026-12-01
+
+- Initial pre-release of the 14-module `engrheo` library, 21 synthetic course CSV files, 18 course notebooks, 18 solution notebooks, and 108 validation checks.

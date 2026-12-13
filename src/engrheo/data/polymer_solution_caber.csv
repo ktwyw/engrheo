@@ -1,5 +1,5 @@
-# Dilute polyethylene oxide solution (0.1 wt%, inkjet-type fluid), 22 degC, capillary break-up (CaBER), plates 6 mm,
-# surface tension 0.062 N/m. Columns: time after plate separation (s), mid-filament diameter (m).
+# [SYNTHETIC TEACHING DATASET] Modeled after a dilute 0.1 wt% PEO inkjet solution at 22 degC in CaBER capillary breakup (lambda_E = 12 ms, sigma = 0.062 N/m).
+# Columns: time after plate separation (s), mid-filament diameter (m).
 time_s,diameter_m
 0.0000,0.0003521
 0.0020,0.0003312

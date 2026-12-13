@@ -1,5 +1,5 @@
-# Polystyrene-like melt, small-amplitude oscillatory shear (frequency sweeps) at six temperatures,
-# parallel plates 25 mm, strain within the linear range. Columns: temperature (degC), angular frequency (rad/s), G' (Pa), G'' (Pa).
+# [SYNTHETIC TEACHING DATASET] Modeled after a polystyrene melt under SAOS frequency sweeps at six temperatures (7-mode Prony + WLF + 2% noise).
+# Parallel plates 25 mm, linear range. Columns: temperature (degC), angular frequency (rad/s), G' (Pa), G'' (Pa).
 temperature_C,omega_rad_s,G_storage_Pa,G_loss_Pa
 150,0.1,1.3964e+06,3.9942e+05
 150,0.15849,1.5341e+06,3.8434e+05

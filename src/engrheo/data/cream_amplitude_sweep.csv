@@ -1,4 +1,4 @@
-# Cosmetic cream (oil-in-water emulsion), 25 degC, amplitude sweep at 1 Hz (6.283 rad/s), sandblasted plates.
+# [SYNTHETIC TEACHING DATASET] Modeled after an oil-in-water cosmetic cream at 25 degC under a 1 Hz SAOS amplitude sweep on sandblasted plates (1% noise).
 # Columns: strain amplitude (-), G' (Pa), G'' (Pa).
 strain_amplitude,G_storage_Pa,G_loss_Pa
 0.0001,2019.7,403.29

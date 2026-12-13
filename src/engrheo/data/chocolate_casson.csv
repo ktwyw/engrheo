@@ -1,4 +1,4 @@
-# Molten milk chocolate, 40 degC, concentric cylinders, increasing shear rate 2-50 1/s after pre-shear.
+# [SYNTHETIC TEACHING DATASET] Modeled after molten milk chocolate at 40 degC in concentric cylinders (2-50 1/s; Casson + 1.5% noise).
 # Columns: shear rate (1/s), shear stress (Pa).
 shear_rate_1_s,shear_stress_Pa
 2,30.489

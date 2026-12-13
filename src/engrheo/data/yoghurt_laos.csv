@@ -1,4 +1,4 @@
-# Stirred yoghurt, 10 degC, serrated plates, oscillatory shear at 1 Hz (6.283 rad/s), five strain amplitudes;
+# [SYNTHETIC TEACHING DATASET] Modeled after stirred yoghurt at 10 degC on serrated plates under 1 Hz LAOS at five strain amplitudes (1% noise);
 # one steady-state cycle each. Columns: strain amplitude (-), time (s), strain (-), shear stress (Pa).
 strain_amplitude,time_s,strain,shear_stress_Pa
 0.005,0.00000,0,0.56725
